@@ -18,6 +18,7 @@ class BoardResultInput(BaseModel):
 class RoundRecordInput(BaseModel):
     round_num: int
     opponent_id: Optional[str]
+    outcome: str  # "WIN", "DRAW", "LOSS", "BYE"
     score_earned: float
     color: str
     is_forfeit: bool = False
@@ -46,6 +47,7 @@ def _build_player(p: PlayerInput) -> Player:
         RoundRecord(
             round_num=r.round_num,
             opponent_id=r.opponent_id,
+            outcome=r.outcome,
             score_earned=r.score_earned,
             color=Color(r.color),
             is_forfeit=r.is_forfeit,

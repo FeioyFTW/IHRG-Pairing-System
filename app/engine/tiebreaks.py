@@ -27,7 +27,9 @@ class BoardResult:
 class RoundRecord:
     round_num: int
     opponent_id: Optional[str]
-    score_earned: float
+    # Status flags representing match outcome
+    outcome: str                # "WIN", "DRAW", "LOSS", "BYE"
+    score_earned: float         # Cached Round Points based on game rules
     color: Color
     is_forfeit: bool = False
     boards: List[BoardResult] = field(default_factory=list)
@@ -57,6 +59,7 @@ class Player:
 
     @property
     def total_score(self) -> float:
+        """Sum of configured Round/Match Points earned across all played rounds."""
         return sum(r.score_earned for r in self.history)
 
     @property
@@ -98,7 +101,6 @@ class TiebreakEngine:
         all_players: Dict[str, Player],
         tiebreak_configs: List[Dict[str, Any]]
     ) -> List[float]:
-        """Returns the raw display values for each configured tiebreak level."""
         results = []
         for config in tiebreak_configs:
             tb_type = config.get("type")
@@ -140,11 +142,6 @@ class TiebreakEngine:
         all_players: Dict[str, Player],
         tiebreak_configs: List[Dict[str, Any]]
     ) -> List[float]:
-        """
-        Returns directional values for sorting in DESC order:
-        - If config['order'] == 'desc' (default): higher value ranks higher (+val)
-        - If config['order'] == 'asc': lower value ranks higher (-val)
-        """
         raw_vals = cls.calculate_player_tiebreaks(player, all_players, tiebreak_configs)
         directional_vals = []
         for val, config in zip(raw_vals, tiebreak_configs):

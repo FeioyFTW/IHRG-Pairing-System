@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>IHRG Team Swiss Sandbox - 5v5 Darts</title>
+  <title>IHRG Team Swiss Tournament Manager</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1320px; margin: 20px auto; padding: 0 15px; background: #f8fafc; color: #1e293b; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1380px; margin: 20px auto; padding: 0 15px; background: #f8fafc; color: #1e293b; }
     h1, h2, h3, h4 { margin-top: 0; color: #0f172a; }
-    .grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 24px; }
+    .grid { display: grid; grid-template-columns: 1.1fr 1.25fr; gap: 24px; }
     .card { background: white; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
     th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
@@ -16,6 +16,8 @@
     button:hover { background: #1e293b; }
     button.secondary { background: #475569; }
     button.secondary:hover { background: #334155; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
     button.success { background: #16a34a; }
     button.success:hover { background: #15803d; }
     .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
@@ -23,19 +25,20 @@
     .muted { color: #64748b; font-size: 12px; }
     .pill { background: #e0e7ff; color: #1e40af; padding: 3px 10px; border-radius: 99px; font-weight: 600; font-size: 12px; }
 
-    .hall-selector-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 190px; overflow-y: auto; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
+    .hall-selector-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 150px; overflow-y: auto; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
     .hall-checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; }
     .hall-checkbox-label input { cursor: pointer; }
 
-    .tb-config-row { display: grid; grid-template-columns: 50px 1fr 1.1fr 1.1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .tb-config-row { display: grid; grid-template-columns: 48px 1.1fr 1.2fr 1.1fr auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .points-config-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; margin-top: 10px; }
 
     .leg-score-container { display: flex; flex-direction: column; gap: 4px; align-items: center; background: #f8fafc; padding: 6px; border-radius: 4px; border: 1px solid #e2e8f0; }
     .leg-input-row { display: flex; gap: 4px; align-items: center; }
-    .leg-input { width: 48px; text-align: center; padding: 4px; font-size: 12px; }
+    .leg-input { width: 52px; text-align: center; padding: 4px; font-size: 12px; }
     .vs-divider { color: #94a3b8; font-size: 10px; font-weight: bold; }
 
     .winner-toggle-group { display: flex; width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden; margin-top: 4px; }
-    .winner-btn { flex: 1; font-size: 10.5px; padding: 3px; background: white; color: #475569; border: none; cursor: pointer; font-weight: bold; }
+    .winner-btn { flex: 1; font-size: 10.5px; padding: 3px 6px; background: white; color: #475569; border: none; cursor: pointer; font-weight: bold; }
     .winner-btn.active-a { background: #dbeafe; color: #1e40af; }
     .winner-btn.active-b { background: #dcfce7; color: #166534; }
   </style>
@@ -44,22 +47,22 @@
 
   <div class="row" style="justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px;">
     <div>
-      <h1 style="margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.5px;">IHRG Team Swiss Sandbox (5v5 Darts Edition)</h1>
-      <div class="muted" style="margin-top: 4px;">Rule: 5 Boards per Match • Best of 3 Legs per Board • Majority Legs = 1 Board Win • Majority Boards (>=3) = 1 Round Win</div>
+      <h1 style="margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.5px;">IHRG Multi-Sport Team Swiss Manager</h1>
+      <div class="muted" style="margin-top: 4px;">Dutch Swiss Pairing Engine • Dynamic Cascade Tiebreaks • Decisive Round Winner Evaluation</div>
     </div>
     <div class="row">
       <button class="secondary" onclick="selectAllHalls()">Select All 23 Halls</button>
       <button class="secondary" onclick="deselectAllHalls()">Deselect All</button>
-      <button class="secondary" style="background:#dc2626;" onclick="resetAll()">Reset Tournament</button>
+      <button class="danger" onclick="resetAll()">Reset Tournament</button>
     </div>
   </div>
 
   <div class="grid">
-    <!-- LEFT COLUMN: Teams, Tiebreak Order & Live Standings -->
+    <!-- LEFT COLUMN: Teams, Tiebreaks, Points Config & Standings -->
     <div>
       <div class="card">
         <h3>1. Select Participating Halls</h3>
-        <div class="muted">Check the participating halls. Registering assigns a randomized initial pairing seed (TPN) so Round 1 pairings vary every tournament run.</div>
+        <div class="muted">Check the participating halls. Registering assigns a randomized initial pairing seed (TPN).</div>
         <div class="hall-selector-grid" id="hallCheckboxList"></div>
         <div style="margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px;">
           <button class="secondary" onclick="reshuffleSeeds()" id="reshuffleBtn" style="display:none;">Re-Shuffle Seeds (Round 0)</button>
@@ -68,82 +71,62 @@
       </div>
 
       <div class="card">
-        <h3>2. Customizable Tiebreak Hierarchy (After Round Wins)</h3>
-        <div class="muted" style="margin-bottom: 10px;">Customize display names, metrics, and whether the score is ranked in Ascending (lower is better, e.g. Remaining Score) or Descending order.</div>
-
-        <div class="tb-config-row">
-          <b>TB 1:</b>
-          <input type="text" id="tb1_name" value="Board Wins" oninput="refreshStandings()" placeholder="Custom Label">
-          <select id="tb1_type" onchange="refreshStandings()">
-            <option value="board_wins" selected>Board Wins</option>
-            <option value="set_wins">Set (Leg) Wins</option>
-            <option value="remaining_score">Remaining / Raw Score</option>
-            <option value="buchholz">Buchholz (Opp Round Wins)</option>
-            <option value="direct_encounter">Direct Encounter</option>
-          </select>
-          <select id="tb1_order" onchange="refreshStandings()">
-            <option value="desc" selected>Descending (Higher Better)</option>
-            <option value="asc">Ascending (Lower Better)</option>
-          </select>
+        <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+          <h3 style="margin: 0;">2. Customizable Tiebreak Hierarchy</h3>
+          <button class="secondary" onclick="addTiebreakLevel()">+ Add Tiebreak Level</button>
         </div>
-
-        <div class="tb-config-row">
-          <b>TB 2:</b>
-          <input type="text" id="tb2_name" value="Set Wins" oninput="refreshStandings()" placeholder="Custom Label">
-          <select id="tb2_type" onchange="refreshStandings()">
-            <option value="board_wins">Board Wins</option>
-            <option value="set_wins" selected>Set (Leg) Wins</option>
-            <option value="remaining_score">Remaining / Raw Score</option>
-            <option value="buchholz">Buchholz (Opp Round Wins)</option>
-            <option value="direct_encounter">Direct Encounter</option>
-          </select>
-          <select id="tb2_order" onchange="refreshStandings()">
-            <option value="desc" selected>Descending (Higher Better)</option>
-            <option value="asc">Ascending (Lower Better)</option>
-          </select>
+        <div class="muted" style="margin-bottom: 12px;">
+          Add or remove tiebreaks to match the sport. Both Round Winners (when boards are tied) and Tournament Standings are resolved sequentially down this exact list.
         </div>
+        <div id="tiebreaksContainer"></div>
+      </div>
 
-        <div class="tb-config-row">
-          <b>TB 3:</b>
-          <input type="text" id="tb3_name" value="Remaining Score" oninput="refreshStandings()" placeholder="Custom Label">
-          <select id="tb3_type" onchange="refreshStandings()">
-            <option value="board_wins">Board Wins</option>
-            <option value="set_wins">Set (Leg) Wins</option>
-            <option value="remaining_score" selected>Remaining / Raw Score</option>
-            <option value="buchholz">Buchholz (Opp Round Wins)</option>
-            <option value="buchholz_boards">Buchholz (Opp Board Wins)</option>
-          </select>
-          <select id="tb3_order" onchange="refreshStandings()">
-            <option value="desc">Descending (Higher Better)</option>
-            <option value="asc" selected>Ascending (Lower Better)</option>
-          </select>
+      <div class="card">
+        <h3>3. Round Win & BYE Score Allocation</h3>
+        <div class="muted">There are no round draws—ties on the primary metric are broken by your Tiebreak Hierarchy above. Set the points awarded for winning a round and the scores granted on a BYE.</div>
+
+        <div class="points-config-grid">
+          <div>
+            <h4 style="margin-bottom: 8px; font-size:13.5px; color:#475569;">Match Result Allocation</h4>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+              <label><b>Points per Round Win:</b></label>
+              <input type="number" id="pts_win" value="2.0" step="0.5" min="0.5" style="width:65px;" onchange="refreshStandings()">
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label>Boards per Match:</label>
+              <input type="number" id="boards_per_match" value="5" step="1" min="1" max="15" style="width:65px;" onchange="onStructureChange()">
+            </div>
+          </div>
+
+          <div style="border-left: 1px solid #e2e8f0; padding-left: 15px;">
+            <h4 style="margin-bottom: 8px; font-size:13.5px; color:#475569;">BYE Allocations</h4>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label>Round Points (BYE):</label>
+                <input type="number" id="bye_pts" value="2.0" step="0.5" style="width:65px;" onchange="refreshStandings()">
+              </div>
+              <div id="dynamicByeInputs" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <h3>3. Live Team Standings (<span id="roundLabel">Round 0</span>)</h3>
+        <h3>4. Live Team Standings (<span id="roundLabel">Round 0</span>)</h3>
         <table id="standingsTable">
           <thead>
-            <tr>
-              <th>#</th>
-              <th>Hall (Random Seed)</th>
-              <th>Round Wins</th>
-              <th id="th_tb1">TB1</th>
-              <th id="th_tb2">TB2</th>
-              <th id="th_tb3">TB3</th>
-              <th>Played</th>
-            </tr>
+            <tr id="standingsHeaderRow"></tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
     </div>
 
-    <!-- RIGHT COLUMN: Pairing & 5v5 Match Scorecard -->
+    <!-- RIGHT COLUMN: Pairing & Match Scorecard -->
     <div>
       <div class="card">
         <div class="row" style="justify-content: space-between;">
-          <h3>4. Dutch Swiss Pairing & 5v5 Match Scorecard</h3>
+          <h3>5. Dutch Swiss Pairing & Match Scorecard</h3>
           <button onclick="pairNextRound()">Pair Next Round</button>
         </div>
         <div id="pairingsContainer">
@@ -161,12 +144,20 @@
     "Tanjong Hall", "Banyan Hall", "Tamarind Hall", "Saraca Hall"
   ];
 
+  // Dynamic Tiebreak List State (defaults to Darts: Board Wins -> Set Wins -> Remaining Score)
+  let tiebreakList = [
+    { name: "Board Wins", type: "board_wins", order: "desc", byeDefault: 3.0 },
+    { name: "Set Wins", type: "set_wins", order: "desc", byeDefault: 6.0 },
+    { name: "Remaining Score", type: "remaining_score", order: "asc", byeDefault: 0.0 }
+  ];
+
   let players = [];
   let currentRound = 0;
   let activePairings = null;
-  let manualWinners = {};
+  let manualWinners = {};       // Key: "mIdx_b_l" -> "W" (Hall A) or "B" (Hall B)
+  let manualRoundWinners = {};  // Key: "mIdx" -> "W" (Hall A) or "B" (Hall B) when all match metrics tie
 
-  function initHallCheckboxes() {
+  function initApp() {
     const container = document.getElementById('hallCheckboxList');
     container.innerHTML = '';
     ntuHalls.forEach((hall, idx) => {
@@ -177,8 +168,123 @@
         </label>
       `;
     });
-    updateStandingsHeaders();
+    renderTiebreakControls();
+    refreshStandings();
   }
+
+  // --- Tiebreak Add / Remove / Render ---
+
+  function renderTiebreakControls() {
+    const container = document.getElementById('tiebreaksContainer');
+    container.innerHTML = '';
+
+    if (tiebreakList.length === 0) {
+      container.innerHTML = `<div class="muted" style="padding:8px; border:1px dashed #cbd5e1; border-radius:4px;">No secondary tiebreaks active. Click "+ Add Tiebreak Level" to add one.</div>`;
+    }
+
+    tiebreakList.forEach((tb, idx) => {
+      container.innerHTML += `
+        <div class="tb-config-row">
+          <b>TB ${idx + 1}:</b>
+          <input type="text" value="${tb.name}" oninput="updateTbField(${idx}, 'name', this.value)" placeholder="Custom Label">
+          <select onchange="updateTbField(${idx}, 'type', this.value)">
+            <option value="board_wins" ${tb.type === 'board_wins' ? 'selected' : ''}>Board Wins</option>
+            <option value="set_wins" ${tb.type === 'set_wins' ? 'selected' : ''}>Set (Leg) Wins</option>
+            <option value="remaining_score" ${tb.type === 'remaining_score' ? 'selected' : ''}>Remaining / Raw Score</option>
+            <option value="buchholz" ${tb.type === 'buchholz' ? 'selected' : ''}>Buchholz (Opp Round Pts)</option>
+            <option value="buchholz_boards" ${tb.type === 'buchholz_boards' ? 'selected' : ''}>Buchholz (Opp Board Wins)</option>
+            <option value="direct_encounter" ${tb.type === 'direct_encounter' ? 'selected' : ''}>Direct Encounter</option>
+          </select>
+          <select onchange="updateTbField(${idx}, 'order', this.value)">
+            <option value="desc" ${tb.order === 'desc' ? 'selected' : ''}>Descending (Higher Better)</option>
+            <option value="asc" ${tb.order === 'asc' ? 'selected' : ''}>Ascending (Lower Better)</option>
+          </select>
+          <button class="danger" style="padding: 5px 8px;" onclick="removeTiebreakLevel(${idx})" title="Remove TB ${idx + 1}">Remove</button>
+        </div>
+      `;
+    });
+
+    renderDynamicByeInputs();
+  }
+
+  function renderDynamicByeInputs() {
+    const byeContainer = document.getElementById('dynamicByeInputs');
+    byeContainer.innerHTML = '';
+
+    // Show BYE inputs only for round-accumulated metrics that are currently active in tiebreakList
+    const seenTypes = new Set();
+    tiebreakList.forEach((tb, idx) => {
+      if (["board_wins", "set_wins", "remaining_score"].includes(tb.type) && !seenTypes.has(tb.type)) {
+        seenTypes.add(tb.type);
+        byeContainer.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>${tb.name} (BYE):</label>
+            <input type="number" value="${tb.byeDefault}" step="0.5" style="width:65px;" onchange="updateByeDefault('${tb.type}', this.value)">
+          </div>
+        `;
+      }
+    });
+  }
+
+  function updateByeDefault(tbType, val) {
+    const num = parseFloat(val) || 0.0;
+    tiebreakList.forEach(tb => {
+      if (tb.type === tbType) tb.byeDefault = num;
+    });
+    refreshStandings();
+  }
+
+  function updateTbField(idx, field, val) {
+    tiebreakList[idx][field] = val;
+    if (field === 'type') {
+      if (val === 'board_wins') { tiebreakList[idx].name = 'Board Wins'; tiebreakList[idx].order = 'desc'; tiebreakList[idx].byeDefault = 3.0; }
+      else if (val === 'set_wins') { tiebreakList[idx].name = 'Set Wins'; tiebreakList[idx].order = 'desc'; tiebreakList[idx].byeDefault = 6.0; }
+      else if (val === 'remaining_score') { tiebreakList[idx].name = 'Remaining Score'; tiebreakList[idx].order = 'asc'; tiebreakList[idx].byeDefault = 0.0; }
+      else if (val === 'buchholz') { tiebreakList[idx].name = 'Buchholz'; tiebreakList[idx].order = 'desc'; }
+      else if (val === 'buchholz_boards') { tiebreakList[idx].name = 'Buchholz Boards'; tiebreakList[idx].order = 'desc'; }
+      else if (val === 'direct_encounter') { tiebreakList[idx].name = 'Direct Encounter'; tiebreakList[idx].order = 'desc'; }
+      renderTiebreakControls();
+    } else if (field === 'name') {
+      renderDynamicByeInputs();
+    }
+    onStructureChange();
+    refreshStandings();
+  }
+
+  function addTiebreakLevel() {
+    tiebreakList.push({
+      name: `Custom TB ${tiebreakList.length + 1}`,
+      type: "buchholz",
+      order: "desc",
+      byeDefault: 0.0
+    });
+    renderTiebreakControls();
+    onStructureChange();
+    refreshStandings();
+  }
+
+  function removeTiebreakLevel(idx) {
+    tiebreakList.splice(idx, 1);
+    renderTiebreakControls();
+    onStructureChange();
+    refreshStandings();
+  }
+
+  function hasSetWinsTiebreak() {
+    return tiebreakList.some(tb => tb.type === "set_wins");
+  }
+
+  function getBoardsPerMatch() {
+    return Math.max(1, parseInt(document.getElementById('boards_per_match').value) || 5);
+  }
+
+  function onStructureChange() {
+    if (activePairings) {
+      renderActivePairingsScorecard();
+    }
+  }
+
+  // --- Hall Selection & Seeding ---
 
   function selectAllHalls() {
     ntuHalls.forEach((_, idx) => { document.getElementById(`chk_${idx}`).checked = true; });
@@ -188,7 +294,6 @@
     ntuHalls.forEach((_, idx) => { document.getElementById(`chk_${idx}`).checked = false; });
   }
 
-  // Fisher-Yates array shuffle for randomized initial tournament seeding
   function shuffleArray(arr) {
     const copy = [...arr];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -201,9 +306,7 @@
   function registerSelectedHalls() {
     const selectedNames = [];
     ntuHalls.forEach((hall, idx) => {
-      if (document.getElementById(`chk_${idx}`).checked) {
-        selectedNames.push(hall);
-      }
+      if (document.getElementById(`chk_${idx}`).checked) selectedNames.push(hall);
     });
 
     if (selectedNames.length === 0) {
@@ -213,18 +316,14 @@
       return;
     }
 
-    // Shuffle the selected halls so the initial pairing seed (TPN) is randomized
     const shuffledHalls = shuffleArray(selectedNames);
-    players = shuffledHalls.map((hallName, idx) => {
-      const tpn = idx + 1;
-      return {
-        id: `H${tpn}`,
-        name: hallName,
-        rating: 1500,
-        tpn: tpn,
-        history: []
-      };
-    });
+    players = shuffledHalls.map((hallName, idx) => ({
+      id: `H${idx + 1}`,
+      name: hallName,
+      rating: 1500,
+      tpn: idx + 1,
+      history: []
+    }));
 
     currentRound = 0;
     activePairings = null;
@@ -235,9 +334,7 @@
   }
 
   function reshuffleSeeds() {
-    if (currentRound > 0) {
-      return alert("Seeds can only be reshuffled before Round 1 results are committed.");
-    }
+    if (currentRound > 0) return alert("Seeds can only be reshuffled before Round 1 results are committed.");
     registerSelectedHalls();
   }
 
@@ -247,55 +344,71 @@
     currentRound = 0;
     activePairings = null;
     manualWinners = {};
+    manualRoundWinners = {};
     document.getElementById('roundLabel').innerText = "Round 0";
     document.getElementById('reshuffleBtn').style.display = 'none';
     document.getElementById('pairingsContainer').innerHTML = '';
     refreshStandings();
   }
 
-  function getTiebreakConfigs() {
-    return [
-      {
-        name: document.getElementById('tb1_name').value.trim() || "TB1",
-        type: document.getElementById('tb1_type').value,
-        order: document.getElementById('tb1_order').value
-      },
-      {
-        name: document.getElementById('tb2_name').value.trim() || "TB2",
-        type: document.getElementById('tb2_type').value,
-        order: document.getElementById('tb2_order').value
-      },
-      {
-        name: document.getElementById('tb3_name').value.trim() || "TB3",
-        type: document.getElementById('tb3_type').value,
-        order: document.getElementById('tb3_order').value
-      }
-    ];
+  function getScoreAllocations() {
+    const findByeVal = (t, fallback) => {
+      const found = tiebreakList.find(tb => tb.type === t);
+      return found ? (parseFloat(found.byeDefault) || 0.0) : fallback;
+    };
+    return {
+      win: parseFloat(document.getElementById('pts_win').value) || 2.0,
+      bye_pts: parseFloat(document.getElementById('bye_pts').value) || 2.0,
+      bye_bw: findByeVal('board_wins', 3.0),
+      bye_legs: findByeVal('set_wins', 6.0),
+      bye_score: findByeVal('remaining_score', 0.0)
+    };
   }
 
-  function updateStandingsHeaders() {
-    const configs = getTiebreakConfigs();
-    configs.forEach((cfg, idx) => {
-      const dirTag = cfg.order === "asc" ? "ASC" : "DESC";
-      document.getElementById(`th_tb${idx + 1}`).innerText = `${cfg.name} (${dirTag})`;
+  function buildUpdatedPlayersWithCurrentAllocations() {
+    const allocs = getScoreAllocations();
+    return players.map(p => {
+      const updatedHistory = p.history.map(h => {
+        let sc = 0.0;
+        if (h.outcome === "WIN") sc = allocs.win;
+        else if (h.outcome === "BYE") sc = allocs.bye_pts;
+        return { ...h, score_earned: sc };
+      });
+      return { ...p, history: updatedHistory };
     });
   }
 
+  // --- Standings Calculation & Dynamic Table Columns ---
+
   async function refreshStandings() {
-    updateStandingsHeaders();
+    const headerRow = document.getElementById('standingsHeaderRow');
+    let headerHtml = `
+      <th>#</th>
+      <th>Hall (Random Seed)</th>
+      <th>Round Points</th>
+    `;
+    tiebreakList.forEach(tb => {
+      const dirTag = tb.order === "asc" ? "ASC" : "DESC";
+      headerHtml += `<th>${tb.name} (${dirTag})</th>`;
+    });
+    headerHtml += `<th>Played</th>`;
+    headerRow.innerHTML = headerHtml;
+
     if (players.length === 0) {
       document.querySelector('#standingsTable tbody').innerHTML = '';
       return;
     }
-    const tbConfigs = getTiebreakConfigs();
+
+    const updatedPlayers = buildUpdatedPlayersWithCurrentAllocations();
     const res = await fetch('/standings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ players, tiebreak_configs: tbConfigs })
+      body: JSON.stringify({ players: updatedPlayers, tiebreak_configs: tiebreakList })
     });
     const data = await res.json();
     const tbody = document.querySelector('#standingsTable tbody');
     tbody.innerHTML = '';
+
     data.forEach(row => {
       const pObj = players.find(p => p.id === row.id);
       const opps = pObj.history.filter(h => h.opponent_id).map(h => {
@@ -303,116 +416,124 @@
         return oppObj ? oppObj.name : h.opponent_id;
       }).join(', ') || '-';
 
+      let tbCells = '';
+      row.tiebreaks.forEach((val, idx) => {
+        tbCells += idx === 0 ? `<td><b>${val}</b></td>` : `<td>${val}</td>`;
+      });
+
       tbody.innerHTML += `
         <tr>
           <td><b>${row.rank}</b></td>
           <td><b>${row.name}</b> <span class="muted">(Seed #${row.tpn})</span></td>
-          <td><span class="pill">${row.score.toFixed(1)} RW</span></td>
-          <td><b>${row.tiebreaks[0]}</b></td>
-          <td>${row.tiebreaks[1]}</td>
-          <td>${row.tiebreaks[2]}</td>
+          <td><span class="pill">${row.score.toFixed(1)} PTS</span></td>
+          ${tbCells}
           <td class="muted">${opps}</td>
         </tr>`;
     });
   }
 
+  // --- Pairing & Adaptive Scorecard ---
+
   async function pairNextRound() {
     if (players.length < 2) return alert("Select and register at least 2 participating halls first!");
-    const tbConfigs = getTiebreakConfigs();
+
+    const updatedPlayers = buildUpdatedPlayersWithCurrentAllocations();
     const res = await fetch('/pair', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ players, tiebreak_configs: tbConfigs, is_last_round: false })
+      body: JSON.stringify({ players: updatedPlayers, tiebreak_configs: tiebreakList, is_last_round: false })
     });
-    const data = await res.json();
-    activePairings = data;
+    activePairings = await res.json();
     manualWinners = {};
+    manualRoundWinners = {};
+    renderActivePairingsScorecard();
+  }
 
-    let html = `<h4>Round ${currentRound + 1} Fixtures (5 Boards, Best of 3 Legs Remaining Score Sheets)</h4>`;
-    data.pairings.forEach((m, mIdx) => {
+  function renderActivePairingsScorecard() {
+    if (!activePairings) return;
+    const allocs = getScoreAllocations();
+    const numBoards = getBoardsPerMatch();
+    const legsPerBoard = hasSetWinsTiebreak() ? 3 : 1;
+
+    let html = `<h4>Round ${currentRound + 1} Fixtures (${numBoards} Boards per Match${legsPerBoard === 3 ? ', Best of 3 Legs' : ''})</h4>`;
+
+    activePairings.pairings.forEach((m, mIdx) => {
       html += `
       <div class="match-box">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <div><b>Table ${m.board}:</b> Hall A: <b>${m.white.name}</b> (${m.white.score} RW) vs Hall B: <b>${m.black.name}</b> (${m.black.score} RW)</div>
-          <div id="summary_m${mIdx}" class="pill" style="background:#e2e8f0; color:#334155;">Boards: 0 - 0</div>
+          <div><b>Table ${m.board}:</b> Hall A: <b>${m.white.name}</b> (${m.white.score} pts) vs Hall B: <b>${m.black.name}</b> (${m.black.score} pts)</div>
+          <div class="row" style="margin:0;">
+            <span id="summary_m${mIdx}" class="pill" style="background:#e2e8f0; color:#334155;">Evaluating...</span>
+            <div id="roundTieToggle_m${mIdx}" style="display:none; gap:4px; align-items:center;">
+              <span class="muted">Tiebreak Winner:</span>
+              <button id="rwinW_m${mIdx}" class="winner-btn" style="border:1px solid #cbd5e1; border-radius:4px;" onclick="setManualRoundWinner(${mIdx}, 'W')">Hall A</button>
+              <button id="rwinB_m${mIdx}" class="winner-btn" style="border:1px solid #cbd5e1; border-radius:4px;" onclick="setManualRoundWinner(${mIdx}, 'B')">Hall B</button>
+            </div>
+          </div>
         </div>
         <table>
           <thead>
             <tr>
-              <th>Board</th>
+              <th>Board</th>`;
+
+      if (legsPerBoard === 3) {
+        html += `
               <th style="text-align: center; width: 150px;">Leg 1 (Hall A vs B)</th>
               <th style="text-align: center; width: 150px;">Leg 2 (Hall A vs B)</th>
               <th style="text-align: center; width: 150px;">Leg 3 (Hall A vs B)</th>
-              <th>Leg Wins</th>
+              <th>Leg Wins</th>`;
+      } else {
+        html += `<th style="text-align: center; width: 220px;">Board Score (Hall A vs Hall B)</th>`;
+      }
+
+      html += `
               <th>Board Winner</th>
             </tr>
           </thead>
           <tbody>`;
-      for (let b = 1; b <= 5; b++) {
-        html += `
-            <tr>
-              <td>Board ${b}</td>
-              <td>
-                <div class="leg-score-container">
-                  <div class="leg-input-row">
-                    <input type="number" id="scW_m${mIdx}_b${b}_l1" class="leg-input" value="0" placeholder="A" onchange="autoDetectWinner(${mIdx}, ${b}, 1)">
-                    <span class="vs-divider">vs</span>
-                    <input type="number" id="scB_m${mIdx}_b${b}_l1" class="leg-input" value="0" placeholder="B" onchange="autoDetectWinner(${mIdx}, ${b}, 1)">
-                  </div>
-                  <div class="winner-toggle-group">
-                    <button id="winW_m${mIdx}_b${b}_l1" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, 1, 'W')">Hall A</button>
-                    <button id="winB_m${mIdx}_b${b}_l1" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, 1, 'B')">Hall B</button>
-                  </div>
+
+      for (let b = 1; b <= numBoards; b++) {
+        html += `<tr><td>Board ${b}</td>`;
+        for (let l = 1; l <= legsPerBoard; l++) {
+          html += `
+            <td>
+              <div class="leg-score-container">
+                <div class="leg-input-row">
+                  <input type="number" id="scW_m${mIdx}_b${b}_l${l}" class="leg-input" value="0" placeholder="A" onchange="autoDetectWinner(${mIdx}, ${b}, ${l})">
+                  <span class="vs-divider">vs</span>
+                  <input type="number" id="scB_m${mIdx}_b${b}_l${l}" class="leg-input" value="0" placeholder="B" onchange="autoDetectWinner(${mIdx}, ${b}, ${l})">
                 </div>
-              </td>
-              <td>
-                <div class="leg-score-container">
-                  <div class="leg-input-row">
-                    <input type="number" id="scW_m${mIdx}_b${b}_l2" class="leg-input" value="0" placeholder="A" onchange="autoDetectWinner(${mIdx}, ${b}, 2)">
-                    <span class="vs-divider">vs</span>
-                    <input type="number" id="scB_m${mIdx}_b${b}_l2" class="leg-input" value="0" placeholder="B" onchange="autoDetectWinner(${mIdx}, ${b}, 2)">
-                  </div>
-                  <div class="winner-toggle-group">
-                    <button id="winW_m${mIdx}_b${b}_l2" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, 2, 'W')">Hall A</button>
-                    <button id="winB_m${mIdx}_b${b}_l2" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, 2, 'B')">Hall B</button>
-                  </div>
+                <div class="winner-toggle-group">
+                  <button id="winW_m${mIdx}_b${b}_l${l}" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, ${l}, 'W')">Hall A</button>
+                  <button id="winB_m${mIdx}_b${b}_l${l}" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, ${l}, 'B')">Hall B</button>
                 </div>
-              </td>
-              <td>
-                <div class="leg-score-container">
-                  <div class="leg-input-row">
-                    <input type="number" id="scW_m${mIdx}_b${b}_l3" class="leg-input" value="0" placeholder="A" onchange="autoDetectWinner(${mIdx}, ${b}, 3)">
-                    <span class="vs-divider">vs</span>
-                    <input type="number" id="scB_m${mIdx}_b${b}_l3" class="leg-input" value="0" placeholder="B" onchange="autoDetectWinner(${mIdx}, ${b}, 3)">
-                  </div>
-                  <div class="winner-toggle-group">
-                    <button id="winW_m${mIdx}_b${b}_l3" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, 3, 'W')">Hall A</button>
-                    <button id="winB_m${mIdx}_b${b}_l3" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, 3, 'B')">Hall B</button>
-                  </div>
-                </div>
-              </td>
-              <td><b id="legWins_m${mIdx}_b${b}">0 - 0</b></td>
-              <td id="bwin_m${mIdx}_b${b}"><b>-</b></td>
-            </tr>`;
+              </div>
+            </td>`;
+        }
+        if (legsPerBoard === 3) {
+          html += `<td><b id="legWins_m${mIdx}_b${b}">0 - 0</b></td>`;
+        } else {
+          html += `<td style="display:none;"><b id="legWins_m${mIdx}_b${b}">0 - 0</b></td>`;
+        }
+        html += `<td id="bwin_m${mIdx}_b${b}"><b>-</b></td></tr>`;
       }
       html += `</tbody></table></div>`;
     });
 
-    if (data.bye) {
-      html += `<p style="font-weight: 600; padding: 10px; background: #f1f5f9; border-radius: 4px;">BYE: ${data.bye.name} (Receives 1 Round Win, 3 Board Wins, 6 Leg Wins, 0 Remaining Score)</p>`;
+    if (activePairings.bye) {
+      html += `<p style="font-weight: 600; padding: 10px; background: #f1f5f9; border-radius: 4px;">BYE: ${activePairings.bye.name} (Receives ${allocs.bye_pts} Round Pts)</p>`;
     }
 
     html += `<button class="success" style="width:100%; padding:11px; font-size:14px; margin-top:10px;" onclick="commitRoundResults()">Commit Round ${currentRound + 1} Results</button>`;
     document.getElementById('pairingsContainer').innerHTML = html;
 
-    data.pairings.forEach((_, mIdx) => {
-      for (let b = 1; b <= 5; b++) {
+    activePairings.pairings.forEach((_, mIdx) => {
+      for (let b = 1; b <= numBoards; b++) {
         recalculateBoardWinner(mIdx, b);
       }
     });
   }
 
-  // Auto-detect winner based on whether score metric is Ascending (Remaining Score: lower wins) or Descending
   function autoDetectWinner(mIdx, b, l) {
     const wVal = parseFloat(document.getElementById(`scW_m${mIdx}_b${b}_l${l}`).value);
     const bVal = parseFloat(document.getElementById(`scB_m${mIdx}_b${b}_l${l}`).value);
@@ -420,13 +541,11 @@
 
     if (isNaN(wVal) || isNaN(bVal)) return;
 
-    // Check if the user has configured score tiebreak as Ascending (Remaining Score) or Descending
-    const tbConfigs = getTiebreakConfigs();
-    const scoreCfg = tbConfigs.find(c => c.type === "remaining_score");
-    const lowerIsBetter = !scoreCfg || scoreCfg.order === "asc";
+    const scoreCfg = tiebreakList.find(c => c.type === "remaining_score");
+    // If Remaining Score is configured, respect its ASC/DESC order; otherwise default to higher score wins
+    const lowerIsBetter = scoreCfg ? (scoreCfg.order === "asc") : false;
 
     if (wVal === bVal) {
-      // Tied remaining score (e.g. both stuck on 40, or 0 vs 0 unplayed) -> convener clicks Hall A or Hall B
       delete manualWinners[key];
     } else if (lowerIsBetter) {
       manualWinners[key] = (wVal < bVal) ? "W" : "B";
@@ -445,27 +564,31 @@
     recalculateBoardWinner(mIdx, b);
   }
 
+  function setManualRoundWinner(mIdx, winner) {
+    manualRoundWinners[mIdx] = winner;
+    updateMatchPreview(mIdx);
+  }
+
   function updateWinnerUI(mIdx, b, l) {
     const key = `${mIdx}_${b}_${l}`;
     const selection = manualWinners[key];
 
     const btnW = document.getElementById(`winW_m${mIdx}_b${b}_l${l}`);
     const btnB = document.getElementById(`winB_m${mIdx}_b${b}_l${l}`);
+    if (!btnW || !btnB) return;
 
     btnW.classList.remove('active-a');
     btnB.classList.remove('active-b');
 
-    if (selection === "W") {
-      btnW.classList.add('active-a');
-    } else if (selection === "B") {
-      btnB.classList.add('active-b');
-    }
+    if (selection === "W") btnW.classList.add('active-a');
+    else if (selection === "B") btnB.classList.add('active-b');
   }
 
   function recalculateBoardWinner(mIdx, b) {
+    const legsPerBoard = hasSetWinsTiebreak() ? 3 : 1;
     let wLegs = 0, bLegs = 0;
 
-    for (let l = 1; l <= 3; l++) {
+    for (let l = 1; l <= legsPerBoard; l++) {
       const key = `${mIdx}_${b}_${l}`;
       if (manualWinners[key] === "W") wLegs++;
       else if (manualWinners[key] === "B") bLegs++;
@@ -488,35 +611,127 @@
     updateMatchPreview(mIdx);
   }
 
-  function updateMatchPreview(mIdx) {
-    const m = activePairings.pairings[mIdx];
-    let wBoards = 0, bBoards = 0;
+  /**
+   * Evaluates who wins the Round between Hall A ("W") and Hall B ("B")
+   * by stepping sequentially through the user's configured Tiebreak Hierarchy!
+   */
+  function evaluateMatchMetricsAndWinner(mIdx) {
+    const numBoards = getBoardsPerMatch();
+    const legsPerBoard = hasSetWinsTiebreak() ? 3 : 1;
+    let wBoardWins = 0, bBoardWins = 0;
+    let wSetWins = 0, bSetWins = 0;
+    let wScore = 0, bScore = 0;
 
-    for (let b = 1; b <= 5; b++) {
-      const txt = document.getElementById(`legWins_m${mIdx}_b${b}`).innerText;
-      const [wL, bL] = txt.split(' - ').map(Number);
-      if (wL > bL) wBoards++; else if (bL > wL) bBoards++;
+    for (let b = 1; b <= numBoards; b++) {
+      let wL = 0, bL = 0;
+      for (let l = 1; l <= legsPerBoard; l++) {
+        wScore += parseFloat(document.getElementById(`scW_m${mIdx}_b${b}_l${l}`).value) || 0;
+        bScore += parseFloat(document.getElementById(`scB_m${mIdx}_b${b}_l${l}`).value) || 0;
+        const key = `${mIdx}_${b}_${l}`;
+        if (manualWinners[key] === "W") wL++;
+        else if (manualWinners[key] === "B") bL++;
+      }
+      wSetWins += wL;
+      bSetWins += bL;
+      if (wL > bL) wBoardWins++;
+      else if (bL > wL) bBoardWins++;
     }
 
-    const rWinner = wBoards > bBoards ? `${m.white.name} (+1 RW)` : (bBoards > wBoards ? `${m.black.name} (+1 RW)` : 'Tied');
-    document.getElementById(`summary_m${mIdx}`).innerText = `Boards: ${wBoards} - ${bBoards} -> ${rWinner}`;
+    // Build ordered evaluation rules from active tiebreakList
+    const evalOrder = [];
+    tiebreakList.forEach(tb => {
+      if (["board_wins", "set_wins", "remaining_score"].includes(tb.type)) {
+        evalOrder.push(tb);
+      }
+    });
+    // Fallback if no match-level tiebreak is in list: use Board Wins
+    if (evalOrder.length === 0) {
+      evalOrder.push({ name: "Board Wins", type: "board_wins", order: "desc" });
+    }
+
+    let decidedBy = null;
+    let winner = null;
+
+    for (const rule of evalOrder) {
+      let valW = 0, valB = 0;
+      if (rule.type === "board_wins") { valW = wBoardWins; valB = bBoardWins; }
+      else if (rule.type === "set_wins") { valW = wSetWins; valB = bSetWins; }
+      else if (rule.type === "remaining_score") { valW = wScore; valB = bScore; }
+
+      if (valW !== valB) {
+        if (rule.order === "asc") {
+          winner = valW < valB ? "W" : "B";
+        } else {
+          winner = valW > valB ? "W" : "B";
+        }
+        decidedBy = rule.name;
+        break;
+      }
+    }
+
+    const isTiedOnAllMetrics = (winner === null);
+    if (isTiedOnAllMetrics && manualRoundWinners[mIdx]) {
+      winner = manualRoundWinners[mIdx];
+      decidedBy = "Manual Tiebreak";
+    }
+
+    return { wBoardWins, bBoardWins, wSetWins, bSetWins, wScore, bScore, winner, decidedBy, isTiedOnAllMetrics };
+  }
+
+  function updateMatchPreview(mIdx) {
+    const m = activePairings.pairings[mIdx];
+    const allocs = getScoreAllocations();
+    const res = evaluateMatchMetricsAndWinner(mIdx);
+
+    const tieToggle = document.getElementById(`roundTieToggle_m${mIdx}`);
+    const rBtnW = document.getElementById(`rwinW_m${mIdx}`);
+    const rBtnB = document.getElementById(`rwinB_m${mIdx}`);
+
+    if (res.isTiedOnAllMetrics) {
+      tieToggle.style.display = 'flex';
+      rBtnW.classList.toggle('active-a', manualRoundWinners[mIdx] === 'W');
+      rBtnB.classList.toggle('active-b', manualRoundWinners[mIdx] === 'B');
+    } else {
+      tieToggle.style.display = 'none';
+    }
+
+    let winnerText = "Select Tiebreak Winner ->";
+    if (res.winner === "W") {
+      winnerText = `${m.white.name} Wins Round (+${allocs.win} pts via ${res.decidedBy})`;
+    } else if (res.winner === "B") {
+      winnerText = `${m.black.name} Wins Round (+${allocs.win} pts via ${res.decidedBy})`;
+    }
+
+    document.getElementById(`summary_m${mIdx}`).innerText = `Boards: ${res.wBoardWins} - ${res.bBoardWins} | ${winnerText}`;
   }
 
   function commitRoundResults() {
     if (!activePairings) return;
+    const numBoards = getBoardsPerMatch();
+    const legsPerBoard = hasSetWinsTiebreak() ? 3 : 1;
+    const allocs = getScoreAllocations();
+
+    // Ensure every match has a decisive round winner before committing
+    for (let mIdx = 0; mIdx < activePairings.pairings.length; mIdx++) {
+      const check = evaluateMatchMetricsAndWinner(mIdx);
+      if (!check.winner) {
+        const m = activePairings.pairings[mIdx];
+        return alert(`Table ${m.board} (${m.white.name} vs ${m.black.name}) is tied across all configured tiebreaks. Please click Hall A or Hall B next to "Tiebreak Winner" on the match header to declare the round winner.`);
+      }
+    }
+
     currentRound += 1;
 
     activePairings.pairings.forEach((m, mIdx) => {
       const wTeam = players.find(p => p.id === m.white.id);
       const bTeam = players.find(p => p.id === m.black.id);
       const wBoardsList = [], bBoardsList = [];
-      let wBoardWins = 0, bBoardWins = 0;
 
-      for (let b = 1; b <= 5; b++) {
+      for (let b = 1; b <= numBoards; b++) {
         let wLegsWon = 0, bLegsWon = 0;
         let scW = 0, scB = 0;
 
-        for (let l = 1; l <= 3; l++) {
+        for (let l = 1; l <= legsPerBoard; l++) {
           scW += parseFloat(document.getElementById(`scW_m${mIdx}_b${b}_l${l}`).value) || 0;
           scB += parseFloat(document.getElementById(`scB_m${mIdx}_b${b}_l${l}`).value) || 0;
 
@@ -525,37 +740,64 @@
           else if (manualWinners[key] === "B") bLegsWon++;
         }
 
-        if (wLegsWon > bLegsWon) wBoardWins++;
-        else if (bLegsWon > wLegsWon) bBoardWins++;
-
         wBoardsList.push({ board_num: b, legs_won: wLegsWon, legs_lost: bLegsWon, raw_score: scW, opponent_raw_score: scB });
         bBoardsList.push({ board_num: b, legs_won: bLegsWon, legs_lost: wLegsWon, raw_score: scB, opponent_raw_score: scW });
       }
 
-      const wRoundWin = wBoardWins > bBoardWins ? 1.0 : (wBoardWins === bBoardWins ? 0.5 : 0.0);
-      const bRoundWin = 1.0 - wRoundWin;
+      const evalRes = evaluateMatchMetricsAndWinner(mIdx);
+      const wWonRound = evalRes.winner === "W";
 
-      wTeam.history.push({ round_num: currentRound, opponent_id: bTeam.id, score_earned: wRoundWin, color: "W", is_forfeit: false, boards: wBoardsList, custom_data: {} });
-      bTeam.history.push({ round_num: currentRound, opponent_id: wTeam.id, score_earned: bRoundWin, color: "B", is_forfeit: false, boards: bBoardsList, custom_data: {} });
+      wTeam.history.push({
+        round_num: currentRound,
+        opponent_id: bTeam.id,
+        outcome: wWonRound ? "WIN" : "LOSS",
+        score_earned: wWonRound ? allocs.win : 0.0,
+        color: "W",
+        is_forfeit: false,
+        boards: wBoardsList,
+        custom_data: {}
+      });
+
+      bTeam.history.push({
+        round_num: currentRound,
+        opponent_id: wTeam.id,
+        outcome: wWonRound ? "LOSS" : "WIN",
+        score_earned: wWonRound ? 0.0 : allocs.win,
+        color: "B",
+        is_forfeit: false,
+        boards: bBoardsList,
+        custom_data: {}
+      });
     });
 
     if (activePairings.bye) {
       const byeTeam = players.find(p => p.id === activePairings.bye.id);
       byeTeam.history.push({
-        round_num: currentRound, opponent_id: null, score_earned: 1.0, color: "BYE", is_forfeit: true,
-        boards: [], custom_data: { board_wins: 3.0, set_wins: 6.0, total_score: 0.0 }
+        round_num: currentRound,
+        opponent_id: null,
+        outcome: "BYE",
+        score_earned: allocs.bye_pts,
+        color: "BYE",
+        is_forfeit: true,
+        boards: [],
+        custom_data: {
+          board_wins: allocs.bye_bw,
+          set_wins: allocs.bye_legs,
+          total_score: allocs.bye_score
+        }
       });
     }
 
     manualWinners = {};
+    manualRoundWinners = {};
     document.getElementById('roundLabel').innerText = `After Round ${currentRound}`;
     document.getElementById('reshuffleBtn').style.display = 'none';
-    document.getElementById('pairingsContainer').innerHTML = `<p class="muted">Round ${currentRound} committed! Click "Pair Next Round" to pair the next round.</p>`;
+    document.getElementById('pairingsContainer').innerHTML = `<p class="muted">Round ${currentRound} committed! Click "Pair Next Round" to pair Round ${currentRound + 1}.</p>`;
     activePairings = null;
     refreshStandings();
   }
 
-  window.onload = initHallCheckboxes;
+  window.onload = initApp;
 </script>
 </body>
 </html>
