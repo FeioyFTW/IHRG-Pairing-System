@@ -1,0 +1,11 @@
+services:
+  swiss-engine:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    deploy:
+      resources:
+        limits:
+          memory: 512M
