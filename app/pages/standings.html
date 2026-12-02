@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Standings · IHRG Swiss Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Design tokens (shared with the landing and setup pages: stone and navy) ---------- */
+    :root {
+      --color-bg: #EEEAE3;
+      --color-surface: #FBFAF7;
+      --color-ink: #1C2230;
+      --color-ink-muted: #4F5A6B;
+      --color-accent-text: #4F6280;
+      --color-primary: #2F4A6D;
+      --color-primary-hover: #22374F;
+      --color-on-primary: #FFFFFF;
+      --color-selected-bg: #E3E8EF;
+      --color-border: #DDD7CD;
+      --color-border-strong: #A39B8E;
+      --color-row-bg: #F4F1EB;
+      --color-focus: #2F4A6D;
+
+      --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Work Sans", "Segoe UI", system-ui, sans-serif;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(28, 34, 48, 0.06);
+
+      --dur-fast: 150ms;
+      --max-width: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-ink);
+      background: var(--color-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -60px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 600;
+      z-index: 100;
+    }
+    .skip-link:focus { top: var(--space-2); }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .header-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+      text-decoration: none;
+      border-radius: var(--radius-md);
+    }
+
+    .brand svg { width: 28px; height: 28px; flex: none; }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      color: var(--color-ink-muted);
+      text-decoration: none;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    .nav-link:hover {
+      background: var(--color-bg);
+      color: var(--color-ink);
+    }
+
+    .nav-link[aria-current="page"] {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    /* ---------- Page ---------- */
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: var(--space-10) var(--space-4);
+    }
+
+    main:focus { outline: none; }
+
+    .page-head { margin-bottom: var(--space-8); }
+
+    .page-head h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.875rem, 4vw, 2.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    .page-head p {
+      margin: var(--space-2) 0 0;
+      color: var(--color-ink-muted);
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .card { padding: var(--space-8); }
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 48px;
+      padding: 0 var(--space-6);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+    }
+
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border: 1.5px solid var(--color-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    /* ---------- Empty state: no tournament started yet ---------- */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: var(--space-12);
+      padding-bottom: var(--space-12);
+    }
+
+    .empty-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      margin-bottom: var(--space-5);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+    }
+
+    .empty-icon svg { width: 30px; height: 30px; }
+
+    .empty-state h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .empty-state p {
+      max-width: 42ch;
+      margin: var(--space-2) 0 var(--space-6);
+      color: var(--color-ink-muted);
+    }
+
+    /* ---------- Tournament view (started) ---------- */
+    .tournament-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-4);
+      margin-bottom: var(--space-6);
+      padding: var(--space-4) var(--space-5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+    }
+
+    .tournament-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    .tournament-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .placeholder {
+      padding: var(--space-10) var(--space-6);
+      border: 1.5px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-ink-muted);
+      text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-link, .btn { transition: none; }
+      .btn:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/home">
+        <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+          <rect x="6" y="6" width="28" height="28" rx="6" fill="var(--color-primary)"/>
+          <rect x="22" y="22" width="28" height="28" rx="6" fill="none" stroke="var(--color-primary)" stroke-width="3"/>
+        </svg>
+        IHRG Swiss Manager
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="/setup">Tournament Setup</a></li>
+          <li><a class="nav-link" href="/pairing">Pairing</a></li>
+          <li><a class="nav-link" href="/results">Results</a></li>
+          <li><a class="nav-link" href="/standings" aria-current="page">Standings</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-head">
+      <h1>Standings</h1>
+      <p>Current tournament standings and tiebreaks.</p>
+    </div>
+
+    <!-- No tournament started yet -->
+    <section class="card empty-state" id="notSetUp" aria-labelledby="notSetUpTitle">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>
+        </svg>
+      </div>
+      <h2 id="notSetUpTitle">Set up tournament to view</h2>
+      <p>Standings appear here once a tournament has been set up and started.</p>
+      <a class="btn btn-primary" href="/setup">
+        Go to Tournament Setup
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Tournament started -->
+    <div id="tournamentView" hidden>
+      <div class="tournament-summary">
+        <p class="tournament-name" id="tournamentName"></p>
+        <ul class="tournament-meta" id="tournamentMeta"></ul>
+      </div>
+      <section class="card" aria-label="Standings">
+        <div class="placeholder">Standings will appear here.</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Reads the tournament saved by Tournament Setup (browser localStorage).
+    (function () {
+      const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
+      const CUSTOM_GAME = 'Customize settings';
+
+      function loadTournament() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const data = raw ? JSON.parse(raw) : null;
+          return (data && typeof data === 'object') ? data : {};
+        } catch (e) {
+          return {};   // storage blocked or corrupt: treat as not set up
+        }
+      }
+
+      function gameName(t) {
+        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
+        return t.selectedGame || '';
+      }
+
+      function render() {
+        const t = loadTournament();
+        const started = t.status === 'started';
+        document.getElementById('notSetUp').hidden = started;
+        document.getElementById('tournamentView').hidden = !started;
+        if (!started) return;
+
+        // Names are user-typed: set as text, never HTML.
+        document.getElementById('tournamentName').textContent = t.tournamentName || 'Tournament';
+        const meta = document.getElementById('tournamentMeta');
+        meta.innerHTML = '';
+        const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.length : 0;
+        [gameName(t), halls + ' halls'].filter(Boolean).forEach(function (text) {
+          const li = document.createElement('li');
+          li.className = 'chip';
+          li.textContent = text;
+          meta.appendChild(li);
+        });
+      }
+
+      // Update if the tournament is started or discarded in another tab.
+      window.addEventListener('storage', function (e) {
+        if (e.key === STORAGE_KEY || e.key === null) render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

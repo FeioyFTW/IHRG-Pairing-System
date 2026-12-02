@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>IHRG Swiss Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Design tokens (Minimalism & Swiss Style, stone and navy palette) ---------- */
+    :root {
+      /* Color */
+      --color-bg: #EEEAE3;            /* warm stone grey */
+      --color-bg-glow: #F8F6F2;       /* soft highlight behind the hero */
+      --color-surface: #FBFAF7;
+      --color-ink: #1C2230;           /* 13.3:1 on bg */
+      --color-ink-muted: #4F5A6B;
+      --color-accent-text: #4F6280;   /* 5.2:1 on bg */
+      --color-primary: #2F4A6D;       /* white text 9.0:1 */
+      --color-primary-hover: #22374F;
+      --color-on-primary: #FFFFFF;
+      --color-status-bg: #DDD8CF;
+      --color-status-ink: #2F4A6D;    /* 6.4:1 on status bg */
+      --color-grid: rgba(47, 74, 109, 0.07);
+      --color-focus: #2F4A6D;         /* 7.5:1 on bg */
+
+      /* Type */
+      --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Work Sans", "Segoe UI", system-ui, sans-serif;
+
+      /* Spacing (8pt rhythm) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+
+      /* Shape & elevation */
+      --radius-md: 10px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(28, 34, 48, 0.08);
+      --shadow-md: 0 6px 18px -6px rgba(47, 74, 109, 0.35);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 150ms;
+      --dur-enter: 480ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-ink);
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 45%, var(--color-bg-glow) 0%, transparent 70%),
+        var(--color-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Faint Swiss grid, fading out toward the edges */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--color-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      background-position: center center;
+      -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
+              mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Layout ---------- */
+    .landing {
+      position: relative;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: var(--space-12) var(--space-4);
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 960px;
+      text-align: center;
+    }
+
+    /* ---------- Brand mark ---------- */
+    .mark {
+      display: inline-block;
+      width: 56px;
+      height: 56px;
+      margin-bottom: var(--space-6);
+    }
+
+    /* ---------- Text ---------- */
+    .eyebrow {
+      margin: 0 0 var(--space-4);
+      font-size: clamp(1rem, 2.4vw, 1.375rem);
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-accent-text);
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.75rem, 9vw, 5.5rem);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      color: var(--color-ink);
+      text-wrap: balance;
+    }
+
+    /* ---------- Actions ---------- */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-3);
+      width: 100%;
+      max-width: 340px;
+      margin: var(--space-12) auto 0;
+    }
+
+    @media (min-width: 640px) {
+      .actions {
+        flex-direction: row;
+        justify-content: center;
+        max-width: none;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 52px;
+      padding: 0 var(--space-6);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        background-color var(--dur-fast) ease,
+        border-color var(--dur-fast) ease,
+        box-shadow var(--dur-fast) ease,
+        transform var(--dur-fast) ease;
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border: 1.5px solid var(--color-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-ink);
+      border: 1.5px solid var(--color-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-bg-glow);
+      border-color: var(--color-primary-hover);
+    }
+
+    /* ---------- "Coming soon" status ---------- */
+    .status-slot {
+      min-height: 44px;          /* reserved so the message never shifts the layout */
+      margin-top: var(--space-4);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-pill);
+      background: var(--color-status-bg);
+      color: var(--color-status-ink);
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 200ms ease, transform 200ms var(--ease-out);
+    }
+
+    .status:empty { padding: 0; }
+
+    .status.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- Entrance ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: reveal var(--dur-enter) var(--ease-out) forwards;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+
+    @keyframes reveal {
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; animation: none; }
+      .btn, .status { transition: none; }
+      .btn:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="landing">
+    <div class="hero">
+      <!-- Brand mark: two paired squares -->
+      <svg class="mark reveal" style="--i:0" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+        <rect x="6" y="6" width="28" height="28" rx="6" fill="var(--color-primary)"/>
+        <rect x="22" y="22" width="28" height="28" rx="6" fill="none" stroke="var(--color-primary)" stroke-width="3"/>
+      </svg>
+
+      <p class="eyebrow reveal" style="--i:1">NTU Inter-Hall Recreational Games</p>
+      <h1 class="title reveal" style="--i:2">IHRG Swiss Manager</h1>
+
+      <div class="actions reveal" style="--i:3">
+        <a class="btn btn-primary" href="/setup" id="mainActionBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M5 12h14"/><path d="M12 5v14"/>
+          </svg>
+          <span id="mainActionLabel">Create new tournament</span>
+        </a>
+        <button class="btn btn-secondary" type="button" id="loadTournamentBtn" aria-describedby="loadStatus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
+          </svg>
+          Load previous tournament
+        </button>
+      </div>
+
+      <div class="status-slot">
+        <p class="status" id="loadStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // If a tournament has already been set up and started, the main button resumes it instead.
+    (function () {
+      let t = null;
+      try {
+        const raw = localStorage.getItem('ihrg-swiss-manager:tournament');
+        t = raw ? JSON.parse(raw) : null;
+      } catch (e) { t = null; }
+      if (!t || t.status !== 'started') return;
+
+      const btn = document.getElementById('mainActionBtn');
+      btn.href = '/pairing';
+      document.getElementById('mainActionLabel').textContent = 'Resume tournament';
+      // Play icon instead of the plus.
+      btn.querySelector('svg').innerHTML = '<path d="M7 4.5v15l12-7.5z"/>';
+    })();
+
+    // "Load previous tournament" is not implemented yet: show a "Coming soon" notice and do nothing else.
+    (function () {
+      const btn = document.getElementById('loadTournamentBtn');
+      const status = document.getElementById('loadStatus');
+      let showTimer = null;
+      let hideTimer = null;
+      let clearTimer = null;
+
+      btn.addEventListener('click', function () {
+        clearTimeout(showTimer);
+        clearTimeout(hideTimer);
+        clearTimeout(clearTimer);
+        // Clear first, then set after a short delay so screen readers re-announce on repeated clicks.
+        status.textContent = '';
+        status.classList.remove('is-visible');
+        showTimer = setTimeout(function () {
+          status.textContent = 'Coming soon: loading a previous tournament isn’t available yet.';
+          status.classList.add('is-visible');
+        }, 50);
+        hideTimer = setTimeout(function () {
+          status.classList.remove('is-visible');
+          clearTimer = setTimeout(function () { status.textContent = ''; }, 200);
+        }, 4000);
+      });
+    })();
+  </script>
+</body>
+</html>
