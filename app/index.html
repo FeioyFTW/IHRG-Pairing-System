@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IHRG Team Swiss Sandbox - 5v5 Darts</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1300px; margin: 20px auto; padding: 0 15px; background: #f8fafc; color: #1e293b; }
+    h1, h2, h3, h4 { margin-top: 0; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; }
+    .card { background: white; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    input, select, button { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
+    button { background: #0f172a; color: white; border: none; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
+    button:hover { background: #1e293b; }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button.success { background: #16a34a; }
+    button.success:hover { background: #15803d; }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .match-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px; margin-bottom: 16px; background: #fcfcfd; }
+    .muted { color: #64748b; font-size: 12.5px; }
+    .pill { background: #e0e7ff; color: #1e40af; padding: 3px 10px; border-radius: 99px; font-weight: 600; font-size: 12px; }
+
+    /* Hall Selection Checklist Grid */
+    .hall-selector-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 200px; overflow-y: auto; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
+    .hall-checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; }
+    .hall-checkbox-label input { cursor: pointer; }
+
+    /* Leg Score Layout */
+    .leg-score-container { display: flex; gap: 4px; align-items: center; }
+    .leg-input { width: 45px; text-align: center; padding: 4px; }
+    .vs-divider { color: #94a3b8; font-size: 11px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="row" style="justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px;">
+    <div>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">IHRG Team Swiss Sandbox (5v5 Darts Edition)</h1>
+      <div class="muted" style="margin-top: 4px;">Rule: 5 Boards per Match • Best of 3 Legs per Board • Majority Legs = 1 Board Win • Majority Boards (>=3) = 1 Round Win</div>
+    </div>
+    <div class="row">
+      <button class="secondary" onclick="selectAllHalls()">Select All 23 Halls</button>
+      <button class="secondary" onclick="deselectAllHalls()">Deselect All</button>
+      <button class="secondary" style="background:#dc2626;" onclick="resetAll()">Reset Tournament</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT COLUMN: Teams, Tiebreak Order & Live Standings -->
+    <div>
+      <div class="card">
+        <h3>1. Select Participating Halls</h3>
+        <div class="muted">Check the boxes of the halls competing in this sport season. Changes will update the team pool below.</div>
+        <div class="hall-selector-grid" id="hallCheckboxList"></div>
+        <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+          <button onclick="registerSelectedHalls()">Register Checked Halls</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. Customizable Tiebreak Hierarchy (After Round Wins)</h3>
+        <div class="row">
+          <label>TB 1:</label>
+          <select id="tb1" onchange="refreshStandings()">
+            <option value="board_wins" selected>Board Wins</option>
+            <option value="set_wins">Set (Leg) Wins</option>
+            <option value="total_score">Total Raw Score</option>
+            <option value="buchholz">Buchholz (Opp Round Wins)</option>
+          </select>
+          <label>TB 2:</label>
+          <select id="tb2" onchange="refreshStandings()">
+            <option value="set_wins" selected>Set (Leg) Wins</option>
+            <option value="board_wins">Board Wins</option>
+            <option value="total_score">Total Raw Score</option>
+            <option value="direct_encounter">Direct Encounter</option>
+          </select>
+          <label>TB 3:</label>
+          <select id="tb3" onchange="refreshStandings()">
+            <option value="total_score" selected>Total Raw Score</option>
+            <option value="buchholz">Buchholz (Opp Round Wins)</option>
+            <option value="buchholz_boards">Buchholz (Opp Board Wins)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. Live Team Standings (<span id="roundLabel">Round 0</span>)</h3>
+        <table id="standingsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Team (Seed)</th>
+              <th>Round Wins</th>
+              <th>TB1 (Boards)</th>
+              <th>TB2 (Legs)</th>
+              <th>TB3 (Score)</th>
+              <th>Played</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Pairing & 5v5 Match Scorecard -->
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h3>4. Dutch Swiss Pairing & 5v5 Match Scorecard</h3>
+          <button onclick="pairNextRound()">Pair Next Round</button>
+        </div>
+        <div id="pairingsContainer">
+          <p class="muted">Check participating halls on the left, click "Register Checked Halls", then click "Pair Next Round" to begin.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Complete list of all 23 NTU Halls of Residence
+  const ntuHalls = [
+    "Hall 1", "Hall 2", "Hall 3", "Hall 4", "Hall 5", "Hall 6", "Hall 7",
+    "Hall 8", "Hall 9", "Hall 10", "Hall 11", "Hall 12", "Hall 13", "Hall 14",
+    "Hall 15", "Hall 16", "Pioneer Hall", "Crescent Hall", "Binjai Hall",
+    "Tanjong Hall", "Banyan Hall", "Tamarind Hall", "Saraca Hall"
+  ];
+
+  let players = [];
+  let currentRound = 0;
+  let activePairings = null;
+
+  // Render Checkbox list on load
+  function initHallCheckboxes() {
+    const container = document.getElementById('hallCheckboxList');
+    container.innerHTML = '';
+    ntuHalls.forEach((hall, idx) => {
+      container.innerHTML += `
+        <label class="hall-checkbox-label">
+          <input type="checkbox" id="chk_${idx}" value="${hall}">
+          ${hall}
+        </label>
+      `;
+    });
+  }
+
+  function selectAllHalls() {
+    ntuHalls.forEach((_, idx) => {
+      document.getElementById(`chk_${idx}`).checked = true;
+    });
+  }
+
+  function deselectAllHalls() {
+    ntuHalls.forEach((_, idx) => {
+      document.getElementById(`chk_${idx}`).checked = false;
+    });
+  }
+
+  function registerSelectedHalls() {
+    players = [];
+    let tpnCounter = 1;
+    ntuHalls.forEach((hall, idx) => {
+      if (document.getElementById(`chk_${idx}`).checked) {
+        players.push({
+          id: `T${tpnCounter}`,
+          name: hall,
+          rating: 1500 - (tpnCounter * 10), // Establish initial seed rating based on selections
+          tpn: tpnCounter,
+          history: []
+        });
+        tpnCounter++;
+      }
+    });
+    currentRound = 0;
+    document.getElementById('roundLabel').innerText = "Round 0";
+    document.getElementById('pairingsContainer').innerHTML = '<p class="muted">Halls registered! Click "Pair Next Round".</p>';
+    refreshStandings();
+  }
+
+  function resetAll() {
+    deselectAllHalls();
+    players = [];
+    currentRound = 0;
+    activePairings = null;
+    document.getElementById('roundLabel').innerText = "Round 0";
+    document.getElementById('pairingsContainer').innerHTML = '';
+    refreshStandings();
+  }
+
+  async function refreshStandings() {
+    if (players.length === 0) {
+      document.querySelector('#standingsTable tbody').innerHTML = '';
+      return;
+    }
+    const tbConfigs = [
+      { type: document.getElementById('tb1').value },
+      { type: document.getElementById('tb2').value },
+      { type: document.getElementById('tb3').value }
+    ];
+    const res = await fetch('/standings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ players, tiebreak_configs: tbConfigs })
+    });
+    const data = await res.json();
+    const tbody = document.querySelector('#standingsTable tbody');
+    tbody.innerHTML = '';
+    data.forEach(row => {
+      const pObj = players.find(p => p.id === row.id);
+      const opps = pObj.history.filter(h => h.opponent_id).map(h => h.opponent_id).join(', ') || '-';
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${row.rank}</b></td>
+          <td><b>${row.name}</b> <span class="muted">(#${row.tpn})</span></td>
+          <td><span class="pill">${row.score.toFixed(1)} RW</span></td>
+          <td><b>${row.tiebreaks[0]}</b></td>
+          <td>${row.tiebreaks[1]}</td>
+          <td>${row.tiebreaks[2]}</td>
+          <td class="muted">${opps}</td>
+        </tr>`;
+    });
+  }
+
+  async function pairNextRound() {
+    if (players.length < 2) return alert("Select and register at least 2 participating halls first!");
+    const res = await fetch('/pair', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ players, is_last_round: false })
+    });
+    const data = await res.json();
+    activePairings = data;
+
+    let html = `<h4>Round ${currentRound + 1} Fixtures (5 Boards, Best of 3 Legs Score Sheets)</h4>`;
+    data.pairings.forEach((m, mIdx) => {
+      html += `
+      <div class="match-box">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <div><b>Table ${m.board}:</b> Home: <b>${m.white.name}</b> (${m.white.score} RW) vs Away: <b>${m.black.name}</b> (${m.black.score} RW)</div>
+          <div id="summary_m${mIdx}" class="pill" style="background:#e2e8f0; color:#334155;">Boards: 0 - 0</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Board</th>
+              <th style="text-align: center;">Leg 1 (W vs B)</th>
+              <th style="text-align: center;">Leg 2 (W vs B)</th>
+              <th style="text-align: center;">Leg 3 (W vs B)</th>
+              <th>Leg Score</th>
+              <th>Board Winner</th>
+            </tr>
+          </thead>
+          <tbody>`;
+      for (let b = 1; b <= 5; b++) {
+        html += `
+            <tr>
+              <td>Board ${b}</td>
+              <!-- Leg 1 scores -->
+              <td>
+                <div class="leg-score-container">
+                  <input type="number" id="scW_m${mIdx}_b${b}_l1" class="leg-input" value="501" placeholder="W" onchange="calcLegWins(${mIdx}, ${b})">
+                  <span class="vs-divider">vs</span>
+                  <input type="number" id="scB_m${mIdx}_b${b}_l1" class="leg-input" value="410" placeholder="B" onchange="calcLegWins(${mIdx}, ${b})">
+                </div>
+              </td>
+              <!-- Leg 2 scores -->
+              <td>
+                <div class="leg-score-container">
+                  <input type="number" id="scW_m${mIdx}_b${b}_l2" class="leg-input" value="380" placeholder="W" onchange="calcLegWins(${mIdx}, ${b})">
+                  <span class="vs-divider">vs</span>
+                  <input type="number" id="scB_m${mIdx}_b${b}_l2" class="leg-input" value="501" placeholder="B" onchange="calcLegWins(${mIdx}, ${b})">
+                </div>
+              </td>
+              <!-- Leg 3 scores -->
+              <td>
+                <div class="leg-score-container">
+                  <input type="number" id="scW_m${mIdx}_b${b}_l3" class="leg-input" value="501" placeholder="W" onchange="calcLegWins(${mIdx}, ${b})">
+                  <span class="vs-divider">vs</span>
+                  <input type="number" id="scB_m${mIdx}_b${b}_l3" class="leg-input" value="442" placeholder="B" onchange="calcLegWins(${mIdx}, ${b})">
+                </div>
+              </td>
+              <!-- Auto Computed stats -->
+              <td><b id="legWins_m${mIdx}_b${b}">2 - 1</b></td>
+              <td id="bwin_m${mIdx}_b${b}"><b>${m.white.name}</b></td>
+            </tr>`;
+      }
+      html += `</tbody></table></div>`;
+    });
+
+    if (data.bye) {
+      html += `<p style="font-weight: 600; padding: 10px; background: #f1f5f9; border-radius: 4px;">BYE: ${data.bye.name} (Receives 1 Round Win, 3 Board Wins, 6 Leg Wins)</p>`;
+    }
+
+    html += `<button class="success" style="width:100%; padding:11px; font-size:14px; margin-top:10px;" onclick="commitRoundResults()">Commit Round ${currentRound + 1} Results</button>`;
+    document.getElementById('pairingsContainer').innerHTML = html;
+
+    // Initialise wins calculations
+    data.pairings.forEach((_, mIdx) => {
+      for (let b = 1; b <= 5; b++) {
+        calcLegWins(mIdx, b);
+      }
+    });
+  }
+
+  // Calculate board results leg-by-leg (Winner of a leg is who has 501 first, or higher score)
+  function calcLegWins(mIdx, b) {
+    let wLegs = 0, bLegs = 0;
+
+    for (let l = 1; l <= 3; l++) {
+      const wVal = parseFloat(document.getElementById(`scW_m${mIdx}_b${b}_l${l}`).value);
+      const bVal = parseFloat(document.getElementById(`scB_m${mIdx}_b${b}_l${l}`).value);
+
+      if (isNaN(wVal) || isNaN(bVal)) continue;
+
+      // Traditional Darts rule: Standard game is 501, first to 501 wins.
+      // If none hit 501, higher score wins.
+      if (wVal === 501 && bVal !== 501) {
+        wLegs++;
+      } else if (bVal === 501 && wVal !== 501) {
+        bLegs++;
+      } else if (wVal > bVal) {
+        wLegs++;
+      } else if (bVal > wVal) {
+        bLegs++;
+      }
+    }
+
+    document.getElementById(`legWins_m${mIdx}_b${b}`).innerText = `${wLegs} - ${bLegs}`;
+    const m = activePairings.pairings[mIdx];
+    const winnerCell = document.getElementById(`bwin_m${mIdx}_b${b}`);
+
+    if (wLegs > bLegs) {
+      winnerCell.innerHTML = `<b>${m.white.name}</b>`;
+    } else {
+      winnerCell.innerHTML = `<b>${m.black.name}</b>`;
+    }
+
+    updateMatchPreview(mIdx);
+  }
+
+  function updateMatchPreview(mIdx) {
+    const m = activePairings.pairings[mIdx];
+    let wBoards = 0, bBoards = 0;
+
+    for (let b = 1; b <= 5; b++) {
+      const txt = document.getElementById(`legWins_m${mIdx}_b${b}`).innerText;
+      const [wL, bL] = txt.split(' - ').map(Number);
+      if (wL > bL) wBoards++; else bBoards++;
+    }
+
+    const rWinner = wBoards > bBoards ? `${m.white.name} (+1 RW)` : `${m.black.name} (+1 RW)`;
+    document.getElementById(`summary_m${mIdx}`).innerText = `Boards: ${wBoards} - ${bBoards} -> ${rWinner}`;
+  }
+
+  function commitRoundResults() {
+    if (!activePairings) return;
+    currentRound += 1;
+
+    activePairings.pairings.forEach((m, mIdx) => {
+      const wTeam = players.find(p => p.id === m.white.id);
+      const bTeam = players.find(p => p.id === m.black.id);
+      const wBoardsList = [], bBoardsList = [];
+      let wBoardWins = 0, bBoardWins = 0;
+
+      for (let b = 1; b <= 5; b++) {
+        const [wL, bL] = document.getElementById(`legWins_m${mIdx}_b${b}`).innerText.split(' - ').map(Number);
+
+        // Sum raw scores entered across the three legs
+        let scW = 0, scB = 0;
+        for (let l = 1; l <= 3; l++) {
+          scW += parseFloat(document.getElementById(`scW_m${mIdx}_b${b}_l${l}`).value) || 0;
+          scB += parseFloat(document.getElementById(`scB_m${mIdx}_b${b}_l${l}`).value) || 0;
+        }
+
+        if (wL > bL) wBoardWins++; else bBoardWins++;
+
+        wBoardsList.push({ board_num: b, legs_won: wL, legs_lost: bL, raw_score: scW, opponent_raw_score: scB });
+        bBoardsList.push({ board_num: b, legs_won: bL, legs_lost: wL, raw_score: scB, opponent_raw_score: scW });
+      }
+
+      const wRoundWin = wBoardWins > bBoardWins ? 1.0 : (wBoardWins === bBoardWins ? 0.5 : 0.0);
+      const bRoundWin = 1.0 - wRoundWin;
+
+      wTeam.history.push({ round_num: currentRound, opponent_id: bTeam.id, score_earned: wRoundWin, color: "W", is_forfeit: false, boards: wBoardsList, custom_data: {} });
+      bTeam.history.push({ round_num: currentRound, opponent_id: wTeam.id, score_earned: bRoundWin, color: "B", is_forfeit: false, boards: bBoardsList, custom_data: {} });
+    });
+
+    if (activePairings.bye) {
+      const byeTeam = players.find(p => p.id === activePairings.bye.id);
+      byeTeam.history.push({
+        round_num: currentRound, opponent_id: null, score_earned: 1.0, color: "BYE", is_forfeit: true,
+        boards: [], custom_data: { board_wins: 3.0, set_wins: 6.0, total_score: 3006.0 }
+      });
+    }
+
+    document.getElementById('roundLabel').innerText = `After Round ${currentRound}`;
+    document.getElementById('pairingsContainer').innerHTML = `<p class="muted">Round ${currentRound} committed! Click "Pair Next Round" to pair the next round.</p>`;
+    activePairings = null;
+    refreshStandings();
+  }
+
+  // Run on page load
+  window.onload = initHallCheckboxes;
+</script>
+</body>
+</html>
