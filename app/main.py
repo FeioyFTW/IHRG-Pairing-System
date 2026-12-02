@@ -1,5 +1,5 @@
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from typing import List, Dict, Any, Optional
@@ -34,6 +34,7 @@ class PlayerInput(BaseModel):
 
 class PairingsRequest(BaseModel):
     players: List[PlayerInput]
+    tiebreak_configs: List[Dict[str, Any]] = Field(default_factory=list)
     is_last_round: bool = False
 
 class StandingsRequest(BaseModel):
@@ -61,7 +62,11 @@ def serve_ui():
 @app.post("/pair")
 def generate_pairings(payload: PairingsRequest):
     engine_players = [_build_player(p) for p in payload.players]
-    pairings, bye_player = DutchSwissPairingEngine.generate_pairings(engine_players, is_last_round=payload.is_last_round)
+    pairings, bye_player = DutchSwissPairingEngine.generate_pairings(
+        engine_players,
+        tiebreak_configs=payload.tiebreak_configs,
+        is_last_round=payload.is_last_round
+    )
     output_pairings = []
     for table_num, match in enumerate(pairings, 1):
         w, b = match["white"], match["black"]
@@ -82,7 +87,8 @@ def calculate_standings(payload: StandingsRequest):
         all_players_map.values(),
         key=lambda p: (
             p.total_score,
-            *TiebreakEngine.calculate_player_tiebreaks(p, all_players_map, payload.tiebreak_configs)
+            *TiebreakEngine.calculate_sort_key(p, all_players_map, payload.tiebreak_configs),
+            -p.tpn
         ),
         reverse=True
     )

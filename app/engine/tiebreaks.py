@@ -3,8 +3,8 @@ from typing import List, Dict, Any, Optional
 from enum import Enum
 
 class Color(str, Enum):
-    WHITE = "W"   # In Team sports: "Home" / Team A
-    BLACK = "B"   # In Team sports: "Away" / Team B
+    WHITE = "W"   # Represents Hall A
+    BLACK = "B"   # Represents Hall B
     BYE = "BYE"
 
 @dataclass
@@ -26,16 +26,14 @@ class BoardResult:
 @dataclass
 class RoundRecord:
     round_num: int
-    opponent_id: Optional[str]  # None if BYE
-    score_earned: float         # Round Win (Match Points): 1.0 for Round Win, 0.0 for Loss, 0.5 Draw
-    color: Color                # Home (W) / Away (B) allocation
+    opponent_id: Optional[str]
+    score_earned: float
+    color: Color
     is_forfeit: bool = False
     boards: List[BoardResult] = field(default_factory=list)
-    # Direct summary metrics (auto-populated from boards if boards are provided, or keyed directly)
     custom_data: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
-        # If detailed 5v5 boards were submitted, automatically compute the rollup metrics!
         if self.boards:
             self.custom_data["board_wins"] = sum(b.is_board_win for b in self.boards)
             self.custom_data["set_wins"] = sum(b.legs_won for b in self.boards)
@@ -49,18 +47,16 @@ class RoundRecord:
 
 @dataclass
 class Player:
-    """Represents a Team (or Individual) in the Swiss Tournament."""
     id: str
     name: str
     rating: int = 1500
     title: str = ""
-    tpn: int = 0  # Tournament Pairing Number (Seed)
+    tpn: int = 0
     history: List[RoundRecord] = field(default_factory=list)
     float_history: List[str] = field(default_factory=list)
 
     @property
     def total_score(self) -> float:
-        """Total Round Wins (Match Points)."""
         return sum(r.score_earned for r in self.history)
 
     @property
@@ -93,13 +89,7 @@ class Player:
 
 class TiebreakEngine:
     """
-    Calculates customizable team & individual tiebreaks based on previous round records.
-    Default Darts Cascade:
-      1. Round Wins (Primary Score)
-      2. Board Wins (custom_data['board_wins'])
-      3. Set/Leg Wins (custom_data['set_wins'])
-      4. Total Score (custom_data['total_score'])
-    Plus optional Buchholz, Direct Encounter, or Opponent Board Wins.
+    Calculates customizable team tiebreaks and supports per-level ASC/DESC sort direction.
     """
 
     @staticmethod
@@ -108,6 +98,7 @@ class TiebreakEngine:
         all_players: Dict[str, Player],
         tiebreak_configs: List[Dict[str, Any]]
     ) -> List[float]:
+        """Returns the raw display values for each configured tiebreak level."""
         results = []
         for config in tiebreak_configs:
             tb_type = config.get("type")
@@ -116,7 +107,7 @@ class TiebreakEngine:
                 val = player.total_board_wins
             elif tb_type == "set_wins":
                 val = player.total_set_wins
-            elif tb_type == "total_score":
+            elif tb_type in ("total_score", "remaining_score"):
                 val = player.total_raw_score
             elif tb_type == "buchholz":
                 val = TiebreakEngine._buchholz(
@@ -125,7 +116,6 @@ class TiebreakEngine:
                     cut_highest=config.get("cut_highest", 0)
                 )
             elif tb_type == "buchholz_boards":
-                # Sum of opponents' Board Wins
                 val = TiebreakEngine._custom_metric(player, all_players, key="board_wins", mode="opponent_sum")
             elif tb_type == "sonneborn_berger":
                 val = TiebreakEngine._sonneborn_berger(player, all_players)
@@ -142,6 +132,25 @@ class TiebreakEngine:
 
             results.append(round(val, 2))
         return results
+
+    @classmethod
+    def calculate_sort_key(
+        cls,
+        player: Player,
+        all_players: Dict[str, Player],
+        tiebreak_configs: List[Dict[str, Any]]
+    ) -> List[float]:
+        """
+        Returns directional values for sorting in DESC order:
+        - If config['order'] == 'desc' (default): higher value ranks higher (+val)
+        - If config['order'] == 'asc': lower value ranks higher (-val)
+        """
+        raw_vals = cls.calculate_player_tiebreaks(player, all_players, tiebreak_configs)
+        directional_vals = []
+        for val, config in zip(raw_vals, tiebreak_configs):
+            order = str(config.get("order", "desc")).lower()
+            directional_vals.append(-val if order == "asc" else val)
+        return directional_vals
 
     @staticmethod
     def _buchholz(player: Player, all_players: Dict[str, Player], cut_lowest: int = 0, cut_highest: int = 0) -> float:
