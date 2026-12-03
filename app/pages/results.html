@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Results · IHRG Swiss Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Design tokens (shared with the landing and setup pages: stone and navy) ---------- */
+    :root {
+      --color-bg: #EEEAE3;
+      --color-surface: #FBFAF7;
+      --color-ink: #1C2230;
+      --color-ink-muted: #4F5A6B;
+      --color-accent-text: #4F6280;
+      --color-primary: #2F4A6D;
+      --color-primary-hover: #22374F;
+      --color-on-primary: #FFFFFF;
+      --color-selected-bg: #E3E8EF;
+      --color-border: #DDD7CD;
+      --color-border-strong: #A39B8E;
+      --color-row-bg: #F4F1EB;
+      --color-focus: #2F4A6D;
+
+      --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Work Sans", "Segoe UI", system-ui, sans-serif;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(28, 34, 48, 0.06);
+
+      --dur-fast: 150ms;
+      --max-width: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-ink);
+      background: var(--color-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -60px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 600;
+      z-index: 100;
+    }
+    .skip-link:focus { top: var(--space-2); }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .header-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+      text-decoration: none;
+      border-radius: var(--radius-md);
+    }
+
+    .brand svg { width: 28px; height: 28px; flex: none; }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      color: var(--color-ink-muted);
+      text-decoration: none;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    .nav-link:hover {
+      background: var(--color-bg);
+      color: var(--color-ink);
+    }
+
+    .nav-link[aria-current="page"] {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    /* ---------- Page ---------- */
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: var(--space-10) var(--space-4);
+    }
+
+    main:focus { outline: none; }
+
+    .page-head { margin-bottom: var(--space-8); }
+
+    .page-head h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.875rem, 4vw, 2.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    .page-head p {
+      margin: var(--space-2) 0 0;
+      color: var(--color-ink-muted);
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .card { padding: var(--space-8); }
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 48px;
+      padding: 0 var(--space-6);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+    }
+
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border: 1.5px solid var(--color-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    /* ---------- Empty state: no tournament started yet ---------- */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: var(--space-12);
+      padding-bottom: var(--space-12);
+    }
+
+    .empty-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      margin-bottom: var(--space-5);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+    }
+
+    .empty-icon svg { width: 30px; height: 30px; }
+
+    .empty-state h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .empty-state p {
+      max-width: 42ch;
+      margin: var(--space-2) 0 var(--space-6);
+      color: var(--color-ink-muted);
+    }
+
+    /* ---------- Tournament view (started) ---------- */
+    .tournament-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-4);
+      margin-bottom: var(--space-6);
+      padding: var(--space-4) var(--space-5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+    }
+
+    .tournament-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    .tournament-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .placeholder {
+      padding: var(--space-10) var(--space-6);
+      border: 1.5px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-ink-muted);
+      text-align: center;
+    }
+
+    /* ---------- Results page ---------- */
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .card-desc {
+      margin: var(--space-2) 0 0;
+      color: var(--color-ink-muted);
+      font-size: 15px;
+    }
+
+    .card-desc strong { color: var(--color-ink); }
+
+    .results-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .round-picker { min-width: 180px; }
+
+    .field-label {
+      display: block;
+      margin-bottom: var(--space-1);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 36px 0 var(--space-3);
+      border: 1.5px solid #857D70;
+      border-radius: var(--radius-md);
+      background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4A6D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px 18px;
+      color: var(--color-ink);
+      font: 500 16px var(--font-body);
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .results-progress { margin-bottom: var(--space-5); }
+
+    .error-summary {
+      margin-bottom: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border: 1.5px solid #B42318;
+      border-radius: var(--radius-md);
+      background: #FBE9E7;
+      color: #B42318;
+      font-weight: 500;
+    }
+
+    .error-summary:focus { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+    /* Table (same look as the Pairing page) */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .pairings { width: 100%; border-collapse: collapse; }
+
+    .pairings th {
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-row-bg);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .pairings td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: middle;
+    }
+
+    .pairings tbody tr:last-child td { border-bottom: 0; }
+
+    .col-table { width: 72px; }
+    .col-score { width: 150px; text-align: center !important; }
+
+    .table-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-pill);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .lane-none { color: var(--color-ink-muted); font-weight: 600; padding-left: 12px; }
+
+    .hall-name { font-weight: 600; overflow-wrap: break-word; }
+
+    .score-cell { text-align: center; }
+
+    .score-input {
+      width: 110px;
+      min-height: 44px;
+      padding: 0 var(--space-2);
+      border: 1.5px solid #857D70;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--color-ink);
+      font: 600 17px var(--font-body);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .score-input::placeholder { color: #8A8F99; font-weight: 400; }
+    .score-input:hover { border-color: var(--color-primary); }
+    .score-input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-primary); }
+    .score-input[aria-invalid="true"] { border-color: #B42318; background: #FFF7F6; }
+
+    /* Error message under the match it belongs to */
+    .error-row td {
+      padding-top: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .row-has-error td { border-bottom: 0; }
+
+    .row-error {
+      margin: 0;
+      color: #B42318;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .bye-tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .bye-note { color: var(--color-ink-muted); font-size: 14px; }
+
+    .save-status {
+      min-height: 24px;
+      margin: var(--space-4) 0 0;
+      color: #1D6B3A;
+      font-weight: 600;
+    }
+
+    .save-status.is-error { color: #B42318; }
+
+    @media (max-width: 639px) {
+      .pairings th, .pairings td { padding: var(--space-3) var(--space-2); }
+      .col-table { width: 48px; }
+      .col-score { width: 104px; }
+      .score-input { width: 92px; }
+      .results-head .btn { width: 100%; }
+      .round-picker { width: 100%; }
+    }
+
+
+    /* ---------- Board-score entry (table left, panel right) ---------- */
+    .results-layout {
+      display: grid;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (min-width: 1000px) {
+      .results-layout { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); }
+    }
+
+    .step {
+      margin: 0 0 var(--space-1);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-accent-text);
+    }
+
+    /* Clickable rows */
+    .results-table tbody tr.lane-row { cursor: pointer; transition: background-color var(--dur-fast) ease; }
+    .results-table tbody tr.lane-row:hover td { background: var(--color-row-bg); }
+    .results-table tbody tr.lane-row.is-selected td { background: var(--color-selected-bg); }
+    .results-table tbody tr.lane-row.is-selected td:first-child { box-shadow: inset 4px 0 0 var(--color-primary); }
+
+    .score-btn {
+      min-width: 72px;
+      min-height: 40px;
+      padding: 0 var(--space-3);
+      border: 1.5px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      font: 700 17px var(--font-body);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .score-btn.is-empty { color: var(--color-ink-muted); font-weight: 600; }
+    .score-btn.is-partial { border-style: dashed; }
+    .score-btn.is-complete { border-color: var(--color-primary); }
+    .lane-row:hover .score-btn, .score-btn:hover { border-color: var(--color-primary); }
+
+    .lane-status {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink-muted);
+    }
+
+    /* Panel */
+    .lane-panel {
+      position: sticky;
+      top: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-row-bg);
+      padding: var(--space-5);
+    }
+
+    .lane-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-10) var(--space-4);
+      color: var(--color-ink-muted);
+      text-align: center;
+    }
+
+    .lane-empty svg { width: 32px; height: 32px; color: var(--color-accent-text); }
+    .lane-empty p { margin: 0; }
+
+    .lane-editor-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .lane-editor-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.25rem;
+      line-height: 1.25;
+      overflow-wrap: break-word;
+    }
+
+    .lane-editor-head h3:focus { outline: none; }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      margin: -8px -8px 0 0;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-ink-muted);
+      cursor: pointer;
+    }
+
+    .btn-icon:hover { background: var(--color-selected-bg); color: var(--color-ink); }
+    .btn-icon svg { width: 20px; height: 20px; }
+
+    .lane-score {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+    }
+
+    .lane-score-name { font-weight: 600; font-size: 14px; overflow-wrap: break-word; }
+    .lane-score-name:last-child { text-align: right; }
+
+    .lane-score-value {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-primary);
+    }
+
+    .lane-count { margin: var(--space-2) 0 var(--space-4); font-size: 14px; color: var(--color-ink-muted); text-align: center; }
+
+    .board-list { display: grid; gap: var(--space-3); }
+
+    .board {
+      position: relative;
+      margin: 0;
+      padding: var(--space-3) var(--space-4) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+    }
+
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .board legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; font-size: 15px; }
+
+    .board-foot { display: flex; justify-content: flex-end; margin-top: var(--space-2); }
+
+    .board-clear {
+      min-height: 28px;
+      padding: 0 var(--space-2);
+      border: 0;
+      background: none;
+      color: var(--color-ink-muted);
+      font: 500 13px var(--font-body);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .board-clear:hover { color: var(--color-ink); }
+
+    /* Segmented result picker: Hall A / Draw / Hall B */
+    .seg {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      border: 1.5px solid #857D70;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .seg label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: var(--space-1) var(--space-3);
+      background: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      overflow-wrap: break-word;
+    }
+
+    .seg label + label { border-left: 1px solid #857D70; }
+    .seg label:hover { background: var(--color-selected-bg); }
+    .seg label:has(input:checked) { background: var(--color-primary); color: var(--color-on-primary); }
+    .seg label:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+    .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+
+    .pair-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    .pair-row .field-label { margin: 0; }
+    .pair-sep { color: var(--color-ink-muted); font-weight: 700; }
+
+    .num-input {
+      width: 72px;
+      min-height: 40px;
+      padding: 0 var(--space-2);
+      border: 1.5px solid #857D70;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--color-ink);
+      font: 600 16px var(--font-body);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .num-input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-primary); }
+    .num-input[aria-invalid="true"] { border-color: #B42318; background: #FFF7F6; }
+
+    .board-error { margin: var(--space-2) 0 0; color: #B42318; font-size: 13px; font-weight: 500; }
+
+    .lane-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      margin-top: var(--space-5);
+    }
+
+    .lane-actions .btn { min-height: 44px; }
+
+
+    /* Complete lanes are green (with a "Complete" label, so colour isn't the only signal) */
+    .score-btn.is-complete {
+      border-color: #2E7D4F;
+      background: #E6F4EA;
+      color: #14532D;
+    }
+    .lane-row.is-complete td { background: #F3FAF5; }
+    .lane-row.is-complete:hover td { background: #E6F4EA; }
+    .lane-status.is-complete { color: #1D6B3A; font-weight: 600; }
+
+    /* Read-only (earlier round) */
+    .lane-readonly {
+      margin: 0 0 var(--space-4);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--color-selected-bg);
+      color: var(--color-ink);
+      font-size: 14px;
+      text-align: center;
+    }
+    .lane-panel.is-readonly .seg label { cursor: default; }
+    .lane-panel.is-readonly .seg label:hover { background: #FFFFFF; }
+    .lane-panel.is-readonly .seg label:has(input:checked) { background: var(--color-primary); }
+    .lane-panel.is-readonly .num-input:disabled { background: var(--color-row-bg); color: var(--color-ink); opacity: 1; }
+    .lane-panel.is-readonly .seg label:has(input:disabled:not(:checked)) { color: var(--color-ink-muted); }
+
+
+    /* BYE row: read-only, shows the BYE allocation */
+    .lane-row.bye-row td { background: var(--color-row-bg); }
+    .lane-row.bye-row:hover td { background: var(--color-selected-bg); }
+    .score-btn.is-bye {
+      border-style: solid;
+      border-color: var(--color-border-strong);
+      background: var(--color-row-bg);
+      color: var(--color-ink-muted);
+    }
+    .bye-alloc dl {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-2) var(--space-4);
+      margin: 0;
+    }
+    .bye-alloc dt { color: var(--color-ink-muted); font-weight: 500; }
+    .bye-alloc dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-ink);
+      border: 1.5px solid var(--color-primary);
+    }
+
+    .btn-secondary:hover { background: var(--color-selected-bg); }
+
+    /* Small screens: the panel becomes a bottom sheet over a dimmed page */
+    .lane-backdrop { display: none; }
+
+    @media (max-width: 999px) {
+      .lane-panel {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        top: auto;
+        z-index: 50;
+        max-height: 88dvh;
+        overflow-y: auto;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        box-shadow: 0 -12px 40px -12px rgba(28, 34, 48, 0.35);
+      }
+      .lane-panel:not(.is-open) { display: none; }
+      .lane-empty { display: none; }
+      .lane-backdrop:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(28, 34, 48, 0.45);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-link, .btn { transition: none; }
+      .btn:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/home">
+        <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+          <rect x="6" y="6" width="28" height="28" rx="6" fill="var(--color-primary)"/>
+          <rect x="22" y="22" width="28" height="28" rx="6" fill="none" stroke="var(--color-primary)" stroke-width="3"/>
+        </svg>
+        IHRG Swiss Manager
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="/setup">Tournament Setup</a></li>
+          <li><a class="nav-link" href="/pairing">Pairing</a></li>
+          <li><a class="nav-link" href="/results" aria-current="page">Results</a></li>
+          <li><a class="nav-link" href="/standings">Standings</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-head">
+      <h1>Results</h1>
+      <p>Enter and review match results.</p>
+    </div>
+
+    <!-- No tournament started yet -->
+    <section class="card empty-state" id="notSetUp" aria-labelledby="notSetUpTitle">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>
+        </svg>
+      </div>
+      <h2 id="notSetUpTitle">Set up tournament to view</h2>
+      <p>Match results appear here once a tournament has been set up and started.</p>
+      <a class="btn btn-primary" href="/setup">
+        Go to Tournament Setup
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Tournament started -->
+    <div id="tournamentView" hidden>
+      <div class="tournament-summary">
+        <p class="tournament-name" id="tournamentName"></p>
+        <ul class="tournament-meta" id="tournamentMeta"></ul>
+      </div>
+      <!-- No round paired yet -->
+      <section class="card empty-state" id="noRounds" aria-labelledby="noRoundsTitle" hidden>
+        <h2 id="noRoundsTitle">No pairings yet</h2>
+        <p>Generate the Round 1 pairing first, then enter the scores here.</p>
+        <a class="btn btn-primary" href="/pairing">Go to Pairing</a>
+      </section>
+
+      <!-- Score entry -->
+      <section class="card" id="resultsCard" aria-labelledby="resultsTitle" hidden>
+        <h2 id="resultsTitle" class="sr-only">Enter results</h2>
+        <div class="results-head">
+          <div class="round-picker">
+            <label class="field-label" for="roundSelect">Round</label>
+            <select class="select" id="roundSelect"></select>
+          </div>
+        </div>
+
+        <p class="card-desc" id="scoreHelp">Select a lane to enter the result of each board.</p>
+        <p class="card-desc results-progress" id="progress"></p>
+
+        <div class="results-layout">
+          <div class="results-table-col">
+            <div class="table-wrap">
+              <table class="pairings results-table">
+                <caption class="sr-only" id="resultsCaption">Round results</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-table">Lane</th>
+                    <th scope="col">Hall A</th>
+                    <th scope="col" class="col-score">Score A : B</th>
+                    <th scope="col">Hall B</th>
+                  </tr>
+                </thead>
+                <tbody id="resultRows"></tbody>
+              </table>
+            </div>
+            <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
+          </div>
+
+          <!-- Board score panel (right side on wide screens, bottom sheet on small ones) -->
+          <div class="lane-backdrop" id="laneBackdrop" hidden></div>
+          <aside class="lane-panel" id="lanePanel" aria-label="Board scores">
+            <div class="lane-empty" id="laneEmpty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+              <p>Select a lane to enter its board scores.</p>
+            </div>
+
+            <div class="lane-editor" id="laneEditor" hidden>
+              <div class="lane-editor-head">
+                <div>
+                  <p class="step" id="laneStep">Lane A</p>
+                  <h3 id="laneTitle" tabindex="-1"></h3>
+                </div>
+                <button class="btn-icon" type="button" id="laneClose" aria-label="Close board scores">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="lane-score" aria-live="polite">
+                <span class="lane-score-name" id="laneNameA"></span>
+                <strong class="lane-score-value" id="laneScore">-:-</strong>
+                <span class="lane-score-name" id="laneNameB"></span>
+              </div>
+              <p class="lane-count" id="laneCount" aria-live="polite"></p>
+              <p class="lane-readonly" id="laneReadOnly" hidden></p>
+
+              <div class="board-list" id="boardList"></div>
+
+              <div class="lane-actions">
+                <button class="btn btn-secondary" type="button" id="laneNext">Next lane</button>
+                <button class="btn btn-primary" type="button" id="laneDone">Done</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Results page: click a lane, enter the result of each board in the side panel.
+    // Saved per round as rounds[n].results = [{ table, a, b, boards: [{ board, result, legsA, legsB, rawA, rawB }] }]
+    //   result: 'A' (Hall A won the board), 'B' (Hall B won), 'D' (drawn, half a point each) or null (not entered)
+    //   a / b:  board points so far (wins + half of draws)
+    (function () {
+      const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
+      const CUSTOM_GAME = 'Customize settings';
+
+      const resultsCard = document.getElementById('resultsCard');
+      const noRounds = document.getElementById('noRounds');
+      const roundSelect = document.getElementById('roundSelect');
+      const rowsEl = document.getElementById('resultRows');
+      const saveStatus = document.getElementById('saveStatus');
+      const progressEl = document.getElementById('progress');
+
+      const panel = document.getElementById('lanePanel');
+      const backdrop = document.getElementById('laneBackdrop');
+      const laneEmpty = document.getElementById('laneEmpty');
+      const laneEditor = document.getElementById('laneEditor');
+      const boardList = document.getElementById('boardList');
+
+      let currentRound = null;  // round number on screen
+      let openTable = null;     // table number of the lane in the panel (BYE_TABLE for the BYE hall)
+      const BYE_TABLE = -1;
+      let draft = null;         // board entries being edited in the panel
+
+      // ----- Storage -----
+
+      function loadTournament() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const data = raw ? JSON.parse(raw) : null;
+          return (data && typeof data === 'object') ? data : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveTournament(patch) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign(loadTournament(), patch)));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // ----- Helpers -----
+
+      function gameName(t) {
+        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
+        return t.selectedGame || '';
+      }
+
+      function rounds(t) {
+        return (Array.isArray(t.rounds) ? t.rounds : []).filter(function (r) { return r && typeof r.round === 'number'; });
+      }
+
+      function roundData(t) {
+        return rounds(t).find(function (r) { return r.round === currentRound; }) || null;
+      }
+
+      function boardsPerMatch(t) {
+        const n = t.scoring && Number(t.scoring.boards_per_match);
+        return Number.isInteger(n) && n > 0 ? n : 5;
+      }
+
+      // Extra per-board fields, depending on the Step 3 tiebreaks.
+      function boardFields(t) {
+        const tb = Array.isArray(t.tiebreaks) ? t.tiebreaks : [];
+        const legs = tb.find(function (l) { return l && l.type === 'set_wins'; });
+        const raw = tb.find(function (l) { return l && l.type === 'remaining_score'; });
+        return {
+          legs: legs ? { label: 'Legs won' } : null,
+          raw: raw ? { label: raw.name || 'Raw score' } : null
+        };
+      }
+
+      function laneLabel(n) {
+        let s = '';
+        while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+        return s;
+      }
+
+      function fmt(n) { return String(Math.round(n * 2) / 2); }
+
+      // Board points from board results: win = 1, draw = half each.
+      function tally(boards) {
+        let a = 0, b = 0, entered = 0;
+        (boards || []).forEach(function (bd) {
+          if (!bd || !bd.result) return;
+          entered++;
+          if (bd.result === 'A') a += 1;
+          else if (bd.result === 'B') b += 1;
+          else if (bd.result === 'D') { a += 0.5; b += 0.5; }
+        });
+        return { a: a, b: b, entered: entered };
+      }
+
+      function scoreText(boards) {
+        const s = tally(boards);
+        return s.entered === 0 ? '-:-' : fmt(s.a) + ':' + fmt(s.b);
+      }
+
+      // Saved boards for a lane, padded or trimmed to the boards-per-match setting.
+      function lanesBoards(round, table, total) {
+        const saved = (Array.isArray(round.results) ? round.results : []).find(function (r) { return r && r.table === table; });
+        const savedBoards = saved && Array.isArray(saved.boards) ? saved.boards : [];
+        const out = [];
+        for (let i = 1; i <= total; i++) {
+          const bd = savedBoards.find(function (x) { return x && x.board === i; }) || {};
+          out.push({
+            board: i,
+            result: bd.result === 'A' || bd.result === 'B' || bd.result === 'D' ? bd.result : null,
+            legsA: typeof bd.legsA === 'number' ? bd.legsA : null,
+            legsB: typeof bd.legsB === 'number' ? bd.legsB : null,
+            rawA: typeof bd.rawA === 'number' ? bd.rawA : null,
+            rawB: typeof bd.rawB === 'number' ? bd.rawB : null
+          });
+        }
+        return out;
+      }
+
+      // ----- Page rendering -----
+
+      function renderSummary(t) {
+        document.getElementById('tournamentName').textContent = t.tournamentName || 'Tournament';
+        const meta = document.getElementById('tournamentMeta');
+        meta.innerHTML = '';
+        const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.length : 0;
+        [gameName(t), halls + ' halls'].filter(Boolean).forEach(function (text) {
+          const li = document.createElement('li');
+          li.className = 'chip';
+          li.textContent = text;
+          meta.appendChild(li);
+        });
+      }
+
+      function renderRoundOptions(t) {
+        const list = rounds(t);
+        roundSelect.innerHTML = '';
+        list.forEach(function (r) {
+          const opt = document.createElement('option');
+          opt.value = String(r.round);
+          opt.textContent = 'Round ' + r.round;
+          roundSelect.appendChild(opt);
+        });
+        if (currentRound === null || !list.some(function (r) { return r.round === currentRound; })) {
+          currentRound = list.length ? list[list.length - 1].round : null;
+        }
+        if (currentRound !== null) roundSelect.value = String(currentRound);
+      }
+
+      function nameCell(text) {
+        const td = document.createElement('td');
+        const span = document.createElement('span');
+        span.className = 'hall-name';
+        span.textContent = text;
+        td.appendChild(span);
+        return td;
+      }
+
+      // A lane is complete only when every board has a result AND every tiebreak box
+      // (legs won, raw score) that this tournament uses is filled in.
+      function isComplete(boards, fields) {
+        return boards.length > 0 && boards.every(function (bd) {
+          return bd.result &&
+            (!fields.legs || (bd.legsA !== null && bd.legsB !== null)) &&
+            (!fields.raw || (bd.rawA !== null && bd.rawB !== null));
+        });
+      }
+
+      // What the BYE hall receives this round (Step 4 BYE allocation).
+      function byeAllocation(t) {
+        const s = t.scoring || {};
+        const total = boardsPerMatch(t);
+        const num = function (v, d) { return typeof v === 'number' && isFinite(v) ? v : d; };
+        const boardWins = Math.min(num(s.bye_board_wins, 0), total);
+        return {
+          roundPoints: num(s.bye_round_points, 0),
+          boardWins: boardWins,
+          boardsLost: Math.max(total - boardWins, 0),
+          setWins: num(s.bye_set_wins, 0),
+          rawScore: num(s.bye_raw_score, 0)
+        };
+      }
+
+      function renderTable(t) {
+        const round = roundData(t);
+        const total = boardsPerMatch(t);
+        const fields = boardFields(t);
+        const readOnly = isReadOnly(t);
+        document.getElementById('scoreHelp').textContent = readOnly
+          ? 'Round ' + currentRound + ' is finished, so its results are read-only. Select a lane to view its boards.'
+          : 'Select a lane to enter the result of each board. Changes save automatically, so you can leave a lane part-done and come back to it.';
+        resultsCard.classList.toggle('is-readonly', readOnly);
+        document.getElementById('resultsCaption').textContent = 'Round ' + currentRound + ' results';
+        rowsEl.innerHTML = '';
+        let complete = 0;
+        const pairings = Array.isArray(round.pairings) ? round.pairings : [];
+
+        pairings.forEach(function (p, i) {
+          const lane = laneLabel(i + 1);
+          const boards = lanesBoards(round, p.table, total);
+          const s = tally(boards);
+          const done = isComplete(boards, fields);
+          if (done) complete++;
+
+          const tr = document.createElement('tr');
+          tr.className = 'lane-row' + (done ? ' is-complete' : '') + (openTable === p.table ? ' is-selected' : '');
+          tr.dataset.table = String(p.table);
+
+          const laneTd = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'table-no';
+          badge.textContent = lane;
+          laneTd.appendChild(badge);
+
+          const scoreTd = document.createElement('td');
+          scoreTd.className = 'score-cell';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'score-btn ' + (s.entered === 0 ? 'is-empty' : done ? 'is-complete' : 'is-partial');
+          btn.textContent = scoreText(boards);
+          btn.dataset.table = String(p.table);
+          btn.setAttribute('aria-label', 'Lane ' + lane + ': ' + p.hallA.name + ' versus ' + p.hallB.name + '. ' +
+            (s.entered === 0 ? 'No boards entered.' : 'Score ' + fmt(s.a) + ' to ' + fmt(s.b) + ', ' + s.entered + ' of ' + total + ' boards entered.') +
+            (done ? ' Complete.' : '') + (readOnly ? ' View board scores.' : ' Enter board scores.'));
+          scoreTd.appendChild(btn);
+          // Incomplete lanes say what's missing; complete lanes are simply green.
+          if (s.entered > 0 && !done) {
+            const st = document.createElement('span');
+            st.className = 'lane-status';
+            st.textContent = s.entered < total ? s.entered + ' of ' + total + ' boards' : 'Tiebreak scores missing';
+            scoreTd.appendChild(st);
+          }
+
+          tr.append(laneTd, nameCell(p.hallA.name), scoreTd, nameCell(p.hallB.name));
+          rowsEl.appendChild(tr);
+        });
+
+        // BYE hall: shows its BYE allocation as a score; click to view the details (read-only).
+        if (round.bye) {
+          const bye = byeAllocation(t);
+          const tr = document.createElement('tr');
+          tr.className = 'lane-row bye-row' + (openTable === BYE_TABLE ? ' is-selected' : '');
+          tr.dataset.table = String(BYE_TABLE);
+          const lane = document.createElement('td');
+          lane.innerHTML = '<span class="lane-none" aria-hidden="true">–</span><span class="sr-only">No lane</span>';
+          const scoreTd = document.createElement('td');
+          scoreTd.className = 'score-cell';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'score-btn is-bye';
+          btn.dataset.table = String(BYE_TABLE);
+          btn.textContent = fmt(bye.boardWins) + ':' + fmt(bye.boardsLost);
+          btn.setAttribute('aria-label', round.bye.name + ' has a BYE: credited ' + fmt(bye.boardWins) + ' board wins and ' +
+            bye.roundPoints + ' round points. View BYE allocation.');
+          scoreTd.appendChild(btn);
+          const st = document.createElement('span');
+          st.className = 'lane-status';
+          st.textContent = 'BYE allocation';
+          scoreTd.appendChild(st);
+          const opp = document.createElement('td');
+          const tag = document.createElement('span');
+          tag.className = 'bye-tag';
+          tag.textContent = 'BYE';
+          opp.appendChild(tag);
+          tr.append(lane, nameCell(round.bye.name), scoreTd, opp);
+          rowsEl.appendChild(tr);
+        }
+
+        progressEl.textContent = complete + ' of ' + pairings.length + ' lanes complete · ' + total + ' boards per lane' +
+          (readOnly ? ' · Read-only' : '');
+      }
+
+      function render() {
+        const t = loadTournament();
+        const started = t.status === 'started';
+        document.getElementById('notSetUp').hidden = started;
+        document.getElementById('tournamentView').hidden = !started;
+        if (!started) return;
+        renderSummary(t);
+
+        const hasRounds = rounds(t).length > 0;
+        noRounds.hidden = hasRounds;
+        resultsCard.hidden = !hasRounds;
+        if (!hasRounds) return;
+        renderRoundOptions(t);
+        renderTable(t);
+      }
+
+      // ----- Board panel -----
+
+      function pairingFor(t, table) {
+        const round = roundData(t);
+        const pairings = round && Array.isArray(round.pairings) ? round.pairings : [];
+        const idx = pairings.findIndex(function (p) { return p.table === table; });
+        return idx === -1 ? null : { pairing: pairings[idx], lane: laneLabel(idx + 1) };
+      }
+
+      function numInput(id, value, label) {
+        return '<input class="num-input" type="number" inputmode="decimal" step="any" id="' + id + '"' +
+               ' aria-label="' + label + '"' + (value === null ? '' : ' value="' + value + '"') + '>';
+      }
+
+      // Earlier rounds are finished: their results can be viewed but not changed.
+      function isReadOnly(t) {
+        const list = rounds(t);
+        if (!list.length) return false;
+        const latest = Math.max.apply(null, list.map(function (r) { return r.round; }));
+        return currentRound !== latest;
+      }
+
+      function openLane(table, focusTarget) {
+        const t = loadTournament();
+        const found = pairingFor(t, table);
+        if (!found) return;
+        const round = roundData(t);
+        const total = boardsPerMatch(t);
+        const fields = boardFields(t);
+        const readOnly = isReadOnly(t);
+        const p = found.pairing;
+
+        openTable = table;
+        draft = lanesBoards(round, table, total);
+
+        document.getElementById('laneStep').textContent = 'Lane ' + found.lane;
+        document.getElementById('laneTitle').textContent = p.hallA.name + ' vs ' + p.hallB.name;
+        document.getElementById('laneNameA').textContent = p.hallA.name;
+        document.getElementById('laneNameB').textContent = p.hallB.name;
+        document.getElementById('laneReadOnly').hidden = !readOnly;
+        document.getElementById('laneReadOnly').textContent = 'Round ' + currentRound + ' is finished, so these results are read-only.';
+        document.getElementById('laneNext').hidden = readOnly;
+        document.getElementById('laneDone').textContent = readOnly ? 'Close' : 'Done';
+
+        boardList.innerHTML = '';
+        draft.forEach(function (bd) {
+          const n = bd.board;
+          const fs = document.createElement('fieldset');
+          fs.className = 'board';
+          fs.dataset.board = String(n);
+          fs.disabled = readOnly;
+          let html =
+            '<legend>Board ' + n + '</legend>' +
+            '<div class="seg">' +
+              '<label><input type="radio" name="b' + n + '" value="A"><span data-name="A"></span></label>' +
+              '<label><input type="radio" name="b' + n + '" value="D">Draw</label>' +
+              '<label><input type="radio" name="b' + n + '" value="B"><span data-name="B"></span></label>' +
+            '</div>';
+          if (fields.legs) {
+            html += '<div class="pair-row"><span class="field-label">' + fields.legs.label + '</span>' +
+              numInput('legsA-' + n, bd.legsA, 'Board ' + n + ' legs won by Hall A') + '<span class="pair-sep" aria-hidden="true">:</span>' +
+              numInput('legsB-' + n, bd.legsB, 'Board ' + n + ' legs won by Hall B') + '</div>';
+          }
+          if (fields.raw) {
+            html += '<div class="pair-row"><span class="field-label" data-raw-label></span>' +
+              numInput('rawA-' + n, bd.rawA, 'Board ' + n + ' Hall A score') + '<span class="pair-sep" aria-hidden="true">:</span>' +
+              numInput('rawB-' + n, bd.rawB, 'Board ' + n + ' Hall B score') + '</div>';
+          }
+          html += '<p class="board-error" id="err-' + n + '" hidden></p>';
+          if (!readOnly) {
+            html += '<div class="board-foot"><button type="button" class="board-clear" data-clear="' + n + '" aria-label="Clear board ' + n + '">Clear</button></div>';
+          }
+          fs.innerHTML = html;
+          // Names and tiebreak labels may be user-typed: set as text.
+          fs.querySelector('[data-name="A"]').textContent = p.hallA.name;
+          fs.querySelector('[data-name="B"]').textContent = p.hallB.name;
+          const rawLabel = fs.querySelector('[data-raw-label]');
+          if (rawLabel) rawLabel.textContent = fields.raw.label;
+          if (bd.result) fs.querySelector('input[value="' + bd.result + '"]').checked = true;
+          boardList.appendChild(fs);
+        });
+
+        laneEmpty.hidden = true;
+        laneEditor.hidden = false;
+        panel.classList.add('is-open');
+        panel.classList.toggle('is-readonly', readOnly);
+        backdrop.hidden = false;
+        updatePanelScore();
+        markSelected();
+
+        // Focus the first board still to enter (or the heading), for quick keyboard entry.
+        const first = readOnly ? null : draft.find(function (bd) { return !bd.result; });
+        const target = focusTarget || (first ? boardList.querySelector('input[name="b' + first.board + '"]') : document.getElementById('laneTitle'));
+        if (target) target.focus({ preventScroll: window.innerWidth >= 1000 });
+      }
+
+      // BYE hall: show what it's credited with under the Step 4 rules. Always read-only.
+      function openBye() {
+        const t = loadTournament();
+        const round = roundData(t);
+        if (!round || !round.bye) return;
+        const fields = boardFields(t);
+        const bye = byeAllocation(t);
+        const total = boardsPerMatch(t);
+
+        openTable = BYE_TABLE;
+        draft = null;
+        document.getElementById('laneStep').textContent = 'BYE';
+        document.getElementById('laneTitle').textContent = round.bye.name + ' – no opponent';
+        document.getElementById('laneNameA').textContent = round.bye.name;
+        document.getElementById('laneNameB').textContent = 'BYE';
+        document.getElementById('laneScore').textContent = fmt(bye.boardWins) + ':' + fmt(bye.boardsLost);
+        document.getElementById('laneCount').textContent = 'BYE allocation from Tournament Setup, Step 4';
+        const note = document.getElementById('laneReadOnly');
+        note.hidden = false;
+        note.textContent = 'A BYE is scored by the tournament rules, so these values can’t be edited.';
+        document.getElementById('laneNext').hidden = true;
+        document.getElementById('laneDone').textContent = 'Close';
+
+        const rows = [
+          ['Round points', String(bye.roundPoints)],
+          ['Board wins', fmt(bye.boardWins) + ' of ' + total]
+        ];
+        if (fields.legs) rows.push([fields.legs.label, String(bye.setWins)]);
+        if (fields.raw) rows.push([fields.raw.label, String(bye.rawScore)]);
+
+        boardList.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'board bye-alloc';
+        const dl = document.createElement('dl');
+        rows.forEach(function (r) {
+          const dt = document.createElement('dt');
+          const dd = document.createElement('dd');
+          dt.textContent = r[0];      // tiebreak labels may be user-typed: text only
+          dd.textContent = r[1];
+          dl.append(dt, dd);
+        });
+        box.appendChild(dl);
+        boardList.appendChild(box);
+
+        laneEmpty.hidden = true;
+        laneEditor.hidden = false;
+        panel.classList.add('is-open', 'is-readonly');
+        backdrop.hidden = false;
+        markSelected();
+        document.getElementById('laneTitle').focus({ preventScroll: window.innerWidth >= 1000 });
+      }
+
+      function markSelected() {
+        rowsEl.querySelectorAll('.lane-row').forEach(function (r) {
+          r.classList.toggle('is-selected', Number(r.dataset.table) === openTable);
+        });
+      }
+
+      function closeLane() {
+        const wasTable = openTable;
+        openTable = null;
+        draft = null;
+        laneEditor.hidden = true;
+        laneEmpty.hidden = false;
+        panel.classList.remove('is-open');
+        backdrop.hidden = true;
+        markSelected();
+        const btn = wasTable !== null ? rowsEl.querySelector('.score-btn[data-table="' + wasTable + '"]') : null;
+        if (btn) btn.focus({ preventScroll: window.innerWidth >= 1000 });
+      }
+
+      function updatePanelScore(savedNote) {
+        const total = draft.length;
+        const s = tally(draft);
+        document.getElementById('laneScore').textContent = scoreText(draft);
+        document.getElementById('laneCount').textContent = s.entered + ' of ' + total + ' boards entered' +
+          (s.entered === total && !isComplete(draft, boardFields(loadTournament())) ? ' · Tiebreak scores missing' : '') +
+          (savedNote ? ' · ' + savedNote : '');
+      }
+
+      // Every change is saved straight away, so a lane can be left half-done and finished later.
+      function saveLane() {
+        const t = loadTournament();
+        if (isReadOnly(t)) return;
+        const s = tally(draft);
+        const hasData = draft.some(function (bd) {
+          return bd.result || bd.legsA !== null || bd.legsB !== null || bd.rawA !== null || bd.rawB !== null;
+        });
+        const entry = { table: openTable, a: s.a, b: s.b, boards: draft.map(function (bd) { return Object.assign({}, bd); }) };
+        const now = new Date().toISOString();
+        const updated = rounds(t).map(function (r) {
+          if (r.round !== currentRound) return r;
+          const results = (Array.isArray(r.results) ? r.results : [])
+            .filter(function (x) { return x && x.table !== openTable && Array.isArray(x.boards); });
+          if (hasData) results.push(entry);
+          results.sort(function (x, y) { return x.table - y.table; });
+          return Object.assign({}, r, { results: results, resultsSavedAt: now });
+        });
+        if (!saveTournament({ rounds: updated })) {
+          updatePanelScore('Not saved: browser storage is blocked');
+          return;
+        }
+        renderTable(loadTournament());   // the table updates as you go
+        markSelected();
+        updatePanelScore('Saved');
+      }
+
+      function readNum(id) {
+        const el = document.getElementById(id);
+        if (!el || el.value.trim() === '') return { value: null, ok: true, el: el };
+        const n = Number(el.value);
+        return { value: n, ok: isFinite(n), el: el };
+      }
+
+      // Read one board's inputs into the draft. Legs that differ pick the board winner.
+      function syncBoard(n, fromLegs) {
+        const bd = draft[n - 1];
+        const fs = boardList.querySelector('.board[data-board="' + n + '"]');
+        const checked = fs.querySelector('input[type="radio"]:checked');
+        const errors = [];
+
+        ['legsA', 'legsB', 'rawA', 'rawB'].forEach(function (key) {
+          const r = readNum(key + '-' + n);
+          if (!r.el) return;
+          if (!r.ok) { errors.push('Enter a number. This value isn’t saved.'); r.el.setAttribute('aria-invalid', 'true'); }
+          else { r.el.removeAttribute('aria-invalid'); bd[key] = r.value; }
+        });
+
+        if (fromLegs && bd.legsA !== null && bd.legsB !== null && bd.legsA !== bd.legsB) {
+          bd.result = bd.legsA > bd.legsB ? 'A' : 'B';
+          fs.querySelector('input[value="' + bd.result + '"]').checked = true;
+        } else {
+          bd.result = checked ? checked.value : null;
+        }
+
+        // Warn (but don't block) when legs and the picked winner disagree.
+        if (bd.legsA !== null && bd.legsB !== null && bd.result &&
+            ((bd.result === 'A' && bd.legsA < bd.legsB) || (bd.result === 'B' && bd.legsB < bd.legsA))) {
+          errors.push('The legs don’t match the board winner.');
+        }
+
+        const err = document.getElementById('err-' + n);
+        err.textContent = errors[0] || '';
+        err.hidden = !errors.length;
+        saveLane();
+      }
+
+      boardList.addEventListener('change', function (e) {
+        const fs = e.target.closest('.board');
+        if (!fs) return;
+        syncBoard(Number(fs.dataset.board), /^legs/.test(e.target.id));
+      });
+
+      boardList.addEventListener('input', function (e) {
+        const fs = e.target.closest('.board');
+        if (fs && e.target.classList.contains('num-input')) syncBoard(Number(fs.dataset.board), /^legs/.test(e.target.id));
+      });
+
+      boardList.addEventListener('click', function (e) {
+        const clear = e.target.closest('[data-clear]');
+        if (!clear) return;
+        const n = Number(clear.dataset.clear);
+        const fs = boardList.querySelector('.board[data-board="' + n + '"]');
+        fs.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
+        fs.querySelectorAll('.num-input').forEach(function (i) { i.value = ''; i.removeAttribute('aria-invalid'); });
+        Object.assign(draft[n - 1], { result: null, legsA: null, legsB: null, rawA: null, rawB: null });
+        document.getElementById('err-' + n).hidden = true;
+        saveLane();
+      });
+
+      // Next lane: the next lane (after this one, wrapping round) that isn't complete yet.
+      document.getElementById('laneNext').addEventListener('click', function () {
+        const t = loadTournament();
+        const round = roundData(t);
+        const total = boardsPerMatch(t);
+        const tables = (round.pairings || []).map(function (p) { return p.table; });
+        const start = tables.indexOf(openTable);
+        for (let k = 1; k <= tables.length; k++) {
+          const table = tables[(start + k) % tables.length];
+          if (!isComplete(lanesBoards(round, table, total), boardFields(t))) {
+            openLane(table);
+            return;
+          }
+        }
+        saveStatus.classList.remove('is-error');
+        saveStatus.textContent = 'All lanes in Round ' + currentRound + ' are complete.';
+        closeLane();
+      });
+
+      document.getElementById('laneDone').addEventListener('click', closeLane);
+      document.getElementById('laneClose').addEventListener('click', closeLane);
+      backdrop.addEventListener('click', closeLane);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && openTable !== null) closeLane();
+      });
+
+      // Clicking anywhere on a lane row opens it (any half-entered lane is already saved).
+      rowsEl.addEventListener('click', function (e) {
+        const row = e.target.closest('.lane-row');
+        if (!row) return;
+        const table = Number(row.dataset.table);
+        if (table === openTable) return;
+        saveStatus.textContent = '';
+        if (table === BYE_TABLE) openBye(); else openLane(table);
+      });
+
+      // ----- Round picker -----
+
+      roundSelect.addEventListener('change', function () {
+        if (openTable !== null) closeLane();
+        currentRound = Number(roundSelect.value);
+        saveStatus.textContent = '';
+        renderTable(loadTournament());
+      });
+
+      // Another tab changed the tournament: refresh unless a lane is being edited here.
+      window.addEventListener('storage', function (e) {
+        if ((e.key === STORAGE_KEY || e.key === null) && openTable === null) render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

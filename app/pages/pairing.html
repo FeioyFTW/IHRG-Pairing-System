@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Pairing · IHRG Swiss Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Design tokens (shared with the landing and setup pages: stone and navy) ---------- */
+    :root {
+      --color-bg: #EEEAE3;
+      --color-surface: #FBFAF7;
+      --color-ink: #1C2230;
+      --color-ink-muted: #4F5A6B;
+      --color-accent-text: #4F6280;
+      --color-primary: #2F4A6D;
+      --color-primary-hover: #22374F;
+      --color-on-primary: #FFFFFF;
+      --color-selected-bg: #E3E8EF;
+      --color-border: #DDD7CD;
+      --color-border-strong: #A39B8E;
+      --color-row-bg: #F4F1EB;
+      --color-focus: #2F4A6D;
+
+      --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Work Sans", "Segoe UI", system-ui, sans-serif;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(28, 34, 48, 0.06);
+
+      --dur-fast: 150ms;
+      --max-width: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-ink);
+      background: var(--color-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -60px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 600;
+      z-index: 100;
+    }
+    .skip-link:focus { top: var(--space-2); }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .header-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+      text-decoration: none;
+      border-radius: var(--radius-md);
+    }
+
+    .brand svg { width: 28px; height: 28px; flex: none; }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      color: var(--color-ink-muted);
+      text-decoration: none;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    .nav-link:hover {
+      background: var(--color-bg);
+      color: var(--color-ink);
+    }
+
+    .nav-link[aria-current="page"] {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    /* ---------- Page ---------- */
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: var(--space-10) var(--space-4);
+    }
+
+    main:focus { outline: none; }
+
+    .page-head { margin-bottom: var(--space-8); }
+
+    .page-head h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.875rem, 4vw, 2.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    .page-head p {
+      margin: var(--space-2) 0 0;
+      color: var(--color-ink-muted);
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .card { padding: var(--space-8); }
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 48px;
+      padding: 0 var(--space-6);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+    }
+
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border: 1.5px solid var(--color-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+
+    /* ---------- Empty state: no tournament started yet ---------- */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: var(--space-12);
+      padding-bottom: var(--space-12);
+    }
+
+    .empty-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      margin-bottom: var(--space-5);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+    }
+
+    .empty-icon svg { width: 30px; height: 30px; }
+
+    .empty-state h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .empty-state p {
+      max-width: 42ch;
+      margin: var(--space-2) 0 var(--space-6);
+      color: var(--color-ink-muted);
+    }
+
+    /* ---------- Tournament view (started) ---------- */
+    .tournament-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-4);
+      margin-bottom: var(--space-6);
+      padding: var(--space-4) var(--space-5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+    }
+
+    .tournament-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    .tournament-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .placeholder {
+      padding: var(--space-10) var(--space-6);
+      border: 1.5px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-ink-muted);
+      text-align: center;
+    }
+
+    /* ---------- Summary bar actions (right-hand side) ---------- */
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-left: auto;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      font-size: 15px;
+    }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-ink);
+      border: 1.5px solid var(--color-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-selected-bg);
+      border-color: var(--color-primary-hover);
+    }
+
+    .btn-danger-outline {
+      color: #B42318;
+      border-color: #B42318;
+    }
+
+    .btn-danger-outline:hover {
+      background: #FBE9E7;
+      border-color: #912018;
+    }
+
+    @media (max-width: 639px) {
+      .summary-actions { width: 100%; margin-left: 0; }
+      .summary-actions .btn { flex: 1 1 100%; }
+    }
+
+    /* ---------- Round cards ---------- */
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .step {
+      margin: 0 0 var(--space-1);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-accent-text);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .card h2:focus { outline: none; }
+
+    .card-desc {
+      margin: var(--space-2) 0 0;
+      color: var(--color-ink-muted);
+      font-size: 15px;
+    }
+
+    .round-start .btn { margin-top: var(--space-6); }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #FFFFFF;
+      border-radius: var(--radius-pill);
+      animation: spin 700ms linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .form-error {
+      margin: var(--space-3) 0 0;
+      padding: var(--space-3) var(--space-4);
+      border: 1.5px solid #B42318;
+      border-radius: var(--radius-md);
+      background: #FBE9E7;
+      color: #B42318;
+      font-weight: 500;
+    }
+
+    /* ---------- Pairings table ---------- */
+    .round-head { margin-bottom: var(--space-6); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .pairings {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+
+    .pairings th {
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-row-bg);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .pairings td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: middle;
+    }
+
+    .pairings tbody tr:last-child td { border-bottom: 0; }
+    .pairings tbody tr:nth-child(even) td { background: #FDFCFA; }
+
+    .col-table { width: 72px; }
+    .col-vs { width: 48px; }
+
+    .table-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-pill);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 600;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hall-name {
+      display: block;
+      font-weight: 600;
+      overflow-wrap: break-word;   /* wrap between words; only split a word if it can't fit at all */
+    }
+
+    .seed {
+      display: block;
+      font-size: 13px;
+      color: var(--color-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vs {
+      color: var(--color-ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .bye-row {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-selected-bg);
+    }
+
+    /* "11 matches · Seeds drawn … · Seed order (random draw)" */
+    .round-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--space-2);
+    }
+
+    .meta-sep { color: var(--color-ink-muted); }
+
+    .meta-link {
+      min-height: 24px;               /* WCAG 2.2 minimum target size */
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--color-ink-muted);
+      font: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--color-border-strong);
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .meta-link:hover {
+      color: var(--color-ink);
+      text-decoration-color: currentColor;
+    }
+
+    /* BYE row in the pairings table */
+    .bye-opponent {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-pill);
+      background: var(--color-selected-bg);
+      color: var(--color-primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .lane-none { color: var(--color-ink-muted); font-weight: 600; padding-left: 12px; }
+
+    /* ---------- Seed order pop-up ---------- */
+    .modal {
+      width: min(520px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      box-shadow: 0 24px 60px -16px rgba(28, 34, 48, 0.4);
+    }
+
+    .modal::backdrop { background: rgba(28, 34, 48, 0.5); }
+    .modal-body { padding: var(--space-6); }
+
+    .modal h2 {
+      margin: 0 0 var(--space-2);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.375rem;
+      line-height: 1.25;
+    }
+
+    .modal p { margin: 0; color: var(--color-ink-muted); font-size: 15px; }
+
+    .seed-list {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4) var(--space-3) var(--space-10);
+      border-radius: var(--radius-md);
+      background: var(--color-row-bg);
+      columns: 2 160px;
+      column-gap: var(--space-8);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seed-list li { padding: 3px 0; break-inside: avoid; font-weight: 500; }
+    .seed-list li::marker { color: var(--color-ink-muted); font-weight: 600; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: var(--space-6);
+    }
+
+    @media (max-width: 639px) {
+      .pairings th, .pairings td { padding: var(--space-3); }
+      .col-table { width: 56px; }
+      .col-vs { width: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-link, .btn { transition: none; }
+      .btn:active { transform: none; }
+      .spinner { animation-duration: 2s; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/home">
+        <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+          <rect x="6" y="6" width="28" height="28" rx="6" fill="var(--color-primary)"/>
+          <rect x="22" y="22" width="28" height="28" rx="6" fill="none" stroke="var(--color-primary)" stroke-width="3"/>
+        </svg>
+        IHRG Swiss Manager
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="/setup">Tournament Setup</a></li>
+          <li><a class="nav-link" href="/pairing" aria-current="page">Pairing</a></li>
+          <li><a class="nav-link" href="/results">Results</a></li>
+          <li><a class="nav-link" href="/standings">Standings</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-head">
+      <h1>Pairing</h1>
+      <p>Generate and review round pairings.</p>
+    </div>
+
+    <!-- No tournament started yet -->
+    <section class="card empty-state" id="notSetUp" aria-labelledby="notSetUpTitle">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>
+        </svg>
+      </div>
+      <h2 id="notSetUpTitle">Set up tournament to view</h2>
+      <p>Pairings appear here once a tournament has been set up and started.</p>
+      <a class="btn btn-primary" href="/setup">
+        Go to Tournament Setup
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Tournament started -->
+    <div id="tournamentView" hidden>
+      <div class="tournament-summary">
+        <p class="tournament-name" id="tournamentName"></p>
+        <ul class="tournament-meta" id="tournamentMeta"></ul>
+        <!-- Not wired up yet (see TODO.md) -->
+        <div class="summary-actions">
+          <button class="btn btn-secondary btn-sm" type="button" id="rollbackBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            Rollback to Previous Round
+          </button>
+          <button class="btn btn-secondary btn-sm btn-danger-outline" type="button" id="removeHallBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>
+            </svg>
+            Remove DQ/Withdrawn hall
+          </button>
+        </div>
+      </div>
+      <!-- Before Round 1 is paired -->
+      <section class="card round-start" id="roundStart" aria-labelledby="roundStartTitle">
+        <p class="step">Round 1</p>
+        <h2 id="roundStartTitle">Ready to pair Round 1</h2>
+        <p class="card-desc">This draws a random seed order for the halls, then pairs them for Round 1. The seed order is fixed once it's drawn.</p>
+        <button class="btn btn-primary" type="button" id="generateBtn">
+          <span class="spinner" aria-hidden="true" hidden></span>
+          <span id="generateLabel">Generate Round 1 Pairing</span>
+        </button>
+        <p class="form-error" id="generateError" role="alert" hidden></p>
+      </section>
+
+      <!-- Round 1 pairings -->
+      <section class="card" id="roundView" aria-labelledby="roundTitle" hidden>
+        <div class="round-head">
+          <p class="step">Round 1</p>
+          <h2 id="roundTitle" tabindex="-1">Round 1 Pairings</h2>
+          <p class="card-desc round-meta">
+            <span id="roundMeta"></span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <button class="meta-link" type="button" id="seedOrderBtn" aria-haspopup="dialog">Seed order (random draw)</button>
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="pairings">
+            <caption class="sr-only">Round 1 pairings</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-table">Lane</th>
+                <th scope="col">Hall A</th>
+                <th scope="col" class="col-vs"><span class="sr-only">versus</span></th>
+                <th scope="col">Hall B</th>
+              </tr>
+            </thead>
+            <tbody id="pairingRows"></tbody>
+          </table>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Seed order pop-up -->
+  <dialog class="modal" id="seedDialog" aria-labelledby="seedDialogTitle" aria-describedby="seedDialogDesc">
+    <div class="modal-body">
+      <h2 id="seedDialogTitle">Seed order</h2>
+      <p id="seedDialogDesc"></p>
+      <ol class="seed-list" id="seedList"></ol>
+      <form method="dialog" class="modal-actions">
+        <button class="btn btn-primary">Close</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    // Reads the tournament saved by Tournament Setup (browser localStorage) and pairs Round 1.
+    (function () {
+      const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
+      const CUSTOM_GAME = 'Customize settings';
+
+      const roundStart = document.getElementById('roundStart');
+      const roundView = document.getElementById('roundView');
+      const generateBtn = document.getElementById('generateBtn');
+      const generateLabel = document.getElementById('generateLabel');
+      const spinner = generateBtn.querySelector('.spinner');
+      const errorEl = document.getElementById('generateError');
+      let busy = false;
+
+      function loadTournament() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const data = raw ? JSON.parse(raw) : null;
+          return (data && typeof data === 'object') ? data : {};
+        } catch (e) {
+          return {};   // storage blocked or corrupt: treat as not set up
+        }
+      }
+
+      // Returns false if the browser refused to save (e.g. storage blocked).
+      function saveTournament(patch) {
+        try {
+          const next = Object.assign(loadTournament(), patch);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function gameName(t) {
+        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
+        return t.selectedGame || '';
+      }
+
+      function formatDateTime(iso) {
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        try {
+          return new Intl.DateTimeFormat(undefined, {
+            day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          }).format(d);
+        } catch (e) {
+          return d.toLocaleString();
+        }
+      }
+
+      function roundOne(t) {
+        return (Array.isArray(t.rounds) ? t.rounds : []).find(function (r) { return r && r.round === 1; }) || null;
+      }
+
+      // ----- Random seed draw -----
+      // Unbiased random integer in [0, n), from the browser's cryptographic random source.
+      function randomInt(n) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const limit = Math.floor(0x100000000 / n) * n;   // reject values that would bias the modulo
+          const buf = new Uint32Array(1);
+          let x;
+          do { window.crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+          return x % n;
+        }
+        return Math.floor(Math.random() * n);
+      }
+
+      // Fisher-Yates shuffle (same method as the original index.html, stronger randomness).
+      function shuffle(list) {
+        const a = list.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = randomInt(i + 1);
+          const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      // ----- Rendering -----
+
+      function renderSummary(t) {
+        // Names are user-typed: set as text, never HTML.
+        document.getElementById('tournamentName').textContent = t.tournamentName || 'Tournament';
+        const meta = document.getElementById('tournamentMeta');
+        meta.innerHTML = '';
+        const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.length : 0;
+        [gameName(t), halls + ' halls'].filter(Boolean).forEach(function (text) {
+          const li = document.createElement('li');
+          li.className = 'chip';
+          li.textContent = text;
+          meta.appendChild(li);
+        });
+      }
+
+      // Lane letters: 1 -> A, 2 -> B, ... 26 -> Z, 27 -> AA.
+      function laneLabel(n) {
+        let s = '';
+        while (n > 0) {
+          const r = (n - 1) % 26;
+          s = String.fromCharCode(65 + r) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      function hallCell(team) {
+        const td = document.createElement('td');
+        const name = document.createElement('span');
+        name.className = 'hall-name';
+        name.textContent = team.name;
+        td.appendChild(name);
+        return td;
+      }
+
+      function laneCell(label) {
+        const td = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'table-no';
+        badge.textContent = label;
+        td.appendChild(badge);
+        return td;
+      }
+
+      function vsCell() {
+        const td = document.createElement('td');
+        td.className = 'vs';
+        td.textContent = 'vs';
+        td.setAttribute('aria-hidden', 'true');
+        return td;
+      }
+
+      function renderRound(t) {
+        const round = roundOne(t);
+        roundStart.hidden = !!round;
+        roundView.hidden = !round;
+        if (!round) return;
+
+        const pairings = Array.isArray(round.pairings) ? round.pairings : [];
+        const matches = pairings.length + ' ' + (pairings.length === 1 ? 'match' : 'matches');
+        const when = formatDateTime(round.generatedAt);
+        document.getElementById('roundMeta').textContent = matches + (when ? ' · Seeds drawn ' + when : '');
+
+        const tbody = document.getElementById('pairingRows');
+        tbody.innerHTML = '';
+        pairings.forEach(function (p, i) {
+          const tr = document.createElement('tr');
+          tr.append(laneCell(laneLabel(i + 1)), hallCell(p.hallA), vsCell(), hallCell(p.hallB));
+          tbody.appendChild(tr);
+        });
+
+        // The BYE hall is the last row: Hall A = the hall, opponent = BYE (no lane needed).
+        if (round.bye) {
+          const tr = document.createElement('tr');
+          const lane = document.createElement('td');
+          lane.innerHTML = '<span class="lane-none" aria-hidden="true">–</span><span class="sr-only">No lane</span>';
+          const opp = document.createElement('td');
+          const pill = document.createElement('span');
+          pill.className = 'bye-opponent';
+          pill.textContent = 'BYE';
+          opp.appendChild(pill);
+          tr.append(lane, hallCell(round.bye), vsCell(), opp);
+          tbody.appendChild(tr);
+        }
+
+
+        document.getElementById('seedDialogDesc').textContent =
+          (when ? 'Drawn at random on ' + when + '. ' : 'Drawn at random. ') +
+          'When halls are level on points and every tiebreak, the lower seed ranks higher.';
+
+        const seedList = document.getElementById('seedList');
+        seedList.innerHTML = '';
+        (Array.isArray(t.teams) ? t.teams : []).slice()
+          .sort(function (a, b) { return a.tpn - b.tpn; })
+          .forEach(function (team) {
+            const li = document.createElement('li');
+            li.textContent = team.name;
+            seedList.appendChild(li);
+          });
+      }
+
+      function render() {
+        const t = loadTournament();
+        const started = t.status === 'started';
+        document.getElementById('notSetUp').hidden = started;
+        document.getElementById('tournamentView').hidden = !started;
+        if (!started) return;
+        renderSummary(t);
+        renderRound(t);
+      }
+
+      // ----- Generate Round 1 -----
+
+      function setBusy(on) {
+        busy = on;
+        generateBtn.disabled = on;
+        generateBtn.setAttribute('aria-busy', String(on));
+        spinner.hidden = !on;
+        generateLabel.textContent = on ? 'Generating…' : 'Generate Round 1 Pairing';
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+      }
+
+      function hideError() {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+
+      async function generateRoundOne() {
+        if (busy) return;
+        const t = loadTournament();
+        if (t.status !== 'started' || roundOne(t)) { render(); return; }
+
+        const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.filter(function (h) { return typeof h === 'string'; }) : [];
+        if (halls.length < 2) {
+          showError('This tournament has fewer than 2 halls, so it can’t be paired.');
+          return;
+        }
+
+        hideError();
+        setBusy(true);
+
+        // 1. Random seed draw: seed 1 = first in the shuffled order (ids H1, H2, ... as in index.html).
+        const teams = shuffle(halls).map(function (name, i) {
+          return { id: 'H' + (i + 1), name: name, tpn: i + 1 };
+        });
+
+        try {
+          // 2. Ask the Dutch Swiss engine for Round 1.
+          const res = await fetch('/pair', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              players: teams.map(function (tm) {
+                return { id: tm.id, name: tm.name, rating: 1500, tpn: tm.tpn, history: [] };
+              }),
+              tiebreak_configs: Array.isArray(t.tiebreaks) ? t.tiebreaks : [],
+              is_last_round: false
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+
+          const byId = {};
+          teams.forEach(function (tm) { byId[tm.id] = tm; });
+          const pairings = (data.pairings || []).map(function (p) {
+            const a = byId[p.white && p.white.id];
+            const b = byId[p.black && p.black.id];
+            if (!a || !b) throw new Error('Unknown hall in pairing');
+            return { table: p.board, hallA: a, hallB: b };
+          });
+          const bye = data.bye ? byId[data.bye.id] || null : null;
+
+          // Every hall must appear exactly once (in a match or as the BYE).
+          const seen = pairings.length * 2 + (bye ? 1 : 0);
+          if (seen !== teams.length) throw new Error('Pairing does not cover every hall');
+
+          // Another tab may have generated Round 1 while we waited.
+          if (roundOne(loadTournament())) { render(); return; }
+
+          // 3. Save the seeds and Round 1 together.
+          const now = new Date().toISOString();
+          const saved = saveTournament({
+            teams: teams,
+            seededAt: now,
+            rounds: [{ round: 1, generatedAt: now, pairings: pairings, bye: bye }]
+          });
+          if (!saved) {
+            showError('The pairings were generated but couldn’t be saved in this browser. Check that site storage is allowed, then try again.');
+            return;
+          }
+
+          render();
+          document.getElementById('roundTitle').focus();
+        } catch (e) {
+          showError('Couldn’t generate the Round 1 pairings. Check the server is running, then try again.');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      generateBtn.addEventListener('click', generateRoundOne);
+
+      // Seed order pop-up (focus returns to the link when it closes).
+      const seedDialog = document.getElementById('seedDialog');
+      document.getElementById('seedOrderBtn').addEventListener('click', function () {
+        if (typeof seedDialog.showModal === 'function') seedDialog.showModal();
+        else seedDialog.setAttribute('open', '');
+      });
+      // Clicking the dimmed backdrop closes it, same as Close or Escape.
+      seedDialog.addEventListener('click', function (e) {
+        if (e.target === seedDialog) seedDialog.close();
+      });
+
+      // Update if the tournament is started, paired or discarded in another tab.
+      window.addEventListener('storage', function (e) {
+        if (e.key === STORAGE_KEY || e.key === null) render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
