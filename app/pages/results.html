@@ -340,6 +340,7 @@
     }
 
     .round-picker { min-width: 180px; }
+    .results-head .copy-group { margin-right: auto; min-height: 44px; }
 
     .field-label {
       display: block;
@@ -502,7 +503,7 @@
     }
 
     @media (min-width: 1000px) {
-      .results-layout { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); }
+      .results-layout { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
     }
 
     .step {
@@ -787,6 +788,219 @@
 
     .btn-secondary:hover { background: var(--color-selected-bg); }
 
+
+    /* No up/down spinner arrows on score boxes: type the number instead */
+    .num-input { -moz-appearance: textfield; appearance: textfield; }
+    .num-input::-webkit-inner-spin-button,
+    .num-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+
+    /* ---------- Scoresheet (plain, paper-like) ---------- */
+    .lane-panel { background: #FFFFFF; }
+    .lane-score { background: var(--color-row-bg); }
+
+    .sheet-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+    .sheet-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 6px;
+      background: #FFFFFF;
+    }
+
+    .sheet {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet th, .sheet td {
+      padding: 6px 8px;
+      border: 1px solid var(--color-border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .sheet tr > :first-child { border-left: 0; }
+    .sheet tr > :last-child { border-right: 0; }
+    .sheet thead tr:first-child > * { border-top: 0; }
+    .sheet tbody tr:last-child > *, .sheet tbody tr.sheet-err-row:last-child > * { border-bottom: 0; }
+
+    .sheet thead th {
+      background: var(--color-row-bg);
+      color: var(--color-ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sheet thead th.sheet-hall {
+      color: var(--color-ink);
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .sheet tbody th.sheet-board {
+      width: 52px;
+      background: var(--color-row-bg);
+      font-weight: 700;
+    }
+
+    .sheet .sheet-result { min-width: 168px; }
+
+    .sheet-select {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 24px 0 8px;
+      border: 1px solid #857D70;
+      border-radius: 4px;
+      background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F5A6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 6px center / 16px 16px;
+      color: var(--color-ink-muted);
+      font: 500 14px var(--font-body);
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .sheet-select.is-set { color: var(--color-ink); font-weight: 700; }
+    .sheet-select:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-primary); }
+
+    .sheet .num-input {
+      width: 100%;
+      min-width: 56px;
+      min-height: 40px;
+      border: 1px solid #857D70;
+      border-radius: 4px;
+    }
+
+    .sheet-err-row td { text-align: left; background: #FFF7F6; }
+    .sheet-err-row .board-error { margin: 0; }
+
+    .sheet-fieldset:disabled .sheet-select,
+    .sheet-fieldset:disabled .num-input {
+      background-color: var(--color-row-bg);
+      color: var(--color-ink);
+      opacity: 1;
+      cursor: default;
+    }
+
+    @media (max-width: 639px) {
+      .sheet th, .sheet td { padding: 4px; }
+      .sheet tbody th.sheet-board { width: 36px; }
+      .sheet .sheet-result { min-width: 108px; }
+      .sheet .num-input { min-width: 46px; }
+    }
+
+
+    /* ---------- Commit results ---------- */
+    .commit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-5);
+    }
+
+    .commit-bar .btn { min-height: 48px; }
+
+    .btn:disabled {
+      background: var(--color-border);
+      border-color: var(--color-border);
+      color: var(--color-ink-muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .commit-hint { margin: 0; font-size: 14px; color: var(--color-ink-muted); }
+    .commit-hint.is-done { color: #1D6B3A; font-weight: 600; }
+
+    .modal {
+      width: min(560px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      box-shadow: 0 24px 60px -16px rgba(28, 34, 48, 0.4);
+    }
+
+    .modal::backdrop { background: rgba(28, 34, 48, 0.5); }
+    .modal-body { padding: var(--space-6); }
+
+    .modal h2 {
+      margin: 0 0 var(--space-2);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.375rem;
+    }
+
+    .modal p { margin: 0; color: var(--color-ink-muted); font-size: 15px; }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+    }
+
+    .commit-list {
+      margin: var(--space-4) 0 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+    }
+
+    .commit-list li {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 2px var(--space-3);
+      align-items: center;
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .commit-list li:last-child { border-bottom: 0; }
+    .commit-lane { grid-row: span 2; justify-self: center; }
+    .commit-match { font-weight: 600; overflow-wrap: break-word; }
+    .commit-winner { font-size: 14px; color: var(--color-ink-muted); }
+    .commit-winner strong { color: var(--color-ink); }
+
+    .commit-error { margin-top: var(--space-3) !important; color: #B42318 !important; font-weight: 500; }
+
+    .commit-done {
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background: #E6F4EA;
+      color: #14532D;
+      font-weight: 500;
+    }
+
+    .commit-done a { color: #14532D; font-weight: 700; }
+
+
+    /* Withdrawn / DQ tag */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      margin-left: var(--space-2);
+      padding: 1px var(--space-2);
+      border-radius: var(--radius-pill);
+      background: #ECEAE6;
+      color: #4F5A6B;
+      font-size: 12px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
     /* Small screens: the panel becomes a bottom sheet over a dimmed page */
     .lane-backdrop { display: none; }
 
@@ -816,6 +1030,38 @@
       .nav-link, .btn { transition: none; }
       .btn:active { transform: none; }
     }
+
+    /* ---------- Copy table as image ---------- */
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-ink-muted);
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+    .copy-btn:hover { background: var(--color-selected-bg); border-color: var(--color-border-strong); color: var(--color-primary); }
+    .copy-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .copy-btn svg { width: 18px; height: 18px; }
+
+    .copy-status { font-size: 0.875rem; color: var(--color-ink-muted); }
+    .copy-status:empty { display: none; }
+    .copy-status.is-ok { color: #1E6B3A; font-weight: 600; }
+    .copy-status.is-error { color: #B42318; font-weight: 500; }
   </style>
 </head>
 <body>
@@ -885,6 +1131,10 @@
             <label class="field-label" for="roundSelect">Round</label>
             <select class="select" id="roundSelect"></select>
           </div>
+          <div class="title-row copy-group">
+            <button class="copy-btn" type="button" id="copyResultsBtn" aria-label="Copy table as image" title="Copy table as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+            <span class="copy-status" id="copyResultsBtnStatus" role="status" aria-live="polite"></span>
+          </div>
         </div>
 
         <p class="card-desc" id="scoreHelp">Select a lane to enter the result of each board.</p>
@@ -905,6 +1155,10 @@
                 </thead>
                 <tbody id="resultRows"></tbody>
               </table>
+            </div>
+            <div class="commit-bar" id="commitBar">
+              <button class="btn btn-primary" type="button" id="commitBtn" disabled aria-describedby="commitHint">Commit results</button>
+              <p class="commit-hint" id="commitHint"></p>
             </div>
             <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
           </div>
@@ -952,6 +1206,257 @@
       </section>
     </div>
   </main>
+
+  <!-- Commit confirmation -->
+  <dialog class="modal" id="commitDialog" aria-labelledby="commitTitle" aria-describedby="commitDesc">
+    <div class="modal-body">
+      <h2 id="commitTitle">Commit results?</h2>
+      <p id="commitDesc"></p>
+      <ol class="commit-list" id="commitList"></ol>
+      <p class="commit-error" id="commitError" role="alert" hidden></p>
+      <form method="dialog" class="modal-actions">
+        <button class="btn btn-secondary" value="cancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="confirmCommitBtn">Commit results</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    // ---------- Copy table as image ----------
+    // Draws the table as it appears on screen onto a canvas (no outside libraries) and copies
+    // it to the clipboard as a PNG. If anything fails, an error message is shown next to the button.
+    (function () {
+      const FONT = '"Work Sans", "Segoe UI", system-ui, sans-serif';
+      const FONT_DISPLAY = '"Outfit", "Segoe UI", system-ui, sans-serif';
+      const C = {
+        bg: '#FFFFFF', ink: '#1C2230', muted: '#4F5A6B', head: '#F4F1EB',
+        zebra: '#FAF8F4', line: '#DDD7CD', frame: '#C9C1B4'
+      };
+
+      // Visible text of a cell, without screen-reader-only text, seeds or status lines;
+      // Withdrawn / DQ style tags become " (DQ)".
+      function cellText(cell) {
+        const clone = cell.cloneNode(true);
+        clone.querySelectorAll('.sr-only, .lane-status, .seed, .th-note').forEach(function (el) { el.remove(); });
+        clone.querySelectorAll('.status-tag, .bye-tag, .bye-opponent').forEach(function (el) {
+          const t = el.textContent.trim();
+          el.replaceWith(el.classList.contains('status-tag') ? ' (' + t + ')' : t);
+        });
+        return clone.textContent.replace(/\s+/g, ' ').trim();
+      }
+
+      // Weight, colour and capitalisation of the first visible text in the cell, as shown on the page.
+      const SKIP = '.sr-only, .lane-status, .seed, .th-note';
+      function cellStyle(cell) {
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        let el = cell, node;
+        while ((node = walker.nextNode())) {
+          if (node.textContent.trim() && !node.parentElement.closest(SKIP)) { el = node.parentElement; break; }
+        }
+        const cs = getComputedStyle(el);
+        const m = cs.color.match(/\d+(\.\d+)?/g) || [];
+        const light = m.length >= 3 && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 190;
+        return {
+          bold: parseInt(cs.fontWeight, 10) >= 600,
+          color: light || !m.length ? C.ink : cs.color,
+          upper: cs.textTransform === 'uppercase'
+        };
+      }
+
+      function alignOf(cell) {
+        const a = getComputedStyle(cell).textAlign;
+        if (a === 'right' || a === 'end') return 'right';
+        if (a === 'center') return 'center';
+        return 'left';
+      }
+
+      function readTable(table) {
+        const headRow = table.tHead && table.tHead.rows[0];
+        const bodyRows = Array.from(table.tBodies[0] ? table.tBodies[0].rows : [])
+          .filter(function (r) { return !r.hidden && r.offsetParent !== null; });
+        if (!headRow || !bodyRows.length) throw new Error('empty');
+        const first = bodyRows[0];
+        const columns = Array.from(headRow.cells).map(function (th, i) {
+          const sample = first.cells[i] || th;
+          const st = cellStyle(th);
+          return { label: st.upper ? cellText(th).toUpperCase() : cellText(th), align: alignOf(sample) };
+        });
+        const rows = bodyRows.map(function (tr) {
+          return {
+            cells: Array.from(tr.cells).map(cellText),
+            styles: Array.from(tr.cells).map(cellStyle),
+            muted: tr.classList.contains('is-removed') || tr.classList.contains('bye-row')
+          };
+        });
+        return { columns: columns, rows: rows };
+      }
+
+      function renderTableCanvas(table, title, subtitle) {
+        const data = readTable(table);
+        const scale = 2, pad = 28, headH = 36, rowH = 40, cellPad = 14;
+        const fBody = '500 15px ' + FONT, fBold = '600 15px ' + FONT, fHead = '600 13px ' + FONT;
+        const fTitle = '700 22px ' + FONT_DISPLAY, fSub = '400 14px ' + FONT, fFoot = '400 12px ' + FONT;
+
+        const measure = document.createElement('canvas').getContext('2d');
+        const widths = data.columns.map(function (col, i) {
+          measure.font = fHead;
+          let w = measure.measureText(col.label).width;
+          measure.font = fBold;
+          data.rows.forEach(function (r) { w = Math.max(w, measure.measureText(r.cells[i] || '').width); });
+          return Math.max(36, Math.ceil(w) + cellPad * 2);
+        });
+        const tableW = widths.reduce(function (a, b) { return a + b; }, 0);
+        measure.font = fTitle;
+        const titleW = measure.measureText(title).width;
+        measure.font = fSub;
+        const subW = measure.measureText(subtitle).width;
+        const W = Math.ceil(Math.max(tableW, titleW, subW, 320) + pad * 2);
+        const tableTop = pad + 30 + (subtitle ? 22 : 0) + 16;
+        const H = Math.ceil(tableTop + headH + data.rows.length * rowH + 16 + 18 + pad);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('canvas');
+        ctx.scale(scale, scale);
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.textBaseline = 'middle';
+
+        // Title and subtitle
+        ctx.fillStyle = C.ink;
+        ctx.font = fTitle;
+        ctx.textAlign = 'left';
+        ctx.fillText(title, pad, pad + 14);
+        if (subtitle) {
+          ctx.fillStyle = C.muted;
+          ctx.font = fSub;
+          ctx.fillText(subtitle, pad, pad + 30 + 10);
+        }
+
+        // Table frame
+        const x0 = pad, y0 = tableTop, tableH = headH + data.rows.length * rowH;
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0, y0, tableW, tableH, 8); else ctx.rect(x0, y0, tableW, tableH);
+        ctx.clip();
+
+        ctx.fillStyle = C.head;
+        ctx.fillRect(x0, y0, tableW, headH);
+        data.rows.forEach(function (r, ri) {
+          if (ri % 2 === 1) { ctx.fillStyle = C.zebra; ctx.fillRect(x0, y0 + headH + ri * rowH, tableW, rowH); }
+        });
+
+        function textAt(text, colX, w, y, align) {
+          ctx.textAlign = align;
+          const x = align === 'right' ? colX + w - cellPad : align === 'center' ? colX + w / 2 : colX + cellPad;
+          ctx.fillText(text, x, y);
+        }
+
+        // Header
+        let x = x0;
+        ctx.font = fHead;
+        ctx.fillStyle = C.muted;
+        data.columns.forEach(function (col, i) {
+          textAt(col.label, x, widths[i], y0 + headH / 2, col.align);
+          x += widths[i];
+        });
+
+        // Rows, using each cell's weight and colour from the page
+        data.rows.forEach(function (r, ri) {
+          const y = y0 + headH + ri * rowH;
+          ctx.strokeStyle = C.line;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0, y + 0.5);
+          ctx.lineTo(x0 + tableW, y + 0.5);
+          ctx.stroke();
+          let cx = x0;
+          data.columns.forEach(function (col, i) {
+            const st = r.styles[i] || {};
+            ctx.font = st.bold ? fBold : fBody;
+            ctx.fillStyle = r.muted ? C.muted : (st.color || C.ink);
+            textAt(r.cells[i] || '', cx, widths[i], y + rowH / 2, col.align);
+            cx += widths[i];
+          });
+        });
+        ctx.restore();
+
+        ctx.strokeStyle = C.frame;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0 + 0.5, y0 + 0.5, tableW - 1, tableH - 1, 8); else ctx.rect(x0 + 0.5, y0 + 0.5, tableW - 1, tableH - 1);
+        ctx.stroke();
+
+        // Footer
+        ctx.fillStyle = C.muted;
+        ctx.font = fFoot;
+        ctx.textAlign = 'left';
+        let when = '';
+        try {
+          when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date());
+        } catch (e) { when = new Date().toLocaleString(); }
+        ctx.fillText('IHRG Swiss Manager · ' + when, pad, y0 + tableH + 16 + 9);
+        return canvas;
+      }
+
+      function setStatus(el, text, kind) {
+        clearTimeout(el._timer);
+        el.textContent = text;
+        el.className = 'copy-status' + (kind ? ' is-' + kind : '');
+        if (kind === 'ok') el._timer = setTimeout(function () { el.textContent = ''; }, 3000);
+      }
+
+      async function copyTable(table, title, subtitle, statusEl) {
+        setStatus(statusEl, '', null);
+        try {
+          if (!table) throw new Error('empty');
+          if (!window.isSecureContext || !navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+            throw new Error('unsupported');
+          }
+          const canvas = renderTableCanvas(table, title, subtitle);
+          // Pass the image as a promise so browsers that need the clipboard call inside the click still allow it.
+          const png = new Promise(function (resolve, reject) {
+            canvas.toBlob(function (blob) { if (blob) resolve(blob); else reject(new Error('blob')); }, 'image/png');
+          });
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+          setStatus(statusEl, 'Copied', 'ok');
+        } catch (e) {
+          const msg = e && e.message === 'unsupported'
+            ? 'Couldn’t copy the image: this browser or address doesn’t allow copying images (use http://localhost or https).'
+            : e && e.message === 'empty'
+              ? 'Couldn’t copy the image: the table is empty.'
+              : 'Couldn’t copy the image. Your browser may have blocked clipboard access; try again.';
+          setStatus(statusEl, msg, 'error');
+        }
+      }
+
+      function subtitleText() {
+        const name = document.getElementById('tournamentName');
+        const chips = Array.from(document.querySelectorAll('#tournamentMeta .chip')).map(function (c) { return c.textContent; });
+        return [name ? name.textContent : ''].concat(chips).filter(Boolean).join(' · ');
+      }
+
+      // One copy button per page: [button id, table selector, title]
+      const pages = [
+        ['copyPairingBtn', 'table.pairings', function () { return document.getElementById('roundTitle').textContent; }],
+        ['copyResultsBtn', 'table.results-table', function () { return 'Round ' + document.getElementById('roundSelect').value + ' Results'; }],
+        ['copyStandingsBtn', 'table.standings', function () { return document.getElementById('standingsTitle').textContent; }]
+      ];
+      pages.forEach(function (cfg) {
+        const btn = document.getElementById(cfg[0]);
+        if (!btn) return;
+        const status = document.getElementById(cfg[0] + 'Status');
+        btn.addEventListener('click', function () {
+          copyTable(document.querySelector(cfg[1]), cfg[2](), subtitleText(), status);
+        });
+      });
+
+      // For testing in the console: draw without copying.
+      window.__renderTableCanvas = renderTableCanvas;
+    })();
+  </script>
 
   <script>
     // Results page: click a lane, enter the result of each board in the side panel.
@@ -1039,6 +1544,7 @@
       }
 
       function fmt(n) { return String(Math.round(n * 2) / 2); }
+      function fmtPts(n) { return String(Math.round(n * 100) / 100); }
 
       // Board points from board results: win = 1, draw = half each.
       function tally(boards) {
@@ -1084,7 +1590,8 @@
         const meta = document.getElementById('tournamentMeta');
         meta.innerHTML = '';
         const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.length : 0;
-        [gameName(t), halls + ' halls'].filter(Boolean).forEach(function (text) {
+        const removed = Array.isArray(t.withdrawn) ? t.withdrawn.length : 0;
+        [gameName(t), (halls - removed) + ' halls', removed ? removed + ' withdrawn/DQ' : ''].filter(Boolean).forEach(function (text) {
           const li = document.createElement('li');
           li.className = 'chip';
           li.textContent = text;
@@ -1126,6 +1633,37 @@
         });
       }
 
+      // Per-side totals for a lane, used to decide the winner and to build the engine history.
+      function laneTotals(boards) {
+        const t = { a: { points: 0, wins: 0, legs: 0, raw: 0 }, b: { points: 0, wins: 0, legs: 0, raw: 0 } };
+        boards.forEach(function (bd) {
+          if (bd.result === 'A') { t.a.points += 1; t.a.wins += 1; }
+          else if (bd.result === 'B') { t.b.points += 1; t.b.wins += 1; }
+          else if (bd.result === 'D') { t.a.points += 0.5; t.b.points += 0.5; }
+          t.a.legs += bd.legsA || 0; t.b.legs += bd.legsB || 0;
+          t.a.raw += bd.rawA || 0;   t.b.raw += bd.rawB || 0;
+        });
+        return t;
+      }
+
+      // Winner of a lane: more board points; if level, the Step 3 tiebreaks that can be
+      // compared within one match (board wins, set wins, raw score), in order. null = still level.
+      function decideLane(t, boards) {
+        const tot = laneTotals(boards);
+        if (tot.a.points !== tot.b.points) {
+          return { winner: tot.a.points > tot.b.points ? 'A' : 'B', decidedBy: 'Board points', totals: tot };
+        }
+        const levels = Array.isArray(t.tiebreaks) ? t.tiebreaks : [];
+        for (let i = 0; i < levels.length; i++) {
+          const l = levels[i];
+          const key = l.type === 'board_wins' ? 'wins' : l.type === 'set_wins' ? 'legs' : l.type === 'remaining_score' ? 'raw' : null;
+          if (!key || tot.a[key] === tot.b[key]) continue;
+          const aBetter = l.order === 'asc' ? tot.a[key] < tot.b[key] : tot.a[key] > tot.b[key];
+          return { winner: aBetter ? 'A' : 'B', decidedBy: l.name, totals: tot };
+        }
+        return { winner: null, decidedBy: null, totals: tot };
+      }
+
       // What the BYE hall receives this round (Step 4 BYE allocation).
       function byeAllocation(t) {
         const s = t.scoring || {};
@@ -1147,7 +1685,7 @@
         const fields = boardFields(t);
         const readOnly = isReadOnly(t);
         document.getElementById('scoreHelp').textContent = readOnly
-          ? 'Round ' + currentRound + ' is finished, so its results are read-only. Select a lane to view its boards.'
+          ? 'Round ' + currentRound + (round.committed ? ' results are committed' : ' is finished') + ', so they are read-only. Select a lane to view its boards.'
           : 'Select a lane to enter the result of each board. Changes save automatically, so you can leave a lane part-done and come back to it.';
         resultsCard.classList.toggle('is-readonly', readOnly);
         document.getElementById('resultsCaption').textContent = 'Round ' + currentRound + ' results';
@@ -1157,6 +1695,43 @@
 
         pairings.forEach(function (p, i) {
           const lane = laneLabel(i + 1);
+          if (p.forfeit) {
+            // Opponent withdrew / DQ: the remaining hall gets BYE points. Nothing to enter.
+            complete++;
+            const winner = p.forfeit.side === 'A' ? p.hallB : p.hallA;
+            const loser = p.forfeit.side === 'A' ? p.hallA : p.hallB;
+            const tr = document.createElement('tr');
+            tr.className = 'lane-row bye-row' + (openTable === p.table ? ' is-selected' : '');
+            tr.dataset.table = String(p.table);
+            tr.dataset.forfeit = '1';
+            const laneTd = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'table-no';
+            badge.textContent = lane;
+            laneTd.appendChild(badge);
+            const scoreTd = document.createElement('td');
+            scoreTd.className = 'score-cell';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'score-btn is-bye';
+            btn.dataset.table = String(p.table);
+            btn.textContent = 'Forfeit';
+            btn.setAttribute('aria-label', 'Lane ' + lane + ': ' + loser.name + (p.forfeit.kind === 'dq' ? ' was disqualified' : ' withdrew') +
+              '. ' + winner.name + ' receives BYE points. View details.');
+            scoreTd.appendChild(btn);
+            const st = document.createElement('span');
+            st.className = 'lane-status';
+            st.textContent = 'BYE points to ' + winner.name;
+            scoreTd.appendChild(st);
+            const aTd = nameCell(p.hallA.name), bTd = nameCell(p.hallB.name);
+            const tag = document.createElement('span');
+            tag.className = 'status-tag tag-removed';
+            tag.textContent = p.forfeit.kind === 'dq' ? 'DQ' : 'Withdrawn';
+            (p.forfeit.side === 'A' ? aTd : bTd).appendChild(tag);
+            tr.append(laneTd, aTd, scoreTd, bTd);
+            rowsEl.appendChild(tr);
+            return;
+          }
           const boards = lanesBoards(round, p.table, total);
           const s = tally(boards);
           const done = isComplete(boards, fields);
@@ -1228,6 +1803,7 @@
 
         progressEl.textContent = complete + ' of ' + pairings.length + ' lanes complete · ' + total + ' boards per lane' +
           (readOnly ? ' · Read-only' : '');
+        updateCommitBar(t, round, pairings, complete);
       }
 
       function render() {
@@ -1265,7 +1841,8 @@
         const list = rounds(t);
         if (!list.length) return false;
         const latest = Math.max.apply(null, list.map(function (r) { return r.round; }));
-        return currentRound !== latest;
+        const r = list.find(function (x) { return x.round === currentRound; });
+        return currentRound !== latest || !!(r && r.committed);
       }
 
       function openLane(table, focusTarget) {
@@ -1290,43 +1867,67 @@
         document.getElementById('laneNext').hidden = readOnly;
         document.getElementById('laneDone').textContent = readOnly ? 'Close' : 'Done';
 
+        // Scoresheet: one row per board; columns depend on the tiebreaks in use.
         boardList.innerHTML = '';
+        const fsWrap = document.createElement('fieldset');
+        fsWrap.className = 'sheet-fieldset';
+        fsWrap.disabled = readOnly;
+        const legend = document.createElement('legend');
+        legend.className = 'sr-only';
+        legend.textContent = 'Board scores for ' + p.hallA.name + ' versus ' + p.hallB.name;
+        fsWrap.appendChild(legend);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'sheet-wrap';
+        const sheetTable = document.createElement('table');
+        sheetTable.className = 'sheet';
+        const groups = [];
+        if (fields.legs) groups.push({ key: 'legs', label: fields.legs.label });
+        if (fields.raw) groups.push({ key: 'raw', label: fields.raw.label });
+
+        // Two header rows: group names, then the hall under each A/B column.
+        let head = '<thead><tr><th scope="col" rowspan="' + (groups.length ? 2 : 1) + '" class="sheet-board">Board</th>' +
+                   '<th scope="col" rowspan="' + (groups.length ? 2 : 1) + '" class="sheet-result">Result</th>';
+        groups.forEach(function (g, gi) { head += '<th scope="colgroup" colspan="2" class="sheet-group" data-group="' + gi + '"></th>'; });
+        head += '</tr>';
+        if (groups.length) {
+          head += '<tr>';
+          groups.forEach(function () { head += '<th scope="col" class="sheet-hall" data-hall="A"></th><th scope="col" class="sheet-hall" data-hall="B"></th>'; });
+          head += '</tr>';
+        }
+        head += '</thead>';
+
+        let body = '<tbody>';
         draft.forEach(function (bd) {
           const n = bd.board;
-          const fs = document.createElement('fieldset');
-          fs.className = 'board';
-          fs.dataset.board = String(n);
-          fs.disabled = readOnly;
-          let html =
-            '<legend>Board ' + n + '</legend>' +
-            '<div class="seg">' +
-              '<label><input type="radio" name="b' + n + '" value="A"><span data-name="A"></span></label>' +
-              '<label><input type="radio" name="b' + n + '" value="D">Draw</label>' +
-              '<label><input type="radio" name="b' + n + '" value="B"><span data-name="B"></span></label>' +
-            '</div>';
-          if (fields.legs) {
-            html += '<div class="pair-row"><span class="field-label">' + fields.legs.label + '</span>' +
-              numInput('legsA-' + n, bd.legsA, 'Board ' + n + ' legs won by Hall A') + '<span class="pair-sep" aria-hidden="true">:</span>' +
-              numInput('legsB-' + n, bd.legsB, 'Board ' + n + ' legs won by Hall B') + '</div>';
-          }
-          if (fields.raw) {
-            html += '<div class="pair-row"><span class="field-label" data-raw-label></span>' +
-              numInput('rawA-' + n, bd.rawA, 'Board ' + n + ' Hall A score') + '<span class="pair-sep" aria-hidden="true">:</span>' +
-              numInput('rawB-' + n, bd.rawB, 'Board ' + n + ' Hall B score') + '</div>';
-          }
-          html += '<p class="board-error" id="err-' + n + '" hidden></p>';
-          if (!readOnly) {
-            html += '<div class="board-foot"><button type="button" class="board-clear" data-clear="' + n + '" aria-label="Clear board ' + n + '">Clear</button></div>';
-          }
-          fs.innerHTML = html;
-          // Names and tiebreak labels may be user-typed: set as text.
-          fs.querySelector('[data-name="A"]').textContent = p.hallA.name;
-          fs.querySelector('[data-name="B"]').textContent = p.hallB.name;
-          const rawLabel = fs.querySelector('[data-raw-label]');
-          if (rawLabel) rawLabel.textContent = fields.raw.label;
-          if (bd.result) fs.querySelector('input[value="' + bd.result + '"]').checked = true;
-          boardList.appendChild(fs);
+          body += '<tr data-board="' + n + '"><th scope="row" class="sheet-board">' + n + '</th>' +
+            '<td class="sheet-result"><select class="sheet-select" id="res-' + n + '" aria-label="Board ' + n + ' result">' +
+              '<option value="">—</option><option value="A" data-opt="A"></option>' +
+              '<option value="D">Draw</option><option value="B" data-opt="B"></option></select></td>';
+          groups.forEach(function (g) {
+            const label = g.key === 'legs' ? 'legs won' : 'score';
+            body += '<td>' + numInput(g.key + 'A-' + n, bd[g.key + 'A'], 'Board ' + n + ' Hall A ' + label) + '</td>' +
+                    '<td>' + numInput(g.key + 'B-' + n, bd[g.key + 'B'], 'Board ' + n + ' Hall B ' + label) + '</td>';
+          });
+          body += '</tr><tr class="sheet-err-row" hidden><td colspan="' + (2 + groups.length * 2) + '"><p class="board-error" id="err-' + n + '"></p></td></tr>';
         });
+        body += '</tbody>';
+        sheetTable.innerHTML = head + body;
+
+        // Names and tiebreak labels may be user-typed: set as text.
+        sheetTable.querySelectorAll('.sheet-group').forEach(function (th) { th.textContent = groups[Number(th.dataset.group)].label; });
+        sheetTable.querySelectorAll('.sheet-hall').forEach(function (th) { th.textContent = th.dataset.hall === 'A' ? p.hallA.name : p.hallB.name; });
+        sheetTable.querySelectorAll('option[data-opt="A"]').forEach(function (o) { o.textContent = p.hallA.name; });
+        sheetTable.querySelectorAll('option[data-opt="B"]').forEach(function (o) { o.textContent = p.hallB.name; });
+        draft.forEach(function (bd) {
+          const sel = sheetTable.querySelector('#res-' + bd.board);
+          sel.value = bd.result || '';
+          sel.classList.toggle('is-set', !!bd.result);
+        });
+
+        wrap.appendChild(sheetTable);
+        fsWrap.appendChild(wrap);
+        boardList.appendChild(fsWrap);
 
         laneEmpty.hidden = true;
         laneEditor.hidden = false;
@@ -1338,11 +1939,68 @@
 
         // Focus the first board still to enter (or the heading), for quick keyboard entry.
         const first = readOnly ? null : draft.find(function (bd) { return !bd.result; });
-        const target = focusTarget || (first ? boardList.querySelector('input[name="b' + first.board + '"]') : document.getElementById('laneTitle'));
+        const target = focusTarget || (first ? document.getElementById('res-' + first.board) : document.getElementById('laneTitle'));
         if (target) target.focus({ preventScroll: window.innerWidth >= 1000 });
       }
 
       // BYE hall: show what it's credited with under the Step 4 rules. Always read-only.
+      // Forfeit lane: the remaining hall's BYE allocation, read-only.
+      function openForfeit(table) {
+        const t = loadTournament();
+        const round = roundData(t);
+        const p = round && (round.pairings || []).find(function (x) { return x.table === table; });
+        if (!p || !p.forfeit) return;
+        const fields = boardFields(t);
+        const bye = byeAllocation(t);
+        const total = boardsPerMatch(t);
+        const winner = p.forfeit.side === 'A' ? p.hallB : p.hallA;
+        const loser = p.forfeit.side === 'A' ? p.hallA : p.hallB;
+        const idx = round.pairings.indexOf(p);
+
+        openTable = table;
+        draft = null;
+        document.getElementById('laneStep').textContent = 'Lane ' + laneLabel(idx + 1) + ' \u00b7 Forfeit';
+        document.getElementById('laneTitle').textContent = p.hallA.name + ' vs ' + p.hallB.name;
+        document.getElementById('laneNameA').textContent = p.hallA.name;
+        document.getElementById('laneNameB').textContent = p.hallB.name;
+        document.getElementById('laneScore').textContent = 'Forfeit';
+        document.getElementById('laneCount').textContent = winner.name + ' receives the BYE allocation';
+        const note = document.getElementById('laneReadOnly');
+        note.hidden = false;
+        note.textContent = loser.name + (p.forfeit.kind === 'dq' ? ' was disqualified' : ' withdrew') +
+          ', so no scores are entered for this lane. These values come from the Step 4 BYE allocation.';
+        document.getElementById('laneNext').hidden = true;
+        document.getElementById('laneDone').textContent = 'Close';
+
+        const rows = [
+          ['Winner', winner.name],
+          ['Round points', String(bye.roundPoints)],
+          ['Board wins', fmt(bye.boardWins) + ' of ' + total]
+        ];
+        if (fields.legs) rows.push([fields.legs.label, String(bye.setWins)]);
+        if (fields.raw) rows.push([fields.raw.label, String(bye.rawScore)]);
+        boardList.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'board bye-alloc';
+        const dl = document.createElement('dl');
+        rows.forEach(function (r) {
+          const dt = document.createElement('dt');
+          const dd = document.createElement('dd');
+          dt.textContent = r[0];
+          dd.textContent = r[1];
+          dl.append(dt, dd);
+        });
+        box.appendChild(dl);
+        boardList.appendChild(box);
+
+        laneEmpty.hidden = true;
+        laneEditor.hidden = false;
+        panel.classList.add('is-open', 'is-readonly');
+        backdrop.hidden = false;
+        markSelected();
+        document.getElementById('laneTitle').focus({ preventScroll: window.innerWidth >= 1000 });
+      }
+
       function openBye() {
         const t = loadTournament();
         const round = roundData(t);
@@ -1459,8 +2117,7 @@
       // Read one board's inputs into the draft. Legs that differ pick the board winner.
       function syncBoard(n, fromLegs) {
         const bd = draft[n - 1];
-        const fs = boardList.querySelector('.board[data-board="' + n + '"]');
-        const checked = fs.querySelector('input[type="radio"]:checked');
+        const sel = document.getElementById('res-' + n);
         const errors = [];
 
         ['legsA', 'legsB', 'rawA', 'rawB'].forEach(function (key) {
@@ -1472,44 +2129,41 @@
 
         if (fromLegs && bd.legsA !== null && bd.legsB !== null && bd.legsA !== bd.legsB) {
           bd.result = bd.legsA > bd.legsB ? 'A' : 'B';
-          fs.querySelector('input[value="' + bd.result + '"]').checked = true;
+          sel.value = bd.result;
         } else {
-          bd.result = checked ? checked.value : null;
+          bd.result = sel.value || null;
         }
+        sel.classList.toggle('is-set', !!bd.result);
 
         // Warn (but don't block) when legs and the picked winner disagree.
         if (bd.legsA !== null && bd.legsB !== null && bd.result &&
             ((bd.result === 'A' && bd.legsA < bd.legsB) || (bd.result === 'B' && bd.legsB < bd.legsA))) {
-          errors.push('The legs don’t match the board winner.');
+          errors.push('Board ' + n + ': the legs don’t match the result.');
         }
 
         const err = document.getElementById('err-' + n);
         err.textContent = errors[0] || '';
-        err.hidden = !errors.length;
+        err.closest('tr').hidden = !errors.length;
         saveLane();
       }
 
       boardList.addEventListener('change', function (e) {
-        const fs = e.target.closest('.board');
-        if (!fs) return;
-        syncBoard(Number(fs.dataset.board), /^legs/.test(e.target.id));
+        const row = e.target.closest('tr[data-board]');
+        if (!row) return;
+        syncBoard(Number(row.dataset.board), /^legs/.test(e.target.id));
       });
 
       boardList.addEventListener('input', function (e) {
-        const fs = e.target.closest('.board');
-        if (fs && e.target.classList.contains('num-input')) syncBoard(Number(fs.dataset.board), /^legs/.test(e.target.id));
+        const row = e.target.closest('tr[data-board]');
+        if (row && e.target.classList.contains('num-input')) syncBoard(Number(row.dataset.board), /^legs/.test(e.target.id));
       });
 
-      boardList.addEventListener('click', function (e) {
-        const clear = e.target.closest('[data-clear]');
-        if (!clear) return;
-        const n = Number(clear.dataset.clear);
-        const fs = boardList.querySelector('.board[data-board="' + n + '"]');
-        fs.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
-        fs.querySelectorAll('.num-input').forEach(function (i) { i.value = ''; i.removeAttribute('aria-invalid'); });
-        Object.assign(draft[n - 1], { result: null, legsA: null, legsB: null, rawA: null, rawB: null });
-        document.getElementById('err-' + n).hidden = true;
-        saveLane();
+      // Stop the mouse wheel and the Up/Down keys from silently changing a score.
+      boardList.addEventListener('wheel', function (e) {
+        if (e.target.classList && e.target.classList.contains('num-input') && document.activeElement === e.target) e.target.blur();
+      }, { passive: true });
+      boardList.addEventListener('keydown', function (e) {
+        if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.classList.contains('num-input')) e.preventDefault();
       });
 
       // Next lane: the next lane (after this one, wrapping round) that isn't complete yet.
@@ -1517,7 +2171,7 @@
         const t = loadTournament();
         const round = roundData(t);
         const total = boardsPerMatch(t);
-        const tables = (round.pairings || []).map(function (p) { return p.table; });
+        const tables = (round.pairings || []).filter(function (p) { return !p.forfeit; }).map(function (p) { return p.table; });
         const start = tables.indexOf(openTable);
         for (let k = 1; k <= tables.length; k++) {
           const table = tables[(start + k) % tables.length];
@@ -1546,8 +2200,166 @@
         const table = Number(row.dataset.table);
         if (table === openTable) return;
         saveStatus.textContent = '';
-        if (table === BYE_TABLE) openBye(); else openLane(table);
+        if (table === BYE_TABLE) openBye(); else if (row.dataset.forfeit) openForfeit(table); else openLane(table);
       });
+
+      // ----- Commit results -----
+
+      const commitBtn = document.getElementById('commitBtn');
+      const commitHint = document.getElementById('commitHint');
+      const commitBar = document.getElementById('commitBar');
+      const commitDialog = document.getElementById('commitDialog');
+      const commitList = document.getElementById('commitList');
+      const commitError = document.getElementById('commitError');
+
+      function formatWhen(iso) {
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        try {
+          return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+        } catch (e) { return d.toLocaleString(); }
+      }
+
+      function updateCommitBar(t, round, pairings, complete) {
+        const list = rounds(t);
+        const latest = Math.max.apply(null, list.map(function (r) { return r.round; }));
+        // Earlier rounds: nothing to commit here.
+        if (round.round !== latest && !round.committed) { commitBar.hidden = true; return; }
+        commitBar.hidden = false;
+
+        if (round.committed) {
+          commitBtn.hidden = true;
+          commitHint.className = 'commit-done';
+          commitHint.innerHTML = '';
+          commitHint.append('Round ' + round.round + ' results committed' +
+            (round.committedAt ? ' on ' + formatWhen(round.committedAt) : '') + '. ');
+          if (round.round === latest) {
+            const a = document.createElement('a');
+            a.href = '/pairing';
+            a.textContent = 'Go to Pairing to generate Round ' + (round.round + 1);
+            commitHint.append(a);
+          }
+          return;
+        }
+
+        commitBtn.hidden = false;
+        const left = pairings.length - complete;
+        commitBtn.disabled = left > 0;
+        commitHint.className = 'commit-hint' + (left === 0 ? ' is-done' : '');
+        commitHint.textContent = left === 0
+          ? 'All lanes are complete.'
+          : left + (left === 1 ? ' lane' : ' lanes') + ' still to complete before results can be committed.';
+      }
+
+      function laneLine(label, text) {
+        const span = document.createElement('span');
+        span.className = label;
+        span.textContent = text;
+        return span;
+      }
+
+      // Build the confirmation list; lanes still level after every tiebreak get a winner picker.
+      let pendingDecisions = [];
+      function openCommitDialog() {
+        const t = loadTournament();
+        const round = roundData(t);
+        const total = boardsPerMatch(t);
+        const ppw = t.scoring && typeof t.scoring.points_per_win === 'number' ? t.scoring.points_per_win : 2;
+        pendingDecisions = [];
+        commitList.innerHTML = '';
+        commitError.hidden = true;
+
+        document.getElementById('commitTitle').textContent = 'Commit Round ' + currentRound + ' results?';
+        document.getElementById('commitDesc').textContent =
+          'Committed results can’t be changed. Each winner receives ' + ppw + ' round points (a drawn round gives ' + fmtPts(ppw / 2) + ' each), and Round ' +
+          (currentRound + 1) + ' can then be paired on the Pairing page.';
+
+        round.pairings.forEach(function (p, i) {
+          if (p.forfeit) {
+            const bye = byeAllocation(t);
+            const winSide = p.forfeit.side === 'A' ? 'B' : 'A';
+            const won = { points: bye.boardWins, wins: bye.boardWins, legs: bye.setWins, raw: bye.rawScore };
+            const lost = { points: 0, wins: 0, legs: 0, raw: 0 };
+            pendingDecisions.push({ table: p.table, winner: winSide, decidedBy: 'Forfeit', forfeit: true,
+                                    totals: { a: winSide === 'A' ? won : lost, b: winSide === 'B' ? won : lost } });
+            const li = document.createElement('li');
+            const badge = document.createElement('span');
+            badge.className = 'table-no commit-lane';
+            badge.textContent = laneLabel(i + 1);
+            const w = document.createElement('span');
+            w.className = 'commit-winner';
+            const strong = document.createElement('strong');
+            strong.textContent = winSide === 'A' ? p.hallA.name : p.hallB.name;
+            w.append(strong, ' wins by forfeit and receives BYE points');
+            li.append(badge, laneLine('commit-match', p.hallA.name + '  vs  ' + p.hallB.name +
+              ' (' + (p.forfeit.side === 'A' ? p.hallA.name : p.hallB.name) + (p.forfeit.kind === 'dq' ? ' DQ' : ' withdrew') + ')'), w);
+            commitList.appendChild(li);
+            return;
+          }
+          const boards = lanesBoards(round, p.table, total);
+          const d = decideLane(t, boards);
+          // Level on board points and every tiebreak: a drawn round, half the win points each.
+          pendingDecisions.push({ table: p.table, winner: d.winner, draw: !d.winner,
+                                  decidedBy: d.winner ? d.decidedBy : 'Draw', totals: d.totals });
+
+          const li = document.createElement('li');
+          const badge = document.createElement('span');
+          badge.className = 'table-no commit-lane';
+          badge.textContent = laneLabel(i + 1);
+          li.append(badge, laneLine('commit-match', p.hallA.name + '  ' + fmt(d.totals.a.points) + ' – ' + fmt(d.totals.b.points) + '  ' + p.hallB.name));
+
+          const w = document.createElement('span');
+          w.className = 'commit-winner';
+          if (d.winner) {
+            const strong = document.createElement('strong');
+            strong.textContent = (d.winner === 'A' ? p.hallA.name : p.hallB.name);
+            w.append(strong, ' wins' + (d.decidedBy !== 'Board points' ? ' on ' + d.decidedBy : ''));
+          } else {
+            const strong = document.createElement('strong');
+            strong.textContent = 'Drawn round';
+            w.append(strong, ': level after all tiebreaks, so each hall receives ' + fmtPts(ppw / 2) + ' round points');
+          }
+          li.appendChild(w);
+          commitList.appendChild(li);
+        });
+
+        if (typeof commitDialog.showModal === 'function') commitDialog.showModal();
+        else commitDialog.setAttribute('open', '');
+      }
+
+      commitBtn.addEventListener('click', function () {
+        if (!commitBtn.disabled) openCommitDialog();
+      });
+
+      document.getElementById('confirmCommitBtn').addEventListener('click', function () {
+        const t = loadTournament();
+        const now = new Date().toISOString();
+        const updated = rounds(t).map(function (r) {
+          if (r.round !== currentRound) return r;
+          return Object.assign({}, r, {
+            committed: true,
+            committedAt: now,
+            // Per-lane outcome and totals: the Pairing page turns these into each hall's history.
+            outcomes: pendingDecisions.map(function (d) {
+              return { table: d.table, winner: d.winner, draw: !!d.draw, decidedBy: d.decidedBy, forfeit: !!d.forfeit, a: d.totals.a, b: d.totals.b };
+            })
+          });
+        });
+        if (!saveTournament({ rounds: updated })) {
+          commitError.textContent = 'Couldn’t save in this browser. Check that site storage is allowed, then try again.';
+          commitError.hidden = false;
+          return;
+        }
+        commitDialog.close();
+        if (openTable !== null) closeLane();
+        renderTable(loadTournament());
+        saveStatus.classList.remove('is-error');
+        saveStatus.textContent = 'Round ' + currentRound + ' results committed.';
+        commitHint.focus && commitHint.setAttribute('tabindex', '-1');
+        commitHint.focus();
+      });
+
+      commitDialog.addEventListener('click', function (e) { if (e.target === commitDialog) commitDialog.close(); });
 
       // ----- Round picker -----
 

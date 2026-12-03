@@ -303,10 +303,168 @@
       text-align: center;
     }
 
+    /* ---------- Standings ---------- */
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .card-desc { margin: var(--space-2) 0 var(--space-5); color: var(--color-ink-muted); font-size: 15px; }
+
+    .form-error {
+      margin-bottom: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border: 1.5px solid #B42318;
+      border-radius: var(--radius-md);
+      background: #FBE9E7;
+      color: #B42318;
+      font-weight: 500;
+    }
+
+    .link-btn {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+    }
+
+    .standings {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .standings th, .standings td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .standings thead th {
+      background: var(--color-row-bg);
+      color: var(--color-ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .th-note {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .standings tbody tr:last-child > * { border-bottom: 0; }
+    .standings tbody tr:nth-child(even) > * { background: #FDFCFA; }
+
+    .col-rank { width: 64px; }
+    .col-num { text-align: right !important; white-space: nowrap; }
+    .col-points { font-weight: 700; }
+    .standings tbody .col-points { font-size: 17px; }
+    .col-record { white-space: nowrap; color: var(--color-ink-muted); }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-pill);
+      background: var(--color-row-bg);
+      font-weight: 700;
+    }
+
+
+    .standings tbody th.col-hall { font-weight: 400; }
+    .hall-name { display: block; font-weight: 600; white-space: nowrap; }
+    .standings .col-hall { min-width: 120px; }
+
+    @media (max-width: 639px) {
+      .standings th, .standings td { padding: var(--space-2) var(--space-3); }
+    }
+
+    /* Withdrawn / DQ halls: still listed, greyed out and labelled */
+    .standings tbody tr.is-removed > * { color: var(--color-ink-muted); }
+    .standings tbody tr.is-removed .hall-name { color: var(--color-ink-muted); }
+    .standings tbody tr.is-removed .rank-badge { background: transparent; color: var(--color-ink-muted); }
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 2px;
+      padding: 1px var(--space-2);
+      border-radius: var(--radius-pill);
+      background: #ECEAE6;
+      color: #4F5A6B;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .nav-link, .btn { transition: none; }
       .btn:active { transform: none; }
     }
+
+    /* ---------- Copy table as image ---------- */
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-ink-muted);
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+    .copy-btn:hover { background: var(--color-selected-bg); border-color: var(--color-border-strong); color: var(--color-primary); }
+    .copy-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .copy-btn svg { width: 18px; height: 18px; }
+
+    .copy-status { font-size: 0.875rem; color: var(--color-ink-muted); }
+    .copy-status:empty { display: none; }
+    .copy-status.is-ok { color: #1E6B3A; font-weight: 600; }
+    .copy-status.is-error { color: #B42318; font-weight: 500; }
   </style>
 </head>
 <body>
@@ -361,17 +519,286 @@
         <p class="tournament-name" id="tournamentName"></p>
         <ul class="tournament-meta" id="tournamentMeta"></ul>
       </div>
-      <section class="card" aria-label="Standings">
-        <div class="placeholder">Standings will appear here.</div>
+      <!-- No round committed yet -->
+      <section class="card empty-state" id="noStandings" aria-labelledby="noStandingsTitle" hidden>
+        <h2 id="noStandingsTitle">No standings yet</h2>
+        <p>Standings appear here once Round 1 results have been entered and committed.</p>
+        <a class="btn btn-primary" href="/results">Go to Results</a>
+      </section>
+
+      <!-- Standings after the latest committed round -->
+      <section class="card" id="standingsCard" aria-labelledby="standingsTitle" hidden>
+        <div class="title-row">
+          <h2 id="standingsTitle">Standings</h2>
+          <button class="copy-btn" type="button" id="copyStandingsBtn" aria-label="Copy table as image" title="Copy table as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+          <span class="copy-status" id="copyStandingsBtnStatus" role="status" aria-live="polite"></span>
+        </div>
+        <p class="card-desc" id="standingsMeta"></p>
+
+        <div class="form-error" id="standingsError" role="alert" hidden>
+          Couldn't load the standings. Check the server is running, then
+          <button class="link-btn" type="button" id="retryBtn">try again</button>.
+        </div>
+
+        <div class="table-wrap">
+          <table class="standings">
+            <caption class="sr-only" id="standingsCaption">Standings</caption>
+            <thead id="standingsHead"></thead>
+            <tbody id="standingsRows"></tbody>
+          </table>
+        </div>
       </section>
     </div>
   </main>
 
   <script>
-    // Reads the tournament saved by Tournament Setup (browser localStorage).
+    // ---------- Copy table as image ----------
+    // Draws the table as it appears on screen onto a canvas (no outside libraries) and copies
+    // it to the clipboard as a PNG. If anything fails, an error message is shown next to the button.
+    (function () {
+      const FONT = '"Work Sans", "Segoe UI", system-ui, sans-serif';
+      const FONT_DISPLAY = '"Outfit", "Segoe UI", system-ui, sans-serif';
+      const C = {
+        bg: '#FFFFFF', ink: '#1C2230', muted: '#4F5A6B', head: '#F4F1EB',
+        zebra: '#FAF8F4', line: '#DDD7CD', frame: '#C9C1B4'
+      };
+
+      // Visible text of a cell, without screen-reader-only text, seeds or status lines;
+      // Withdrawn / DQ style tags become " (DQ)".
+      function cellText(cell) {
+        const clone = cell.cloneNode(true);
+        clone.querySelectorAll('.sr-only, .lane-status, .seed, .th-note').forEach(function (el) { el.remove(); });
+        clone.querySelectorAll('.status-tag, .bye-tag, .bye-opponent').forEach(function (el) {
+          const t = el.textContent.trim();
+          el.replaceWith(el.classList.contains('status-tag') ? ' (' + t + ')' : t);
+        });
+        return clone.textContent.replace(/\s+/g, ' ').trim();
+      }
+
+      // Weight, colour and capitalisation of the first visible text in the cell, as shown on the page.
+      const SKIP = '.sr-only, .lane-status, .seed, .th-note';
+      function cellStyle(cell) {
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        let el = cell, node;
+        while ((node = walker.nextNode())) {
+          if (node.textContent.trim() && !node.parentElement.closest(SKIP)) { el = node.parentElement; break; }
+        }
+        const cs = getComputedStyle(el);
+        const m = cs.color.match(/\d+(\.\d+)?/g) || [];
+        const light = m.length >= 3 && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 190;
+        return {
+          bold: parseInt(cs.fontWeight, 10) >= 600,
+          color: light || !m.length ? C.ink : cs.color,
+          upper: cs.textTransform === 'uppercase'
+        };
+      }
+
+      function alignOf(cell) {
+        const a = getComputedStyle(cell).textAlign;
+        if (a === 'right' || a === 'end') return 'right';
+        if (a === 'center') return 'center';
+        return 'left';
+      }
+
+      function readTable(table) {
+        const headRow = table.tHead && table.tHead.rows[0];
+        const bodyRows = Array.from(table.tBodies[0] ? table.tBodies[0].rows : [])
+          .filter(function (r) { return !r.hidden && r.offsetParent !== null; });
+        if (!headRow || !bodyRows.length) throw new Error('empty');
+        const first = bodyRows[0];
+        const columns = Array.from(headRow.cells).map(function (th, i) {
+          const sample = first.cells[i] || th;
+          const st = cellStyle(th);
+          return { label: st.upper ? cellText(th).toUpperCase() : cellText(th), align: alignOf(sample) };
+        });
+        const rows = bodyRows.map(function (tr) {
+          return {
+            cells: Array.from(tr.cells).map(cellText),
+            styles: Array.from(tr.cells).map(cellStyle),
+            muted: tr.classList.contains('is-removed') || tr.classList.contains('bye-row')
+          };
+        });
+        return { columns: columns, rows: rows };
+      }
+
+      function renderTableCanvas(table, title, subtitle) {
+        const data = readTable(table);
+        const scale = 2, pad = 28, headH = 36, rowH = 40, cellPad = 14;
+        const fBody = '500 15px ' + FONT, fBold = '600 15px ' + FONT, fHead = '600 13px ' + FONT;
+        const fTitle = '700 22px ' + FONT_DISPLAY, fSub = '400 14px ' + FONT, fFoot = '400 12px ' + FONT;
+
+        const measure = document.createElement('canvas').getContext('2d');
+        const widths = data.columns.map(function (col, i) {
+          measure.font = fHead;
+          let w = measure.measureText(col.label).width;
+          measure.font = fBold;
+          data.rows.forEach(function (r) { w = Math.max(w, measure.measureText(r.cells[i] || '').width); });
+          return Math.max(36, Math.ceil(w) + cellPad * 2);
+        });
+        const tableW = widths.reduce(function (a, b) { return a + b; }, 0);
+        measure.font = fTitle;
+        const titleW = measure.measureText(title).width;
+        measure.font = fSub;
+        const subW = measure.measureText(subtitle).width;
+        const W = Math.ceil(Math.max(tableW, titleW, subW, 320) + pad * 2);
+        const tableTop = pad + 30 + (subtitle ? 22 : 0) + 16;
+        const H = Math.ceil(tableTop + headH + data.rows.length * rowH + 16 + 18 + pad);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('canvas');
+        ctx.scale(scale, scale);
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.textBaseline = 'middle';
+
+        // Title and subtitle
+        ctx.fillStyle = C.ink;
+        ctx.font = fTitle;
+        ctx.textAlign = 'left';
+        ctx.fillText(title, pad, pad + 14);
+        if (subtitle) {
+          ctx.fillStyle = C.muted;
+          ctx.font = fSub;
+          ctx.fillText(subtitle, pad, pad + 30 + 10);
+        }
+
+        // Table frame
+        const x0 = pad, y0 = tableTop, tableH = headH + data.rows.length * rowH;
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0, y0, tableW, tableH, 8); else ctx.rect(x0, y0, tableW, tableH);
+        ctx.clip();
+
+        ctx.fillStyle = C.head;
+        ctx.fillRect(x0, y0, tableW, headH);
+        data.rows.forEach(function (r, ri) {
+          if (ri % 2 === 1) { ctx.fillStyle = C.zebra; ctx.fillRect(x0, y0 + headH + ri * rowH, tableW, rowH); }
+        });
+
+        function textAt(text, colX, w, y, align) {
+          ctx.textAlign = align;
+          const x = align === 'right' ? colX + w - cellPad : align === 'center' ? colX + w / 2 : colX + cellPad;
+          ctx.fillText(text, x, y);
+        }
+
+        // Header
+        let x = x0;
+        ctx.font = fHead;
+        ctx.fillStyle = C.muted;
+        data.columns.forEach(function (col, i) {
+          textAt(col.label, x, widths[i], y0 + headH / 2, col.align);
+          x += widths[i];
+        });
+
+        // Rows, using each cell's weight and colour from the page
+        data.rows.forEach(function (r, ri) {
+          const y = y0 + headH + ri * rowH;
+          ctx.strokeStyle = C.line;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0, y + 0.5);
+          ctx.lineTo(x0 + tableW, y + 0.5);
+          ctx.stroke();
+          let cx = x0;
+          data.columns.forEach(function (col, i) {
+            const st = r.styles[i] || {};
+            ctx.font = st.bold ? fBold : fBody;
+            ctx.fillStyle = r.muted ? C.muted : (st.color || C.ink);
+            textAt(r.cells[i] || '', cx, widths[i], y + rowH / 2, col.align);
+            cx += widths[i];
+          });
+        });
+        ctx.restore();
+
+        ctx.strokeStyle = C.frame;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0 + 0.5, y0 + 0.5, tableW - 1, tableH - 1, 8); else ctx.rect(x0 + 0.5, y0 + 0.5, tableW - 1, tableH - 1);
+        ctx.stroke();
+
+        // Footer
+        ctx.fillStyle = C.muted;
+        ctx.font = fFoot;
+        ctx.textAlign = 'left';
+        let when = '';
+        try {
+          when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date());
+        } catch (e) { when = new Date().toLocaleString(); }
+        ctx.fillText('IHRG Swiss Manager · ' + when, pad, y0 + tableH + 16 + 9);
+        return canvas;
+      }
+
+      function setStatus(el, text, kind) {
+        clearTimeout(el._timer);
+        el.textContent = text;
+        el.className = 'copy-status' + (kind ? ' is-' + kind : '');
+        if (kind === 'ok') el._timer = setTimeout(function () { el.textContent = ''; }, 3000);
+      }
+
+      async function copyTable(table, title, subtitle, statusEl) {
+        setStatus(statusEl, '', null);
+        try {
+          if (!table) throw new Error('empty');
+          if (!window.isSecureContext || !navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+            throw new Error('unsupported');
+          }
+          const canvas = renderTableCanvas(table, title, subtitle);
+          // Pass the image as a promise so browsers that need the clipboard call inside the click still allow it.
+          const png = new Promise(function (resolve, reject) {
+            canvas.toBlob(function (blob) { if (blob) resolve(blob); else reject(new Error('blob')); }, 'image/png');
+          });
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+          setStatus(statusEl, 'Copied', 'ok');
+        } catch (e) {
+          const msg = e && e.message === 'unsupported'
+            ? 'Couldn’t copy the image: this browser or address doesn’t allow copying images (use http://localhost or https).'
+            : e && e.message === 'empty'
+              ? 'Couldn’t copy the image: the table is empty.'
+              : 'Couldn’t copy the image. Your browser may have blocked clipboard access; try again.';
+          setStatus(statusEl, msg, 'error');
+        }
+      }
+
+      function subtitleText() {
+        const name = document.getElementById('tournamentName');
+        const chips = Array.from(document.querySelectorAll('#tournamentMeta .chip')).map(function (c) { return c.textContent; });
+        return [name ? name.textContent : ''].concat(chips).filter(Boolean).join(' · ');
+      }
+
+      // One copy button per page: [button id, table selector, title]
+      const pages = [
+        ['copyPairingBtn', 'table.pairings', function () { return document.getElementById('roundTitle').textContent; }],
+        ['copyResultsBtn', 'table.results-table', function () { return 'Round ' + document.getElementById('roundSelect').value + ' Results'; }],
+        ['copyStandingsBtn', 'table.standings', function () { return document.getElementById('standingsTitle').textContent; }]
+      ];
+      pages.forEach(function (cfg) {
+        const btn = document.getElementById(cfg[0]);
+        if (!btn) return;
+        const status = document.getElementById(cfg[0] + 'Status');
+        btn.addEventListener('click', function () {
+          copyTable(document.querySelector(cfg[1]), cfg[2](), subtitleText(), status);
+        });
+      });
+
+      // For testing in the console: draw without copying.
+      window.__renderTableCanvas = renderTableCanvas;
+    })();
+  </script>
+
+  <script>
+    // Standings: rank every hall after the latest committed round, using the engine's /standings
+    // (round points first, then the tournament's tiebreaks in order, then seed).
     (function () {
       const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
       const CUSTOM_GAME = 'Customize settings';
+
+      const noStandings = document.getElementById('noStandings');
+      const card = document.getElementById('standingsCard');
+      const errorEl = document.getElementById('standingsError');
+      let requestNo = 0;
 
       function loadTournament() {
         try {
@@ -379,7 +806,7 @@
           const data = raw ? JSON.parse(raw) : null;
           return (data && typeof data === 'object') ? data : {};
         } catch (e) {
-          return {};   // storage blocked or corrupt: treat as not set up
+          return {};
         }
       }
 
@@ -388,19 +815,72 @@
         return t.selectedGame || '';
       }
 
-      function render() {
-        const t = loadTournament();
-        const started = t.status === 'started';
-        document.getElementById('notSetUp').hidden = started;
-        document.getElementById('tournamentView').hidden = !started;
-        if (!started) return;
+      function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
 
-        // Names are user-typed: set as text, never HTML.
+      function fmtNum(v) {
+        const n = Math.round(num(v, 0) * 100) / 100;
+        return String(n);
+      }
+
+      function formatWhen(iso) {
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        try {
+          return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+        } catch (e) { return d.toLocaleString(); }
+      }
+
+      function committedRounds(t) {
+        return (Array.isArray(t.rounds) ? t.rounds : [])
+          .filter(function (r) { return r && typeof r.round === 'number' && r.committed; })
+          .sort(function (a, b) { return a.round - b.round; });
+      }
+
+      // Same history as the Pairing page sends to /pair (see pairing.html buildPlayers).
+      function buildPlayers(t) {
+        const s = t.scoring || {};
+        const ppw = num(s.points_per_win, 2);
+        const players = {};
+        (Array.isArray(t.teams) ? t.teams : []).forEach(function (tm) {
+          players[tm.id] = { id: tm.id, name: tm.name, rating: 1500, tpn: tm.tpn, history: [] };
+        });
+
+        // A forfeit (opponent withdrew / DQ) gives the winner the BYE round points.
+        // A drawn round (level after every tiebreak) gives each hall half the win points.
+        function record(roundNo, oppId, won, color, side, forfeit, draw) {
+          return {
+            round_num: roundNo, opponent_id: oppId, outcome: draw ? 'DRAW' : won ? 'WIN' : 'LOSS',
+            score_earned: draw ? ppw / 2 : won ? (forfeit ? num(s.bye_round_points, 0) : ppw) : 0, color: color, is_forfeit: !!forfeit, boards: [],
+            custom_data: { board_wins: num(side && side.points, 0), set_wins: num(side && side.legs, 0), total_score: num(side && side.raw, 0) }
+          };
+        }
+
+        committedRounds(t).forEach(function (r) {
+          (r.outcomes || []).forEach(function (o) {
+            const p = (r.pairings || []).find(function (x) { return x.table === o.table; });
+            if (!p || !players[p.hallA.id] || !players[p.hallB.id]) return;
+            const aWon = o.winner === 'A';
+            players[p.hallA.id].history.push(record(r.round, p.hallB.id, aWon, 'W', o.a, o.forfeit, o.draw));
+            players[p.hallB.id].history.push(record(r.round, p.hallA.id, !aWon, 'B', o.b, o.forfeit, o.draw));
+          });
+          if (r.bye && players[r.bye.id]) {
+            players[r.bye.id].history.push({
+              round_num: r.round, opponent_id: null, outcome: 'BYE', score_earned: num(s.bye_round_points, 0),
+              color: 'BYE', is_forfeit: true, boards: [],
+              custom_data: { board_wins: num(s.bye_board_wins, 0), set_wins: num(s.bye_set_wins, 0), total_score: num(s.bye_raw_score, 0) }
+            });
+          }
+        });
+        return Object.keys(players).map(function (k) { return players[k]; });
+      }
+
+      function renderSummary(t) {
         document.getElementById('tournamentName').textContent = t.tournamentName || 'Tournament';
         const meta = document.getElementById('tournamentMeta');
         meta.innerHTML = '';
         const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.length : 0;
-        [gameName(t), halls + ' halls'].filter(Boolean).forEach(function (text) {
+        const removed = Array.isArray(t.withdrawn) ? t.withdrawn.length : 0;
+        [gameName(t), (halls - removed) + ' halls', removed ? removed + ' withdrawn/DQ' : ''].filter(Boolean).forEach(function (text) {
           const li = document.createElement('li');
           li.className = 'chip';
           li.textContent = text;
@@ -408,7 +888,125 @@
         });
       }
 
-      // Update if the tournament is started or discarded in another tab.
+      function cell(tag, text, cls) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        el.textContent = text;
+        return el;
+      }
+
+      function recordText(history) {
+        let w = 0, d = 0, l = 0, bye = 0;
+        history.forEach(function (h) {
+          if (h.outcome === 'WIN') w++;
+          else if (h.outcome === 'DRAW') d++;
+          else if (h.outcome === 'LOSS') l++;
+          else if (h.outcome === 'BYE') bye++;
+        });
+        return w + 'W ' + (d ? d + 'D ' : '') + l + 'L' + (bye ? ' ' + bye + ' BYE' : '');
+      }
+
+      function renderTable(t, rows, players, latest) {
+        const tiebreaks = Array.isArray(t.tiebreaks) ? t.tiebreaks : [];
+        const byId = {};
+        players.forEach(function (p) { byId[p.id] = p; });
+
+        document.getElementById('standingsTitle').textContent = 'Standings after Round ' + latest.round;
+        document.getElementById('standingsMeta').textContent =
+          'Round ' + latest.round + ' results committed' + (latest.committedAt ? ' on ' + formatWhen(latest.committedAt) : '') +
+          ' · Ranked by round points, then ' + (tiebreaks.length ? tiebreaks.map(function (l) { return l.name; }).join(', then ') : 'seed') + '.';
+        document.getElementById('standingsCaption').textContent = 'Standings after Round ' + latest.round;
+
+        // Header: tiebreak columns follow the Step 3 order (labels may be user-typed: text only).
+        const head = document.getElementById('standingsHead');
+        head.innerHTML = '';
+        const tr = document.createElement('tr');
+        tr.append(cell('th', 'Rank', 'col-rank'), cell('th', 'Hall', 'col-hall'), cell('th', 'Points', 'col-num col-points'));
+        tiebreaks.forEach(function (l) {
+          const th = cell('th', l.name, 'col-num');
+          if (l.order === 'asc') {
+            const small = document.createElement('span');
+            small.className = 'th-note';
+            small.textContent = 'lower is better';
+            th.appendChild(small);
+          }
+          tr.appendChild(th);
+        });
+        tr.appendChild(cell('th', 'Record', 'col-record'));
+        tr.querySelectorAll('th').forEach(function (th) { th.scope = 'col'; });
+        head.appendChild(tr);
+
+        const body = document.getElementById('standingsRows');
+        body.innerHTML = '';
+        // Withdrawn / DQ halls stay in the table, greyed out and labelled.
+        const removedById = {};
+        (Array.isArray(t.withdrawn) ? t.withdrawn : []).forEach(function (w) { if (w.id) removedById[w.id] = w; });
+        // Removed halls get no rank ("–"); the halls still playing are numbered 1, 2, 3… without gaps.
+        let activeRank = 0;
+        rows.forEach(function (r) {
+          const row = document.createElement('tr');
+          const removed = removedById[r.id];
+          if (removed) row.className = 'is-removed';
+          const rank = document.createElement('td');
+          rank.className = 'col-rank';
+          if (removed) {
+            rank.appendChild(cell('span', '–', 'rank-badge'));
+            rank.appendChild(cell('span', 'Not ranked', 'sr-only'));
+          } else {
+            activeRank += 1;
+            rank.appendChild(cell('span', String(activeRank), 'rank-badge'));
+          }
+          const hall = document.createElement('th');
+          hall.scope = 'row';
+          hall.className = 'col-hall';
+          hall.appendChild(cell('span', r.name, 'hall-name'));
+          if (removed) hall.appendChild(cell('span', removed.kind === 'dq' ? 'DQ' : 'Withdrawn', 'status-tag'));
+          row.append(rank, hall, cell('td', fmtNum(r.score), 'col-num col-points'));
+          (Array.isArray(r.tiebreaks) ? r.tiebreaks : []).forEach(function (v) { row.appendChild(cell('td', fmtNum(v), 'col-num')); });
+          row.appendChild(cell('td', recordText((byId[r.id] || {}).history || []), 'col-record'));
+          body.appendChild(row);
+        });
+      }
+
+      async function render() {
+        const t = loadTournament();
+        const started = t.status === 'started';
+        document.getElementById('notSetUp').hidden = started;
+        document.getElementById('tournamentView').hidden = !started;
+        if (!started) return;
+        renderSummary(t);
+
+        const done = committedRounds(t);
+        noStandings.hidden = done.length > 0;
+        card.hidden = done.length === 0;
+        if (!done.length) return;
+
+        const latest = done[done.length - 1];
+        const players = buildPlayers(t);
+        const mine = ++requestNo;
+        errorEl.hidden = true;
+        card.setAttribute('aria-busy', 'true');
+        try {
+          const res = await fetch('/standings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ players: players, tiebreak_configs: Array.isArray(t.tiebreaks) ? t.tiebreaks : [] })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const rows = await res.json();
+          if (mine !== requestNo) return;   // a newer refresh has started
+          renderTable(t, rows, players, latest);
+        } catch (e) {
+          if (mine !== requestNo) return;
+          errorEl.hidden = false;
+        } finally {
+          card.removeAttribute('aria-busy');
+        }
+      }
+
+      document.getElementById('retryBtn').addEventListener('click', render);
+
+      // Refresh when results are committed (or the tournament changes) in another tab.
       window.addEventListener('storage', function (e) {
         if (e.key === STORAGE_KEY || e.key === null) render();
       });

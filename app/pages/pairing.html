@@ -584,11 +584,174 @@
       .col-vs { width: 32px; }
     }
 
+
+    /* ---------- Round picker and next-round hint ---------- */
+    .round-head-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .round-picker { min-width: 160px; }
+
+    .field-label {
+      display: block;
+      margin-bottom: var(--space-1);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 36px 0 var(--space-3);
+      border: 1.5px solid #857D70;
+      border-radius: var(--radius-md);
+      background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4A6D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px 18px;
+      color: var(--color-ink);
+      font: 500 16px var(--font-body);
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .next-hint {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-selected-bg);
+      font-size: 15px;
+    }
+
+    .next-hint a { color: var(--color-primary); font-weight: 700; }
+
+    #roundStart + #roundView { margin-top: var(--space-6); }
+
+
+    /* ---------- Rollback ---------- */
+    .summary-actions .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .summary-actions .btn:disabled:hover { background: var(--color-surface); }
+
+    .btn-danger {
+      background: #B42318;
+      color: #FFFFFF;
+      border: 1.5px solid #B42318;
+    }
+
+    .btn-danger:hover { background: #912018; border-color: #912018; }
+
+    .rollback-list {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4) var(--space-3) var(--space-8);
+      border-radius: var(--radius-md);
+      background: var(--color-row-bg);
+      color: var(--color-ink);
+      font-size: 15px;
+    }
+
+    .rollback-list li { padding: 2px 0; }
+
+    .undo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+      padding: var(--space-3) var(--space-4);
+      border: 1.5px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      background: var(--color-selected-bg);
+      font-weight: 500;
+    }
+
+
+    /* ---------- Remove DQ / withdrawn hall ---------- */
+    .remove-field { margin: var(--space-4) 0 0; padding: 0; border: 0; min-width: 0; }
+    .remove-kind { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+    .remove-kind legend { width: 100%; }
+    .remove-kind label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; cursor: pointer; }
+    .remove-kind input, .choice-card input { width: 18px; height: 18px; accent-color: var(--color-primary); margin: 0; flex: none; }
+
+    .remove-info { margin: var(--space-4) 0 0 !important; color: var(--color-ink) !important; }
+
+    .remove-choice { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; border: 0; min-width: 0; }
+
+    .choice-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border: 1.5px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .choice-card input { margin-top: 2px; }
+    .choice-card:has(input:checked) { border-color: var(--color-primary); background: var(--color-selected-bg); }
+    .choice-card:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      margin-left: var(--space-2);
+      padding: 1px var(--space-2);
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .tag-removed { background: #ECEAE6; color: #4F5A6B; }
+    .tag-bye { background: var(--color-selected-bg); color: var(--color-primary); }
+    td.is-removed .hall-name { color: var(--color-ink-muted); text-decoration: line-through; }
+    .hall-name { display: inline; }
+
     @media (prefers-reduced-motion: reduce) {
       .nav-link, .btn { transition: none; }
       .btn:active { transform: none; }
       .spinner { animation-duration: 2s; }
     }
+
+    /* ---------- Copy table as image ---------- */
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-ink-muted);
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+    .copy-btn:hover { background: var(--color-selected-bg); border-color: var(--color-border-strong); color: var(--color-primary); }
+    .copy-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .copy-btn svg { width: 18px; height: 18px; }
+
+    .copy-status { font-size: 0.875rem; color: var(--color-ink-muted); }
+    .copy-status:empty { display: none; }
+    .copy-status.is-ok { color: #1E6B3A; font-weight: 600; }
+    .copy-status.is-error { color: #B42318; font-weight: 500; }
   </style>
 </head>
 <body>
@@ -658,11 +821,17 @@
           </button>
         </div>
       </div>
-      <!-- Before Round 1 is paired -->
+      <!-- Shown straight after a rollback -->
+      <div class="undo-bar" id="undoBar" role="status" hidden>
+        <span id="undoText"></span>
+        <button class="btn btn-secondary btn-sm" type="button" id="undoBtn">Undo rollback</button>
+      </div>
+
+      <!-- Next round to pair (Round 1, or the round after the latest committed one) -->
       <section class="card round-start" id="roundStart" aria-labelledby="roundStartTitle">
-        <p class="step">Round 1</p>
+        <p class="step" id="startStep">Round 1</p>
         <h2 id="roundStartTitle">Ready to pair Round 1</h2>
-        <p class="card-desc">This draws a random seed order for the halls, then pairs them for Round 1. The seed order is fixed once it's drawn.</p>
+        <p class="card-desc" id="startDesc">This draws a random seed order for the halls, then pairs them for Round 1. The seed order is fixed once it's drawn.</p>
         <button class="btn btn-primary" type="button" id="generateBtn">
           <span class="spinner" aria-hidden="true" hidden></span>
           <span id="generateLabel">Generate Round 1 Pairing</span>
@@ -670,11 +839,23 @@
         <p class="form-error" id="generateError" role="alert" hidden></p>
       </section>
 
-      <!-- Round 1 pairings -->
+      <!-- Round pairings (latest by default; earlier rounds via the dropdown) -->
       <section class="card" id="roundView" aria-labelledby="roundTitle" hidden>
         <div class="round-head">
-          <p class="step">Round 1</p>
-          <h2 id="roundTitle" tabindex="-1">Round 1 Pairings</h2>
+          <div class="round-head-top">
+            <div>
+              <p class="step" id="viewStep">Round 1</p>
+              <div class="title-row">
+                <h2 id="roundTitle" tabindex="-1">Round 1 Pairings</h2>
+                <button class="copy-btn" type="button" id="copyPairingBtn" aria-label="Copy table as image" title="Copy table as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+                <span class="copy-status" id="copyPairingBtnStatus" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+            <div class="round-picker">
+              <label class="field-label" for="viewRound">Round</label>
+              <select class="select" id="viewRound"></select>
+            </div>
+          </div>
           <p class="card-desc round-meta">
             <span id="roundMeta"></span>
             <span class="meta-sep" aria-hidden="true">&middot;</span>
@@ -684,7 +865,7 @@
 
         <div class="table-wrap">
           <table class="pairings">
-            <caption class="sr-only">Round 1 pairings</caption>
+            <caption class="sr-only" id="pairCaption">Round 1 pairings</caption>
             <thead>
               <tr>
                 <th scope="col" class="col-table">Lane</th>
@@ -697,9 +878,58 @@
           </table>
         </div>
 
+        <p class="next-hint" id="nextHint" hidden></p>
+
       </section>
     </div>
   </main>
+
+  <!-- Remove a withdrawn / disqualified hall -->
+  <dialog class="modal" id="removeDialog" aria-labelledby="removeTitle">
+    <div class="modal-body">
+      <h2 id="removeTitle">Remove a hall</h2>
+      <p>The hall's past results are kept. It is left out of future pairings and shown as withdrawn in the standings. This can't be undone.</p>
+
+      <div class="remove-field">
+        <label class="field-label" for="removeHall">Hall</label>
+        <select class="select" id="removeHall"></select>
+      </div>
+
+      <fieldset class="remove-field remove-kind">
+        <legend class="field-label">Reason</legend>
+        <label><input type="radio" name="removeKind" id="kindWithdrawn" value="withdrawn" checked> Withdrawn</label>
+        <label><input type="radio" name="removeKind" id="kindDq" value="dq"> Disqualified (DQ)</label>
+      </fieldset>
+
+      <p class="remove-info" id="removeInfo" aria-live="polite"></p>
+
+      <fieldset class="remove-choice" id="removeChoice" hidden>
+        <legend class="sr-only">What happens to the current round</legend>
+        <label class="choice-card"><input type="radio" name="removeOption" id="optRepair" value="repair"><span id="optRepairText"></span></label>
+        <label class="choice-card"><input type="radio" name="removeOption" id="optBye" value="bye"><span id="optByeText"></span></label>
+      </fieldset>
+
+      <p class="form-error" id="removeError" role="alert" hidden></p>
+
+      <form method="dialog" class="modal-actions">
+        <button class="btn btn-secondary" value="cancel">Cancel</button>
+        <button class="btn btn-danger" type="button" id="confirmRemoveBtn">Remove hall</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Rollback confirmation -->
+  <dialog class="modal" id="rollbackDialog" aria-labelledby="rollbackTitle" aria-describedby="rollbackDesc">
+    <div class="modal-body">
+      <h2 id="rollbackTitle">Roll back?</h2>
+      <p id="rollbackDesc"></p>
+      <ul class="rollback-list" id="rollbackList"></ul>
+      <form method="dialog" class="modal-actions">
+        <button class="btn btn-secondary" value="cancel">Cancel</button>
+        <button class="btn btn-danger" type="button" id="confirmRollbackBtn">Roll back</button>
+      </form>
+    </div>
+  </dialog>
 
   <!-- Seed order pop-up -->
   <dialog class="modal" id="seedDialog" aria-labelledby="seedDialogTitle" aria-describedby="seedDialogDesc">
@@ -712,6 +942,243 @@
       </form>
     </div>
   </dialog>
+
+  <script>
+    // ---------- Copy table as image ----------
+    // Draws the table as it appears on screen onto a canvas (no outside libraries) and copies
+    // it to the clipboard as a PNG. If anything fails, an error message is shown next to the button.
+    (function () {
+      const FONT = '"Work Sans", "Segoe UI", system-ui, sans-serif';
+      const FONT_DISPLAY = '"Outfit", "Segoe UI", system-ui, sans-serif';
+      const C = {
+        bg: '#FFFFFF', ink: '#1C2230', muted: '#4F5A6B', head: '#F4F1EB',
+        zebra: '#FAF8F4', line: '#DDD7CD', frame: '#C9C1B4'
+      };
+
+      // Visible text of a cell, without screen-reader-only text, seeds or status lines;
+      // Withdrawn / DQ style tags become " (DQ)".
+      function cellText(cell) {
+        const clone = cell.cloneNode(true);
+        clone.querySelectorAll('.sr-only, .lane-status, .seed, .th-note').forEach(function (el) { el.remove(); });
+        clone.querySelectorAll('.status-tag, .bye-tag, .bye-opponent').forEach(function (el) {
+          const t = el.textContent.trim();
+          el.replaceWith(el.classList.contains('status-tag') ? ' (' + t + ')' : t);
+        });
+        return clone.textContent.replace(/\s+/g, ' ').trim();
+      }
+
+      // Weight, colour and capitalisation of the first visible text in the cell, as shown on the page.
+      const SKIP = '.sr-only, .lane-status, .seed, .th-note';
+      function cellStyle(cell) {
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        let el = cell, node;
+        while ((node = walker.nextNode())) {
+          if (node.textContent.trim() && !node.parentElement.closest(SKIP)) { el = node.parentElement; break; }
+        }
+        const cs = getComputedStyle(el);
+        const m = cs.color.match(/\d+(\.\d+)?/g) || [];
+        const light = m.length >= 3 && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 190;
+        return {
+          bold: parseInt(cs.fontWeight, 10) >= 600,
+          color: light || !m.length ? C.ink : cs.color,
+          upper: cs.textTransform === 'uppercase'
+        };
+      }
+
+      function alignOf(cell) {
+        const a = getComputedStyle(cell).textAlign;
+        if (a === 'right' || a === 'end') return 'right';
+        if (a === 'center') return 'center';
+        return 'left';
+      }
+
+      function readTable(table) {
+        const headRow = table.tHead && table.tHead.rows[0];
+        const bodyRows = Array.from(table.tBodies[0] ? table.tBodies[0].rows : [])
+          .filter(function (r) { return !r.hidden && r.offsetParent !== null; });
+        if (!headRow || !bodyRows.length) throw new Error('empty');
+        const first = bodyRows[0];
+        const columns = Array.from(headRow.cells).map(function (th, i) {
+          const sample = first.cells[i] || th;
+          const st = cellStyle(th);
+          return { label: st.upper ? cellText(th).toUpperCase() : cellText(th), align: alignOf(sample) };
+        });
+        const rows = bodyRows.map(function (tr) {
+          return {
+            cells: Array.from(tr.cells).map(cellText),
+            styles: Array.from(tr.cells).map(cellStyle),
+            muted: tr.classList.contains('is-removed') || tr.classList.contains('bye-row')
+          };
+        });
+        return { columns: columns, rows: rows };
+      }
+
+      function renderTableCanvas(table, title, subtitle) {
+        const data = readTable(table);
+        const scale = 2, pad = 28, headH = 36, rowH = 40, cellPad = 14;
+        const fBody = '500 15px ' + FONT, fBold = '600 15px ' + FONT, fHead = '600 13px ' + FONT;
+        const fTitle = '700 22px ' + FONT_DISPLAY, fSub = '400 14px ' + FONT, fFoot = '400 12px ' + FONT;
+
+        const measure = document.createElement('canvas').getContext('2d');
+        const widths = data.columns.map(function (col, i) {
+          measure.font = fHead;
+          let w = measure.measureText(col.label).width;
+          measure.font = fBold;
+          data.rows.forEach(function (r) { w = Math.max(w, measure.measureText(r.cells[i] || '').width); });
+          return Math.max(36, Math.ceil(w) + cellPad * 2);
+        });
+        const tableW = widths.reduce(function (a, b) { return a + b; }, 0);
+        measure.font = fTitle;
+        const titleW = measure.measureText(title).width;
+        measure.font = fSub;
+        const subW = measure.measureText(subtitle).width;
+        const W = Math.ceil(Math.max(tableW, titleW, subW, 320) + pad * 2);
+        const tableTop = pad + 30 + (subtitle ? 22 : 0) + 16;
+        const H = Math.ceil(tableTop + headH + data.rows.length * rowH + 16 + 18 + pad);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('canvas');
+        ctx.scale(scale, scale);
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.textBaseline = 'middle';
+
+        // Title and subtitle
+        ctx.fillStyle = C.ink;
+        ctx.font = fTitle;
+        ctx.textAlign = 'left';
+        ctx.fillText(title, pad, pad + 14);
+        if (subtitle) {
+          ctx.fillStyle = C.muted;
+          ctx.font = fSub;
+          ctx.fillText(subtitle, pad, pad + 30 + 10);
+        }
+
+        // Table frame
+        const x0 = pad, y0 = tableTop, tableH = headH + data.rows.length * rowH;
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0, y0, tableW, tableH, 8); else ctx.rect(x0, y0, tableW, tableH);
+        ctx.clip();
+
+        ctx.fillStyle = C.head;
+        ctx.fillRect(x0, y0, tableW, headH);
+        data.rows.forEach(function (r, ri) {
+          if (ri % 2 === 1) { ctx.fillStyle = C.zebra; ctx.fillRect(x0, y0 + headH + ri * rowH, tableW, rowH); }
+        });
+
+        function textAt(text, colX, w, y, align) {
+          ctx.textAlign = align;
+          const x = align === 'right' ? colX + w - cellPad : align === 'center' ? colX + w / 2 : colX + cellPad;
+          ctx.fillText(text, x, y);
+        }
+
+        // Header
+        let x = x0;
+        ctx.font = fHead;
+        ctx.fillStyle = C.muted;
+        data.columns.forEach(function (col, i) {
+          textAt(col.label, x, widths[i], y0 + headH / 2, col.align);
+          x += widths[i];
+        });
+
+        // Rows, using each cell's weight and colour from the page
+        data.rows.forEach(function (r, ri) {
+          const y = y0 + headH + ri * rowH;
+          ctx.strokeStyle = C.line;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0, y + 0.5);
+          ctx.lineTo(x0 + tableW, y + 0.5);
+          ctx.stroke();
+          let cx = x0;
+          data.columns.forEach(function (col, i) {
+            const st = r.styles[i] || {};
+            ctx.font = st.bold ? fBold : fBody;
+            ctx.fillStyle = r.muted ? C.muted : (st.color || C.ink);
+            textAt(r.cells[i] || '', cx, widths[i], y + rowH / 2, col.align);
+            cx += widths[i];
+          });
+        });
+        ctx.restore();
+
+        ctx.strokeStyle = C.frame;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0 + 0.5, y0 + 0.5, tableW - 1, tableH - 1, 8); else ctx.rect(x0 + 0.5, y0 + 0.5, tableW - 1, tableH - 1);
+        ctx.stroke();
+
+        // Footer
+        ctx.fillStyle = C.muted;
+        ctx.font = fFoot;
+        ctx.textAlign = 'left';
+        let when = '';
+        try {
+          when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date());
+        } catch (e) { when = new Date().toLocaleString(); }
+        ctx.fillText('IHRG Swiss Manager · ' + when, pad, y0 + tableH + 16 + 9);
+        return canvas;
+      }
+
+      function setStatus(el, text, kind) {
+        clearTimeout(el._timer);
+        el.textContent = text;
+        el.className = 'copy-status' + (kind ? ' is-' + kind : '');
+        if (kind === 'ok') el._timer = setTimeout(function () { el.textContent = ''; }, 3000);
+      }
+
+      async function copyTable(table, title, subtitle, statusEl) {
+        setStatus(statusEl, '', null);
+        try {
+          if (!table) throw new Error('empty');
+          if (!window.isSecureContext || !navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+            throw new Error('unsupported');
+          }
+          const canvas = renderTableCanvas(table, title, subtitle);
+          // Pass the image as a promise so browsers that need the clipboard call inside the click still allow it.
+          const png = new Promise(function (resolve, reject) {
+            canvas.toBlob(function (blob) { if (blob) resolve(blob); else reject(new Error('blob')); }, 'image/png');
+          });
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+          setStatus(statusEl, 'Copied', 'ok');
+        } catch (e) {
+          const msg = e && e.message === 'unsupported'
+            ? 'Couldn’t copy the image: this browser or address doesn’t allow copying images (use http://localhost or https).'
+            : e && e.message === 'empty'
+              ? 'Couldn’t copy the image: the table is empty.'
+              : 'Couldn’t copy the image. Your browser may have blocked clipboard access; try again.';
+          setStatus(statusEl, msg, 'error');
+        }
+      }
+
+      function subtitleText() {
+        const name = document.getElementById('tournamentName');
+        const chips = Array.from(document.querySelectorAll('#tournamentMeta .chip')).map(function (c) { return c.textContent; });
+        return [name ? name.textContent : ''].concat(chips).filter(Boolean).join(' · ');
+      }
+
+      // One copy button per page: [button id, table selector, title]
+      const pages = [
+        ['copyPairingBtn', 'table.pairings', function () { return document.getElementById('roundTitle').textContent; }],
+        ['copyResultsBtn', 'table.results-table', function () { return 'Round ' + document.getElementById('roundSelect').value + ' Results'; }],
+        ['copyStandingsBtn', 'table.standings', function () { return document.getElementById('standingsTitle').textContent; }]
+      ];
+      pages.forEach(function (cfg) {
+        const btn = document.getElementById(cfg[0]);
+        if (!btn) return;
+        const status = document.getElementById(cfg[0] + 'Status');
+        btn.addEventListener('click', function () {
+          copyTable(document.querySelector(cfg[1]), cfg[2](), subtitleText(), status);
+        });
+      });
+
+      // For testing in the console: draw without copying.
+      window.__renderTableCanvas = renderTableCanvas;
+    })();
+  </script>
 
   <script>
     // Reads the tournament saved by Tournament Setup (browser localStorage) and pairs Round 1.
@@ -765,9 +1232,86 @@
         }
       }
 
-      function roundOne(t) {
-        return (Array.isArray(t.rounds) ? t.rounds : []).find(function (r) { return r && r.round === 1; }) || null;
+      // Rounds, the round on screen, and what comes next.
+      let viewRoundNo = null;   // round shown in the pairings table (latest by default)
+
+      function rounds(t) {
+        return (Array.isArray(t.rounds) ? t.rounds : [])
+          .filter(function (r) { return r && typeof r.round === 'number'; })
+          .sort(function (a, b) { return a.round - b.round; });
       }
+
+      function latestRound(t) {
+        const list = rounds(t);
+        return list.length ? list[list.length - 1] : null;
+      }
+
+      // The next round can be paired when there are no rounds yet, or the latest one is committed.
+      function nextRoundNo(t) {
+        const latest = latestRound(t);
+        if (!latest) return 1;
+        return latest.committed ? latest.round + 1 : null;
+      }
+
+      function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
+
+      // Withdrawn / DQ halls (kept in t.withdrawn): ids once seeds exist, names before that.
+      function removedSets(t) {
+        const list = Array.isArray(t.withdrawn) ? t.withdrawn : [];
+        return {
+          ids: new Set(list.map(function (w) { return w.id; }).filter(Boolean)),
+          names: new Set(list.map(function (w) { return w.name; }))
+        };
+      }
+
+      function statusTag(text, cls) {
+        const span = document.createElement('span');
+        span.className = 'status-tag ' + cls;
+        span.textContent = text;
+        return span;
+      }
+
+
+      // Each hall's history from every committed round, in the shape the engine expects
+      // (see app/main.py RoundRecordInput). Board/leg/score totals go in custom_data, as the
+      // original index.html did for BYEs, so drawn boards count exactly as entered.
+      function buildPlayers(t) {
+        const s = t.scoring || {};
+        const ppw = num(s.points_per_win, 2);
+        const players = {};
+        (Array.isArray(t.teams) ? t.teams : []).forEach(function (tm) {
+          players[tm.id] = { id: tm.id, name: tm.name, rating: 1500, tpn: tm.tpn, history: [] };
+        });
+
+        // A forfeit (opponent withdrew / DQ) gives the winner the BYE round points.
+        // A drawn round (level after every tiebreak) gives each hall half the win points.
+        function record(roundNo, oppId, won, color, side, forfeit, draw) {
+          return {
+            round_num: roundNo, opponent_id: oppId, outcome: draw ? 'DRAW' : won ? 'WIN' : 'LOSS',
+            score_earned: draw ? ppw / 2 : won ? (forfeit ? num(s.bye_round_points, 0) : ppw) : 0, color: color, is_forfeit: !!forfeit, boards: [],
+            custom_data: { board_wins: num(side && side.points, 0), set_wins: num(side && side.legs, 0), total_score: num(side && side.raw, 0) }
+          };
+        }
+
+        rounds(t).filter(function (r) { return r.committed; }).forEach(function (r) {
+          (r.outcomes || []).forEach(function (o) {
+            const p = (r.pairings || []).find(function (x) { return x.table === o.table; });
+            if (!p || !players[p.hallA.id] || !players[p.hallB.id]) return;
+            const aWon = o.winner === 'A';
+            players[p.hallA.id].history.push(record(r.round, p.hallB.id, aWon, 'W', o.a, o.forfeit, o.draw));
+            players[p.hallB.id].history.push(record(r.round, p.hallA.id, !aWon, 'B', o.b, o.forfeit, o.draw));
+          });
+          if (r.bye && players[r.bye.id]) {
+            players[r.bye.id].history.push({
+              round_num: r.round, opponent_id: null, outcome: 'BYE', score_earned: num(s.bye_round_points, 0),
+              color: 'BYE', is_forfeit: true, boards: [],
+              custom_data: { board_wins: num(s.bye_board_wins, 0), set_wins: num(s.bye_set_wins, 0), total_score: num(s.bye_raw_score, 0) }
+            });
+          }
+        });
+        return Object.keys(players).map(function (k) { return players[k]; });
+      }
+
 
       // ----- Random seed draw -----
       // Unbiased random integer in [0, n), from the browser's cryptographic random source.
@@ -800,7 +1344,8 @@
         const meta = document.getElementById('tournamentMeta');
         meta.innerHTML = '';
         const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.length : 0;
-        [gameName(t), halls + ' halls'].filter(Boolean).forEach(function (text) {
+        const removed = Array.isArray(t.withdrawn) ? t.withdrawn.length : 0;
+        [gameName(t), (halls - removed) + ' halls', removed ? removed + ' withdrawn/DQ' : ''].filter(Boolean).forEach(function (text) {
           const li = document.createElement('li');
           li.className = 'chip';
           li.textContent = text;
@@ -846,21 +1391,63 @@
       }
 
       function renderRound(t) {
-        const round = roundOne(t);
-        roundStart.hidden = !!round;
-        roundView.hidden = !round;
-        if (!round) return;
+        const list = rounds(t);
+        const latest = latestRound(t);
+        const next = nextRoundNo(t);
 
+        // "Ready to pair" card
+        roundStart.hidden = next === null;
+        if (next !== null) {
+          document.getElementById('startStep').textContent = 'Round ' + next;
+          document.getElementById('roundStartTitle').textContent = 'Ready to pair Round ' + next;
+          document.getElementById('startDesc').textContent = next === 1
+            ? ((Array.isArray(t.teams) && t.teams.length)
+                ? 'The seeds are already drawn. This pairs Round 1 again with the halls still playing.'
+                : 'This draws a random seed order for the halls, then pairs them for Round 1. The seed order is fixed once it’s drawn.')
+            : 'Round ' + (next - 1) + ' results are committed. This pairs Round ' + next + ' from the scores so far, avoiding repeat matches.';
+          if (!busy) generateLabel.textContent = 'Generate Round ' + next + ' Pairing';
+        }
+
+        roundView.hidden = !latest;
+        if (!latest) return;
+
+        // Round picker (latest by default)
+        const picker = document.getElementById('viewRound');
+        if (viewRoundNo === null || !list.some(function (r) { return r.round === viewRoundNo; })) viewRoundNo = latest.round;
+        picker.innerHTML = '';
+        list.forEach(function (r) {
+          const opt = document.createElement('option');
+          opt.value = String(r.round);
+          opt.textContent = 'Round ' + r.round;
+          picker.appendChild(opt);
+        });
+        picker.value = String(viewRoundNo);
+        picker.closest('.round-picker').hidden = list.length < 2;
+
+        const round = list.find(function (r) { return r.round === viewRoundNo; });
         const pairings = Array.isArray(round.pairings) ? round.pairings : [];
         const matches = pairings.length + ' ' + (pairings.length === 1 ? 'match' : 'matches');
         const when = formatDateTime(round.generatedAt);
-        document.getElementById('roundMeta').textContent = matches + (when ? ' · Seeds drawn ' + when : '');
+        document.getElementById('viewStep').textContent = 'Round ' + round.round;
+        document.getElementById('roundTitle').textContent = 'Round ' + round.round + ' Pairings';
+        document.getElementById('pairCaption').textContent = 'Round ' + round.round + ' pairings';
+        document.getElementById('roundMeta').textContent = matches +
+          (when ? (round.round === 1 ? ' · Seeds drawn ' : ' · Paired ') + when : '') +
+          (round.committed ? ' · Results committed' : '');
 
         const tbody = document.getElementById('pairingRows');
         tbody.innerHTML = '';
         pairings.forEach(function (p, i) {
           const tr = document.createElement('tr');
           tr.append(laneCell(laneLabel(i + 1)), hallCell(p.hallA), vsCell(), hallCell(p.hallB));
+          if (p.forfeit) {
+            // Lane kept after a withdrawal: the opponent receives BYE points.
+            const cellOut = tr.cells[p.forfeit.side === 'A' ? 1 : 3];
+            const cellWin = tr.cells[p.forfeit.side === 'A' ? 3 : 1];
+            cellOut.classList.add('is-removed');
+            cellOut.appendChild(statusTag(p.forfeit.kind === 'dq' ? 'DQ' : 'Withdrawn', 'tag-removed'));
+            cellWin.appendChild(statusTag('BYE points', 'tag-bye'));
+          }
           tbody.appendChild(tr);
         });
 
@@ -878,9 +1465,21 @@
           tbody.appendChild(tr);
         }
 
+        // Latest round not committed yet: say how to unlock the next round.
+        const hint = document.getElementById('nextHint');
+        hint.innerHTML = '';
+        hint.hidden = !(round.round === latest.round && !latest.committed);
+        if (!hint.hidden) {
+          const a = document.createElement('a');
+          a.href = '/results';
+          a.textContent = 'Results page';
+          hint.append('Enter and commit the Round ' + latest.round + ' results on the ', a,
+                      ' to pair Round ' + (latest.round + 1) + '.');
+        }
 
+        const drawn = formatDateTime(t.seededAt || (list[0] && list[0].generatedAt));
         document.getElementById('seedDialogDesc').textContent =
-          (when ? 'Drawn at random on ' + when + '. ' : 'Drawn at random. ') +
+          (drawn ? 'Drawn at random on ' + drawn + '. ' : 'Drawn at random. ') +
           'When halls are level on points and every tiebreak, the lower seed ranks higher.';
 
         const seedList = document.getElementById('seedList');
@@ -902,16 +1501,23 @@
         if (!started) return;
         renderSummary(t);
         renderRound(t);
+        updateRollback(t);
       }
 
-      // ----- Generate Round 1 -----
+      document.getElementById('viewRound').addEventListener('change', function (e) {
+        viewRoundNo = Number(e.target.value);
+        renderRound(loadTournament());
+      });
+
+      // ----- Generate a round's pairing -----
 
       function setBusy(on) {
         busy = on;
         generateBtn.disabled = on;
         generateBtn.setAttribute('aria-busy', String(on));
         spinner.hidden = !on;
-        generateLabel.textContent = on ? 'Generating…' : 'Generate Round 1 Pairing';
+        const next = nextRoundNo(loadTournament());
+        generateLabel.textContent = on ? 'Generating…' : 'Generate Round ' + (next || '') + ' Pairing';
       }
 
       function showError(msg) {
@@ -924,43 +1530,62 @@
         errorEl.hidden = true;
       }
 
-      async function generateRoundOne() {
+      async function generateNextRound() {
         if (busy) return;
         const t = loadTournament();
-        if (t.status !== 'started' || roundOne(t)) { render(); return; }
+        const next = nextRoundNo(t);
+        if (t.status !== 'started' || next === null) { render(); return; }
 
-        const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.filter(function (h) { return typeof h === 'string'; }) : [];
-        if (halls.length < 2) {
-          showError('This tournament has fewer than 2 halls, so it can’t be paired.');
-          return;
+        let teams = Array.isArray(t.teams) ? t.teams : [];
+        let players;
+        const out = removedSets(t);
+        const drawSeeds = teams.length === 0;   // seeds are drawn once, before the first Round 1
+        if (drawSeeds) {
+          const halls = (Array.isArray(t.selectedHalls) ? t.selectedHalls : [])
+            .filter(function (h) { return typeof h === 'string' && !out.names.has(h); });
+          if (halls.length < 2) {
+            showError('This tournament has fewer than 2 halls, so it can’t be paired.');
+            return;
+          }
+          // Random seed draw: seed 1 = first in the shuffled order (ids H1, H2, ... as in index.html).
+          teams = shuffle(halls).map(function (name, i) { return { id: 'H' + (i + 1), name: name, tpn: i + 1 }; });
+          players = teams.map(function (tm) { return { id: tm.id, name: tm.name, rating: 1500, tpn: tm.tpn, history: [] }; });
+        } else {
+          // Every hall's history from the committed rounds, without withdrawn / DQ halls.
+          players = buildPlayers(t).filter(function (pl) { return !out.ids.has(pl.id); });
+          if (players.length < 2) {
+            showError('Fewer than 2 halls are still playing, so Round ' + next + ' can’t be paired.');
+            return;
+          }
         }
 
         hideError();
         setBusy(true);
 
-        // 1. Random seed draw: seed 1 = first in the shuffled order (ids H1, H2, ... as in index.html).
-        const teams = shuffle(halls).map(function (name, i) {
-          return { id: 'H' + (i + 1), name: name, tpn: i + 1 };
-        });
-
         try {
-          // 2. Ask the Dutch Swiss engine for Round 1.
           const res = await fetch('/pair', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              players: teams.map(function (tm) {
-                return { id: tm.id, name: tm.name, rating: 1500, tpn: tm.tpn, history: [] };
-              }),
+              players: players,
               tiebreak_configs: Array.isArray(t.tiebreaks) ? t.tiebreaks : [],
               is_last_round: false
             })
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) {
+            // The engine explains refusals (e.g. "Maximum non-repeat rounds (5) reached for 6
+            // participating halls.") in a JSON "detail" field: show that to the organiser.
+            const err = new Error('HTTP ' + res.status);
+            try {
+              const body = await res.json();
+              if (body && typeof body.detail === 'string') err.serverMessage = body.detail;
+            } catch (parseError) { /* no JSON body */ }
+            throw err;
+          }
           const data = await res.json();
 
           const byId = {};
-          teams.forEach(function (tm) { byId[tm.id] = tm; });
+          teams.forEach(function (tm) { byId[tm.id] = { id: tm.id, name: tm.name, tpn: tm.tpn }; });
           const pairings = (data.pairings || []).map(function (p) {
             const a = byId[p.white && p.white.id];
             const b = byId[p.black && p.black.id];
@@ -971,33 +1596,301 @@
 
           // Every hall must appear exactly once (in a match or as the BYE).
           const seen = pairings.length * 2 + (bye ? 1 : 0);
-          if (seen !== teams.length) throw new Error('Pairing does not cover every hall');
+          if (seen !== players.length) throw new Error('Pairing does not cover every hall');
 
-          // Another tab may have generated Round 1 while we waited.
-          if (roundOne(loadTournament())) { render(); return; }
+          // Another tab may have paired this round while we waited.
+          if (nextRoundNo(loadTournament()) !== next) { render(); return; }
 
-          // 3. Save the seeds and Round 1 together.
           const now = new Date().toISOString();
-          const saved = saveTournament({
-            teams: teams,
-            seededAt: now,
-            rounds: [{ round: 1, generatedAt: now, pairings: pairings, bye: bye }]
-          });
-          if (!saved) {
+          const patch = { rounds: rounds(loadTournament()).concat([{ round: next, generatedAt: now, pairings: pairings, bye: bye }]) };
+          if (drawSeeds) { patch.teams = teams; patch.seededAt = now; }
+          if (!saveTournament(patch)) {
             showError('The pairings were generated but couldn’t be saved in this browser. Check that site storage is allowed, then try again.');
             return;
           }
 
+          viewRoundNo = next;
           render();
           document.getElementById('roundTitle').focus();
         } catch (e) {
-          showError('Couldn’t generate the Round 1 pairings. Check the server is running, then try again.');
+          showError(e.serverMessage
+            ? 'Round ' + next + ' can’t be paired: ' + e.serverMessage
+            : 'Couldn’t generate the Round ' + next + ' pairings. Check the server is running, then try again.');
         } finally {
           setBusy(false);
         }
       }
 
-      generateBtn.addEventListener('click', generateRoundOne);
+      generateBtn.addEventListener('click', generateNextRound);
+
+      // ----- Rollback to previous round -----
+      // Everything lives in the browser, so a rollback just edits the saved rounds:
+      //   latest round committed        -> un-commit it (results editable again)
+      //   latest round N (N >= 2) open  -> delete Round N, un-commit Round N-1
+      //   only Round 1, not committed   -> not allowed (no seed re-draw)
+      const rollbackBtn = document.getElementById('rollbackBtn');
+      const rollbackDialog = document.getElementById('rollbackDialog');
+      const undoBar = document.getElementById('undoBar');
+
+      function enteredLanes(round) {
+        return (Array.isArray(round.results) ? round.results : []).filter(function (r) {
+          return r && Array.isArray(r.boards) && r.boards.some(function (b) {
+            return b && (b.result || b.legsA !== null || b.legsB !== null || b.rawA !== null || b.rawB !== null);
+          });
+        }).length;
+      }
+
+      function rollbackPlan(t) {
+        const latest = latestRound(t);
+        if (!latest) return null;
+        if (latest.committed) return { kind: 'uncommit', round: latest.round };
+        if (latest.round === 1) return null;
+        return { kind: 'delete', round: latest.round, entered: enteredLanes(latest) };
+      }
+
+      function uncommit(r) {
+        const copy = Object.assign({}, r);
+        delete copy.committed;
+        delete copy.committedAt;
+        delete copy.outcomes;
+        return copy;
+      }
+
+      function updateRollback(t) {
+        const plan = rollbackPlan(t);
+        rollbackBtn.disabled = !plan;
+        rollbackBtn.title = plan ? '' : 'Nothing to roll back: Round 1 has not been committed yet.';
+
+        // Undo is offered only while the rounds are exactly as the rollback left them.
+        const u = t.rollbackUndo;
+        const fresh = u && JSON.stringify(t.rounds || []) === u.after;
+        undoBar.hidden = !fresh;
+        if (fresh) document.getElementById('undoText').textContent = u.label;
+      }
+
+      rollbackBtn.addEventListener('click', function () {
+        const t = loadTournament();
+        const plan = rollbackPlan(t);
+        if (!plan) return;
+        const list = document.getElementById('rollbackList');
+        list.innerHTML = '';
+        const item = function (text) { const li = document.createElement('li'); li.textContent = text; list.appendChild(li); };
+
+        if (plan.kind === 'delete') {
+          document.getElementById('rollbackTitle').textContent = 'Roll back to Round ' + (plan.round - 1) + '?';
+          document.getElementById('rollbackDesc').textContent = 'This takes the tournament back to the end of Round ' + (plan.round - 1) + ':';
+          item('The Round ' + plan.round + ' pairings are deleted' +
+               (plan.entered ? ', along with the results entered for ' + plan.entered + (plan.entered === 1 ? ' lane.' : ' lanes.') : '.'));
+          item('Round ' + (plan.round - 1) + ' results are un-committed, so they can be corrected on the Results page and committed again.');
+        } else {
+          document.getElementById('rollbackTitle').textContent = 'Un-commit Round ' + plan.round + ' results?';
+          document.getElementById('rollbackDesc').textContent = 'The Round ' + plan.round + ' pairings and entered scores are kept:';
+          item('Round ' + plan.round + ' results become editable again on the Results page.');
+          item('Round ' + (plan.round + 1) + ' can’t be paired until they are committed again.');
+        }
+        item('Standings update to match. You can undo this straight afterwards.');
+        if (typeof rollbackDialog.showModal === 'function') rollbackDialog.showModal();
+        else rollbackDialog.setAttribute('open', '');
+      });
+
+      document.getElementById('confirmRollbackBtn').addEventListener('click', function () {
+        const t = loadTournament();
+        const plan = rollbackPlan(t);
+        if (!plan) { rollbackDialog.close(); render(); return; }
+        const before = Array.isArray(t.rounds) ? t.rounds : [];
+        let after = before.slice();
+        let target = plan.round;
+        if (plan.kind === 'delete') {
+          after = after.filter(function (r) { return r.round !== plan.round; });
+          target = plan.round - 1;
+        }
+        after = after.map(function (r) { return r.round === target ? uncommit(r) : r; });
+
+        const label = plan.kind === 'delete'
+          ? 'Rolled back to Round ' + target + '. Round ' + plan.round + ' pairings were deleted and Round ' + target + ' results un-committed.'
+          : 'Round ' + target + ' results were un-committed.';
+        const ok = saveTournament({
+          rounds: after,
+          rollbackUndo: { before: before, after: JSON.stringify(after), label: label, at: new Date().toISOString() }
+        });
+        rollbackDialog.close();
+        if (!ok) { showError('Couldn’t save the rollback in this browser. Check that site storage is allowed.'); return; }
+        viewRoundNo = null;   // show the (new) latest round
+        render();
+        document.getElementById('undoBtn').focus();
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', function () {
+        const t = loadTournament();
+        const u = t.rollbackUndo;
+        if (!u || JSON.stringify(t.rounds || []) !== u.after) { render(); return; }
+        saveTournament({ rounds: u.before, rollbackUndo: null });
+        viewRoundNo = null;
+        render();
+        rollbackBtn.focus();
+      });
+
+      rollbackDialog.addEventListener('click', function (e) { if (e.target === rollbackDialog) rollbackDialog.close(); });
+
+      // ----- Remove DQ / withdrawn hall -----
+      // Removed halls keep every past result. They are left out of future pairings and,
+      // if the current round is already paired, the organiser chooses to re-pair it or to
+      // keep it and give the opponent BYE points (a forfeit lane).
+      const removeBtn = document.getElementById('removeHallBtn');
+      const removeDialog = document.getElementById('removeDialog');
+      const removeHall = document.getElementById('removeHall');
+      const removeChoice = document.getElementById('removeChoice');
+      const removeError = document.getElementById('removeError');
+
+      // Teams if the seeds are drawn, otherwise the registered hall names (no ids yet).
+      function activeHalls(t) {
+        const out = removedSets(t);
+        if (Array.isArray(t.teams) && t.teams.length) {
+          return t.teams.filter(function (tm) { return !out.ids.has(tm.id); })
+            .map(function (tm) { return { id: tm.id, name: tm.name }; });
+        }
+        return (Array.isArray(t.selectedHalls) ? t.selectedHalls : [])
+          .filter(function (h) { return !out.names.has(h); })
+          .map(function (h) { return { id: null, name: h }; });
+      }
+
+      // Where the chosen hall sits in the round that is paired but not yet committed.
+      function currentPlacement(t, hall) {
+        const latest = latestRound(t);
+        if (!latest || latest.committed || !hall.id) return null;
+        if (latest.bye && latest.bye.id === hall.id) return { round: latest, kind: 'bye' };
+        const idx = (latest.pairings || []).findIndex(function (p) {
+          return !p.forfeit && (p.hallA.id === hall.id || p.hallB.id === hall.id);
+        });
+        if (idx === -1) return null;
+        const p = latest.pairings[idx];
+        const side = p.hallA.id === hall.id ? 'A' : 'B';
+        return { round: latest, kind: 'lane', pairing: p, lane: laneLabel(idx + 1), side: side,
+                 opponent: side === 'A' ? p.hallB : p.hallA };
+      }
+
+      function selectedHall(t) {
+        const halls = activeHalls(t);
+        return halls.find(function (h) { return h.name === removeHall.value; }) || null;
+      }
+
+      function byeSummary(t) {
+        const s = t.scoring || {};
+        const parts = [num(s.bye_round_points, 0) + ' round points', num(s.bye_board_wins, 0) + ' board wins'];
+        (Array.isArray(t.tiebreaks) ? t.tiebreaks : []).forEach(function (l) {
+          if (l.type === 'set_wins') parts.push(num(s.bye_set_wins, 0) + ' ' + l.name);
+          if (l.type === 'remaining_score') parts.push(num(s.bye_raw_score, 0) + ' ' + l.name);
+        });
+        return parts.join(', ');
+      }
+
+      // Explain what will happen for the chosen hall; show the two choices when needed.
+      function updateRemoveDetail() {
+        const t = loadTournament();
+        const hall = selectedHall(t);
+        const info = document.getElementById('removeInfo');
+        removeChoice.hidden = true;
+        removeChoice.querySelectorAll('input').forEach(function (r) { r.checked = false; });
+        removeError.hidden = true;
+        if (!hall) { info.textContent = ''; return; }
+        const place = currentPlacement(t, hall);
+        const next = nextRoundNo(t);
+        if (!place) {
+          const from = next || (latestRound(t) ? latestRound(t).round + 1 : 1);
+          info.textContent = hall.name + ' will be left out of the pairings from Round ' + from + ' onwards. Its past results are kept.';
+        } else if (place.kind === 'bye') {
+          info.textContent = hall.name + ' has the BYE in Round ' + place.round.round + '. The BYE is cancelled, so it receives no BYE points. Its past results are kept.';
+        } else {
+          info.textContent = 'Round ' + place.round.round + ' is already paired: ' + hall.name + ' plays ' + place.opponent.name +
+            ' in Lane ' + place.lane + '. Choose what happens to this round:';
+          const entered = enteredLanes(place.round);
+          document.getElementById('optRepairText').textContent = 'Re-pair Round ' + place.round.round + ' without ' + hall.name +
+            '. The current Round ' + place.round.round + ' pairings' + (entered ? ' and the results entered for ' + entered + (entered === 1 ? ' lane' : ' lanes') : '') + ' are deleted.';
+          document.getElementById('optByeText').textContent = 'Keep the pairings. ' + place.opponent.name + ' receives the same points as a BYE (' + byeSummary(t) + ').';
+          removeChoice.hidden = false;
+        }
+      }
+
+      removeBtn.addEventListener('click', function () {
+        const t = loadTournament();
+        const halls = activeHalls(t);
+        removeHall.innerHTML = '';
+        const blank = document.createElement('option');
+        blank.value = '';
+        blank.textContent = 'Choose a hall…';
+        removeHall.appendChild(blank);
+        halls.forEach(function (h) {
+          const opt = document.createElement('option');
+          opt.value = h.name;
+          opt.textContent = h.name;
+          removeHall.appendChild(opt);
+        });
+        document.getElementById('kindWithdrawn').checked = true;
+        updateRemoveDetail();
+        if (typeof removeDialog.showModal === 'function') removeDialog.showModal();
+        else removeDialog.setAttribute('open', '');
+        removeHall.focus();
+      });
+
+      removeHall.addEventListener('change', updateRemoveDetail);
+
+      function removeFail(msg, focusEl) {
+        removeError.textContent = msg;
+        removeError.hidden = false;
+        if (focusEl) focusEl.focus();
+      }
+
+      document.getElementById('confirmRemoveBtn').addEventListener('click', async function () {
+        const t = loadTournament();
+        const hall = selectedHall(t);
+        if (!hall) { removeFail('Choose the hall to remove.', removeHall); return; }
+        if (activeHalls(t).length - 1 < 2) { removeFail('At least 2 halls must keep playing, so this hall can’t be removed.'); return; }
+        const kind = document.getElementById('kindDq').checked ? 'dq' : 'withdrawn';
+        const place = currentPlacement(t, hall);
+        let choice = null;
+        if (place && place.kind === 'lane') {
+          const picked = removeChoice.querySelector('input:checked');
+          if (!picked) { removeFail('Choose whether to re-pair the round or give the opponent BYE points.', document.getElementById('optRepair')); return; }
+          choice = picked.value;
+        }
+
+        const now = new Date().toISOString();
+        const latest = latestRound(t);
+        const entry = { id: hall.id, name: hall.name, kind: kind, at: now,
+                        fromRound: place ? place.round.round : (nextRoundNo(t) || (latest ? latest.round + 1 : 1)) };
+        const withdrawn = (Array.isArray(t.withdrawn) ? t.withdrawn : []).concat([entry]);
+        let roundsAfter = rounds(t);
+
+        if (place && place.kind === 'bye') {
+          roundsAfter = roundsAfter.map(function (r) { return r.round === place.round.round ? Object.assign({}, r, { bye: null }) : r; });
+        } else if (choice === 'repair') {
+          roundsAfter = roundsAfter.filter(function (r) { return r.round !== place.round.round; });
+        } else if (choice === 'bye') {
+          roundsAfter = roundsAfter.map(function (r) {
+            if (r.round !== place.round.round) return r;
+            return Object.assign({}, r, {
+              pairings: r.pairings.map(function (p) {
+                return p.table === place.pairing.table ? Object.assign({}, p, { forfeit: { side: place.side, kind: kind } }) : p;
+              }),
+              // Any scores entered for this lane no longer apply.
+              results: (Array.isArray(r.results) ? r.results : []).filter(function (x) { return x && x.table !== place.pairing.table; })
+            });
+          });
+        }
+
+        if (!saveTournament({ withdrawn: withdrawn, rounds: roundsAfter })) {
+          removeFail('Couldn’t save in this browser. Check that site storage is allowed.');
+          return;
+        }
+        removeDialog.close();
+        viewRoundNo = null;
+        render();
+        if (choice === 'repair') await generateNextRound();   // pair the round again straight away
+      });
+
+      removeDialog.addEventListener('click', function (e) { if (e.target === removeDialog) removeDialog.close(); });
+
+
 
       // Seed order pop-up (focus returns to the link when it closes).
       const seedDialog = document.getElementById('seedDialog');

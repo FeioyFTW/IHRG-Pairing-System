@@ -1755,7 +1755,7 @@
     // bye_* tiebreak fields only show when that tiebreak type is in Step 3 (as in index.html).
     const SCORING_FIELDS = [
       { key: 'points_per_win',   group: 'match', label: 'Points per round win', min: 0.5, max: 100,    step: '0.5', integer: false,
-        help: 'Round points for winning a match. The losing hall gets 0.' },
+        help: 'Round points for winning a match. The losing hall gets 0. Each hall gets half in fully drawn matches.' },
       { key: 'boards_per_match', group: 'match', label: 'Boards per match',     min: 1,   max: 15,     step: '1',   integer: true,
         help: 'Number of boards (games) in each hall-versus-hall match.' },
       { key: 'bye_round_points', group: 'bye',   label: 'Round points',         min: 0,   max: 100,    step: '0.5', integer: false,
@@ -1779,9 +1779,14 @@
         return 'none';
       }
 
+      // Round points (win and BYE) must be whole or half points, so drawn rounds (half a win)
+      // stay exact quarters and the engine's score groups never split on rounding.
+      const HALF_STEP_KEYS = ['points_per_win', 'bye_round_points'];
+
       function fieldValid(field, n) {
         return typeof n === 'number' && isFinite(n) && n >= field.min && n <= field.max &&
-               (!field.integer || Number.isInteger(n));
+               (!field.integer || Number.isInteger(n)) &&
+               (HALF_STEP_KEYS.indexOf(field.key) === -1 || Number.isInteger(n * 2));
       }
 
       // Returns a complete, valid scoring object, or null if `obj` isn't an object.
@@ -1957,9 +1962,9 @@
       }
 
       function errorText(f) {
-        return f.integer
-          ? 'Enter a whole number from ' + f.min + ' to ' + f.max + '.'
-          : 'Enter a number from ' + f.min + ' to ' + formatNumber(f.max) + '.';
+        if (f.integer) return 'Enter a whole number from ' + f.min + ' to ' + f.max + '.';
+        if (HALF_STEP_KEYS.indexOf(f.key) !== -1) return 'Enter whole or half points from ' + f.min + ' to ' + formatNumber(f.max) + ' (for example 1, 1.5 or 2).';
+        return 'Enter a number from ' + f.min + ' to ' + formatNumber(f.max) + '.';
       }
 
       function showError(input, msg) {
