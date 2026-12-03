@@ -14,6 +14,7 @@
     input, select, button { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12.5px; }
     button { background: #0f172a; color: white; border: none; cursor: pointer; font-weight: 500; transition: background 0.15s ease; }
     button:hover { background: #1e293b; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
     button.secondary { background: #475569; }
     button.secondary:hover { background: #334155; }
     button.danger { background: #dc2626; }
@@ -24,6 +25,7 @@
     .match-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px; margin-bottom: 16px; background: #fcfcfd; }
     .muted { color: #64748b; font-size: 12px; }
     .pill { background: #e0e7ff; color: #1e40af; padding: 3px 10px; border-radius: 99px; font-weight: 600; font-size: 12px; }
+    .save-badge { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
 
     .hall-selector-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 150px; overflow-y: auto; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
     .hall-checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; }
@@ -47,10 +49,16 @@
 
   <div class="row" style="justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px;">
     <div>
-      <h1 style="margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.5px;">IHRG Multi-Sport Team Swiss Manager</h1>
-      <div class="muted" style="margin-top: 4px;">Dutch Swiss Pairing Engine • Dynamic Cascade Tiebreaks • Decisive Round Winner Evaluation</div>
+      <div class="row" style="margin-bottom: 2px;">
+        <h1 style="margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.5px;">IHRG Multi-Sport Team Swiss Manager</h1>
+        <span id="autoSaveStatus" class="save-badge">Auto-Save Ready</span>
+      </div>
+      <div class="muted" style="margin-top: 4px;">Dutch Swiss Pairing Engine • Dynamic Cascade Tiebreaks • Persistent State & Round Guard</div>
     </div>
     <div class="row">
+      <button class="secondary" onclick="exportTournamentJson()">Export JSON</button>
+      <button class="secondary" onclick="document.getElementById('importFileInput').click()">Import JSON</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importTournamentJson(event)">
       <button class="secondary" onclick="selectAllHalls()">Select All 23 Halls</button>
       <button class="secondary" onclick="deselectAllHalls()">Deselect All</button>
       <button class="danger" onclick="resetAll()">Reset Tournament</button>
@@ -90,7 +98,7 @@
             <h4 style="margin-bottom: 8px; font-size:13.5px; color:#475569;">Match Result Allocation</h4>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
               <label><b>Points per Round Win:</b></label>
-              <input type="number" id="pts_win" value="2.0" step="0.5" min="0.5" style="width:65px;" onchange="refreshStandings()">
+              <input type="number" id="pts_win" value="2.0" step="0.5" min="0.5" style="width:65px;" onchange="onConfigChange()">
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <label>Boards per Match:</label>
@@ -103,7 +111,7 @@
             <div style="display:flex; flex-direction:column; gap:6px;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <label>Round Points (BYE):</label>
-                <input type="number" id="bye_pts" value="2.0" step="0.5" style="width:65px;" onchange="refreshStandings()">
+                <input type="number" id="bye_pts" value="2.0" step="0.5" style="width:65px;" onchange="onConfigChange()">
               </div>
               <div id="dynamicByeInputs" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
@@ -129,7 +137,7 @@
           <h3>5. Dutch Swiss Pairing & Match Scorecard</h3>
           <div style="display:flex; gap:8px;">
             <button class="secondary" id="randomizeRoundBtn" style="display:none;" onclick="simulateRandomScores(false)">Randomize Current Round Scores</button>
-            <button onclick="pairNextRound()">Pair Next Round</button>
+            <button id="pairNextRoundBtn" onclick="pairNextRound()">Pair Next Round</button>
           </div>
         </div>
         <div id="pairingsContainer">
@@ -152,6 +160,8 @@
   </div>
 
 <script>
+  const STORAGE_KEY = "ihrg_swiss_tournament_state_v1";
+
   const ntuHalls = [
     "Hall 1", "Hall 2", "Hall 3", "Hall 4", "Hall 5", "Hall 6", "Hall 7",
     "Hall 8", "Hall 9", "Hall 10", "Hall 11", "Hall 12", "Hall 13", "Hall 14",
@@ -168,11 +178,199 @@
   let players = [];
   let currentRound = 0;
   let activePairings = null;
+  let activeDraftScores = {};   // Key: "mIdx_b_l" -> { w: number, b: number }
   let manualWinners = {};
   let manualRoundWinners = {};
   let tournamentHistory = [];
 
-  function initApp() {
+  // --- Max Allowed Rounds Calculation (N-1 for even, N for odd with BYEs) ---
+  function getMaxAllowedRounds() {
+    const n = players.length;
+    if (n < 2) return 0;
+    return (n % 2 === 0) ? (n - 1) : n;
+  }
+
+  function updateRoundStatusAndButtons() {
+    const maxR = getMaxAllowedRounds();
+    const roundLabel = document.getElementById('roundLabel');
+    const pairBtn = document.getElementById('pairNextRoundBtn');
+
+    if (players.length < 2) {
+      roundLabel.innerText = "Round 0";
+      pairBtn.disabled = false;
+      pairBtn.innerText = "Pair Next Round";
+      return;
+    }
+
+    roundLabel.innerText = currentRound === 0
+      ? `Round 0 of ${maxR} Max`
+      : `After Round ${currentRound} of ${maxR}`;
+
+    if (currentRound >= maxR && !activePairings) {
+      pairBtn.disabled = true;
+      pairBtn.innerText = `Tournament Complete (Max ${maxR} Rounds)`;
+    } else if (activePairings) {
+      pairBtn.disabled = false;
+      pairBtn.innerText = `Re-Pair Round ${currentRound + 1}`;
+    } else {
+      pairBtn.disabled = false;
+      pairBtn.innerText = `Pair Round ${currentRound + 1} (of ${maxR})`;
+    }
+  }
+
+  // --- Persistence Engine (localStorage + Backend Disk + Export/Import) ---
+
+  function captureActiveDraftScores() {
+    if (!activePairings) return {};
+    const draft = {};
+    const numBoards = getBoardsPerMatch();
+    const legsPerBoard = hasSetWinsTiebreak() ? 3 : 1;
+    activePairings.pairings.forEach((_, mIdx) => {
+      for (let b = 1; b <= numBoards; b++) {
+        for (let l = 1; l <= legsPerBoard; l++) {
+          const wEl = document.getElementById(`scW_m${mIdx}_b${b}_l${l}`);
+          const bEl = document.getElementById(`scB_m${mIdx}_b${b}_l${l}`);
+          if (wEl && bEl) {
+            draft[`${mIdx}_${b}_${l}`] = {
+              w: parseFloat(wEl.value) || 0,
+              b: parseFloat(bEl.value) || 0
+            };
+          }
+        }
+      }
+    });
+    return draft;
+  }
+
+  function buildStateSnapshot() {
+    const selectedHalls = [];
+    ntuHalls.forEach((hall, idx) => {
+      const chk = document.getElementById(`chk_${idx}`);
+      if (chk && chk.checked) selectedHalls.push(hall);
+    });
+
+    return {
+      has_state: true,
+      savedAt: new Date().toISOString(),
+      selectedHalls,
+      tiebreakList,
+      pts_win: parseFloat(document.getElementById('pts_win').value) || 2.0,
+      boards_per_match: getBoardsPerMatch(),
+      bye_pts: parseFloat(document.getElementById('bye_pts').value) || 2.0,
+      players,
+      currentRound,
+      activePairings,
+      activeDraftScores: captureActiveDraftScores(),
+      manualWinners,
+      manualRoundWinners,
+      tournamentHistory
+    };
+  }
+
+  async function saveTournamentState() {
+    const snapshot = buildStateSnapshot();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    } catch (e) {
+      console.warn("localStorage save failed:", e);
+    }
+
+    try {
+      await fetch('/state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(snapshot)
+      });
+      const badge = document.getElementById('autoSaveStatus');
+      if (badge) {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        badge.innerText = `Saved (${timeStr})`;
+      }
+    } catch (e) {
+      const badge = document.getElementById('autoSaveStatus');
+      if (badge) badge.innerText = "Saved Locally (Offline)";
+    }
+  }
+
+  async function restoreTournamentState(snapshot) {
+    if (!snapshot || !snapshot.has_state) return false;
+
+    // 1. Restore Hall Checkboxes
+    ntuHalls.forEach((hall, idx) => {
+      const chk = document.getElementById(`chk_${idx}`);
+      if (chk) chk.checked = (snapshot.selectedHalls || []).includes(hall);
+    });
+
+    // 2. Restore Tiebreaks & Configs
+    if (Array.isArray(snapshot.tiebreakList)) {
+      tiebreakList = snapshot.tiebreakList;
+    }
+    if (snapshot.pts_win !== undefined) document.getElementById('pts_win').value = snapshot.pts_win;
+    if (snapshot.boards_per_match !== undefined) document.getElementById('boards_per_match').value = snapshot.boards_per_match;
+    if (snapshot.bye_pts !== undefined) document.getElementById('bye_pts').value = snapshot.bye_pts;
+
+    renderTiebreakControls();
+
+    // 3. Restore Tournament Progress
+    players = snapshot.players || [];
+    currentRound = snapshot.currentRound || 0;
+    activePairings = snapshot.activePairings || null;
+    activeDraftScores = snapshot.activeDraftScores || {};
+    manualWinners = snapshot.manualWinners || {};
+    manualRoundWinners = snapshot.manualRoundWinners || {};
+    tournamentHistory = snapshot.tournamentHistory || [];
+
+    document.getElementById('reshuffleBtn').style.display = (players.length > 0 && currentRound === 0 && !activePairings) ? 'inline-block' : 'none';
+
+    if (activePairings) {
+      document.getElementById('randomizeRoundBtn').style.display = 'inline-block';
+      renderActivePairingsScorecard(true);
+    } else if (players.length > 0) {
+      document.getElementById('randomizeRoundBtn').style.display = 'none';
+      const maxR = getMaxAllowedRounds();
+      if (currentRound >= maxR) {
+        document.getElementById('pairingsContainer').innerHTML = `<p style="font-weight:600; color:#166534; background:#dcfce7; padding:12px; border-radius:6px;">All ${maxR} maximum unique rounds for ${players.length} halls have been completed! Check the Final Standings on the left or audit past rounds below.</p>`;
+      } else {
+        document.getElementById('pairingsContainer').innerHTML = `<p class="muted">Restored after Round ${currentRound}. Click "Pair Round ${currentRound + 1}" to continue.</p>`;
+      }
+    }
+
+    updateHistoryDropdown();
+    updateRoundStatusAndButtons();
+    await refreshStandings();
+    return true;
+  }
+
+  function exportTournamentJson() {
+    const snapshot = buildStateSnapshot();
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ihrg_tournament_round_${currentRound}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importTournamentJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const snapshot = JSON.parse(e.target.result);
+        snapshot.has_state = true;
+        await restoreTournamentState(snapshot);
+        await saveTournamentState();
+      } catch (err) {
+        alert("Invalid tournament JSON file.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  async function initApp() {
     const container = document.getElementById('hallCheckboxList');
     container.innerHTML = '';
     ntuHalls.forEach((hall, idx) => {
@@ -184,7 +382,42 @@
       `;
     });
     renderTiebreakControls();
+
+    // Try loading saved state from Backend Disk first, fallback to browser localStorage
+    let restored = false;
+    try {
+      const res = await fetch('/state');
+      if (res.ok) {
+        const diskState = await res.json();
+        if (diskState && diskState.has_state) {
+          restored = await restoreTournamentState(diskState);
+        }
+      }
+    } catch (e) {
+      console.warn("Could not fetch /state from server, checking localStorage...");
+    }
+
+    if (!restored) {
+      try {
+        const rawLocal = localStorage.getItem(STORAGE_KEY);
+        if (rawLocal) {
+          const localState = JSON.parse(rawLocal);
+          if (localState && localState.has_state) {
+            await restoreTournamentState(localState);
+          }
+        }
+      } catch (e) {
+        console.warn("Could not restore from localStorage:", e);
+      }
+    }
+
+    updateRoundStatusAndButtons();
     refreshStandings();
+  }
+
+  function onConfigChange() {
+    refreshStandings();
+    saveTournamentState();
   }
 
   function renderTiebreakControls() {
@@ -244,6 +477,7 @@
       if (tb.type === tbType) tb.byeDefault = num;
     });
     refreshStandings();
+    saveTournamentState();
   }
 
   function updateTbField(idx, field, val) {
@@ -261,6 +495,7 @@
     }
     onStructureChange();
     refreshStandings();
+    saveTournamentState();
   }
 
   function addTiebreakLevel() {
@@ -268,6 +503,7 @@
     renderTiebreakControls();
     onStructureChange();
     refreshStandings();
+    saveTournamentState();
   }
 
   function removeTiebreakLevel(idx) {
@@ -275,6 +511,7 @@
     renderTiebreakControls();
     onStructureChange();
     refreshStandings();
+    saveTournamentState();
   }
 
   function hasSetWinsTiebreak() {
@@ -287,8 +524,9 @@
 
   function onStructureChange() {
     if (activePairings) {
-      renderActivePairingsScorecard();
+      renderActivePairingsScorecard(false);
     }
+    saveTournamentState();
   }
 
   function selectAllHalls() {
@@ -309,6 +547,10 @@
   }
 
   function registerSelectedHalls() {
+    if (currentRound > 0) {
+      if (!confirm("Registering new halls will reset the current tournament progress. Continue?")) return;
+    }
+
     const selectedNames = [];
     ntuHalls.forEach((hall, idx) => {
       if (document.getElementById(`chk_${idx}`).checked) selectedNames.push(hall);
@@ -319,7 +561,9 @@
       document.getElementById('reshuffleBtn').style.display = 'none';
       document.getElementById('historyCard').style.display = 'none';
       document.getElementById('randomizeRoundBtn').style.display = 'none';
+      updateRoundStatusAndButtons();
       refreshStandings();
+      saveTournamentState();
       return;
     }
 
@@ -334,13 +578,17 @@
 
     currentRound = 0;
     activePairings = null;
+    activeDraftScores = {};
+    manualWinners = {};
+    manualRoundWinners = {};
     tournamentHistory = [];
-    document.getElementById('roundLabel').innerText = "Round 0";
     document.getElementById('reshuffleBtn').style.display = 'inline-block';
     document.getElementById('historyCard').style.display = 'none';
     document.getElementById('randomizeRoundBtn').style.display = 'none';
-    document.getElementById('pairingsContainer').innerHTML = '<p class="muted">Halls registered with randomized seeds! Click "Pair Next Round".</p>';
+    document.getElementById('pairingsContainer').innerHTML = `<p class="muted">Halls registered with randomized seeds! Maximum allowed Swiss rounds: <b>${getMaxAllowedRounds()}</b>.</p>`;
+    updateRoundStatusAndButtons();
     refreshStandings();
+    saveTournamentState();
   }
 
   function reshuffleSeeds() {
@@ -348,19 +596,23 @@
     registerSelectedHalls();
   }
 
-  function resetAll() {
+  async function resetAll() {
+    if (players.length > 0 && !confirm("Are you sure you want to completely reset the tournament and clear saved data?")) return;
     deselectAllHalls();
     players = [];
     currentRound = 0;
     activePairings = null;
+    activeDraftScores = {};
     manualWinners = {};
     manualRoundWinners = {};
     tournamentHistory = [];
-    document.getElementById('roundLabel').innerText = "Round 0";
     document.getElementById('reshuffleBtn').style.display = 'none';
     document.getElementById('historyCard').style.display = 'none';
     document.getElementById('randomizeRoundBtn').style.display = 'none';
     document.getElementById('pairingsContainer').innerHTML = '';
+    localStorage.removeItem(STORAGE_KEY);
+    try { await fetch('/state', { method: 'DELETE' }); } catch (e) {}
+    updateRoundStatusAndButtons();
     refreshStandings();
   }
 
@@ -446,26 +698,48 @@
   async function pairNextRound() {
     if (players.length < 2) return alert("Select and register at least 2 participating halls first!");
 
+    const maxR = getMaxAllowedRounds();
+    if (currentRound >= maxR) {
+      return alert(`Maximum allowed rounds (${maxR}) reached for ${players.length} halls! Pairing more rounds would force repeat matchups.`);
+    }
+
+    if (activePairings) {
+      if (!confirm(`Re-pair Round ${currentRound + 1} using the latest scoreboard? Any uncommitted scores in the active scorecard will be cleared.`)) {
+        return;
+      }
+    }
+
     const updatedPlayers = buildUpdatedPlayersWithCurrentAllocations();
+    const isLast = (currentRound + 1) === maxR;
     const res = await fetch('/pair', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ players: updatedPlayers, tiebreak_configs: tiebreakList, is_last_round: false })
+      body: JSON.stringify({ players: updatedPlayers, tiebreak_configs: tiebreakList, is_last_round: isLast })
     });
+
+    if (!res.ok) {
+      const err = await res.json();
+      return alert(err.detail || "Unable to pair round.");
+    }
+
     activePairings = await res.json();
+    activeDraftScores = {};
     manualWinners = {};
     manualRoundWinners = {};
     document.getElementById('randomizeRoundBtn').style.display = 'inline-block';
-    renderActivePairingsScorecard();
+    renderActivePairingsScorecard(false);
+    updateRoundStatusAndButtons();
+    saveTournamentState();
   }
 
-  function renderActivePairingsScorecard() {
+  function renderActivePairingsScorecard(isRestoring = false) {
     if (!activePairings) return;
     const allocs = getScoreAllocations();
     const numBoards = getBoardsPerMatch();
     const legsPerBoard = hasSetWinsTiebreak() ? 3 : 1;
+    const maxR = getMaxAllowedRounds();
 
-    let html = `<h4>Round ${currentRound + 1} Fixtures (${numBoards} Boards per Match${legsPerBoard === 3 ? ', Best of 3 Legs' : ''})</h4>`;
+    let html = `<h4>Round ${currentRound + 1} of ${maxR} Fixtures (${numBoards} Boards per Match${legsPerBoard === 3 ? ', Best of 3 Legs' : ''})</h4>`;
 
     activePairings.pairings.forEach((m, mIdx) => {
       html += `
@@ -505,13 +779,16 @@
       for (let b = 1; b <= numBoards; b++) {
         html += `<tr><td>Board ${b}</td>`;
         for (let l = 1; l <= legsPerBoard; l++) {
+          const draftKey = `${mIdx}_${b}_${l}`;
+          const savedW = (isRestoring && activeDraftScores[draftKey]) ? activeDraftScores[draftKey].w : 0;
+          const savedB = (isRestoring && activeDraftScores[draftKey]) ? activeDraftScores[draftKey].b : 0;
           html += `
             <td>
               <div class="leg-score-container">
                 <div class="leg-input-row">
-                  <input type="number" id="scW_m${mIdx}_b${b}_l${l}" class="leg-input" value="0" placeholder="A" onchange="autoDetectWinner(${mIdx}, ${b}, ${l})">
+                  <input type="number" id="scW_m${mIdx}_b${b}_l${l}" class="leg-input" value="${savedW}" placeholder="A" onchange="autoDetectWinner(${mIdx}, ${b}, ${l})">
                   <span class="vs-divider">vs</span>
-                  <input type="number" id="scB_m${mIdx}_b${b}_l${l}" class="leg-input" value="0" placeholder="B" onchange="autoDetectWinner(${mIdx}, ${b}, ${l})">
+                  <input type="number" id="scB_m${mIdx}_b${b}_l${l}" class="leg-input" value="${savedB}" placeholder="B" onchange="autoDetectWinner(${mIdx}, ${b}, ${l})">
                 </div>
                 <div class="winner-toggle-group">
                   <button id="winW_m${mIdx}_b${b}_l${l}" class="winner-btn" onclick="setManualWinner(${mIdx}, ${b}, ${l}, 'W')">Hall A</button>
@@ -539,6 +816,9 @@
 
     activePairings.pairings.forEach((_, mIdx) => {
       for (let b = 1; b <= numBoards; b++) {
+        for (let l = 1; l <= legsPerBoard; l++) {
+          updateWinnerUI(mIdx, b, l);
+        }
         recalculateBoardWinner(mIdx, b);
       }
     });
@@ -569,7 +849,6 @@
     pairingsList.forEach((_, pListIdx) => {
       const mIdx = isHistoryMode ? histMatchIdx : pListIdx;
 
-      // Step 1: Populate all boards & legs first
       for (let b = 1; b <= numBoards; b++) {
         for (let l = 1; l <= legsPerBoard; l++) {
           const wInput = document.getElementById(`${prefix}scW_m${mIdx}_b${b}_l${l}`);
@@ -599,7 +878,6 @@
         }
       }
 
-      // Step 2: Recalculate board & match summaries once all inputs exist
       for (let b = 1; b <= numBoards; b++) {
         if (isHistoryMode) {
           recalculateBoardWinnerHistory(mIdx, b);
@@ -608,7 +886,6 @@
         }
       }
 
-      // Step 3: Resolve any full-match tie automatically during simulation
       const check = evaluateMatchMetricsAndWinner(mIdx, isHistoryMode);
       if (check.isTiedOnAllMetrics) {
         const tieKey = `${prefix}${mIdx}`;
@@ -620,6 +897,8 @@
         }
       }
     });
+
+    if (!isHistoryMode) saveTournamentState();
   }
 
   function evaluateMatchMetricsAndWinner(mIdx, isHistoryMode = false) {
@@ -703,6 +982,7 @@
 
     updateWinnerUI(mIdx, b, l);
     recalculateBoardWinner(mIdx, b);
+    saveTournamentState();
   }
 
   function setManualWinner(mIdx, b, l, winner) {
@@ -710,11 +990,13 @@
     manualWinners[key] = winner;
     updateWinnerUI(mIdx, b, l);
     recalculateBoardWinner(mIdx, b);
+    saveTournamentState();
   }
 
   function setManualRoundWinner(mIdx, winner) {
     manualRoundWinners[mIdx] = winner;
     updateMatchPreview(mIdx);
+    saveTournamentState();
   }
 
   function updateWinnerUI(mIdx, b, l) {
@@ -807,7 +1089,6 @@
       const wTeam = players.find(p => p.id === m.white.id);
       const bTeam = players.find(p => p.id === m.black.id);
       const wBoardsList = [], bBoardsList = [];
-
       let savedBoardsInputMap = [];
 
       for (let b = 1; b <= numBoards; b++) {
@@ -875,14 +1156,22 @@
 
     manualWinners = {};
     manualRoundWinners = {};
-    document.getElementById('roundLabel').innerText = `After Round ${currentRound}`;
+    activeDraftScores = {};
     document.getElementById('reshuffleBtn').style.display = 'none';
     document.getElementById('randomizeRoundBtn').style.display = 'none';
-    document.getElementById('pairingsContainer').innerHTML = `<p class="muted">Round ${currentRound} committed! Click "Pair Next Round" to pair Round ${currentRound + 1}.</p>`;
     activePairings = null;
 
+    const maxR = getMaxAllowedRounds();
+    if (currentRound >= maxR) {
+      document.getElementById('pairingsContainer').innerHTML = `<p style="font-weight:600; color:#166534; background:#dcfce7; padding:12px; border-radius:6px;">All ${maxR} maximum unique rounds for ${players.length} halls have been completed! Check the Final Standings on the left or audit past rounds below.</p>`;
+    } else {
+      document.getElementById('pairingsContainer').innerHTML = `<p class="muted">Round ${currentRound} of ${maxR} committed! Click "Pair Round ${currentRound + 1}" to continue.</p>`;
+    }
+
     updateHistoryDropdown();
+    updateRoundStatusAndButtons();
     refreshStandings();
+    saveTournamentState();
   }
 
   // --- Historical Round Auditor ---
@@ -895,7 +1184,7 @@
     });
     selector.value = currentRound;
     document.getElementById('historyCard').style.display = tournamentHistory.length > 0 ? 'block' : 'none';
-    loadRoundHistory();
+    if (tournamentHistory.length > 0) loadRoundHistory();
   }
 
   let editingHistoricMatchIdx = null;
@@ -1190,7 +1479,6 @@
     m.boardsData = updatedBoardsData;
     m.manualRoundWinner = manualRoundWinners[`h_${mIdx}`] || null;
 
-    // Cascade rebuild all player histories from tournamentHistory
     players.forEach(p => p.history = []);
     const allocs = getScoreAllocations();
 
@@ -1224,7 +1512,6 @@
           bBoardsList.push({ board_num: b.board_num, legs_won: bLegs, legs_lost: wLegs, raw_score: scB, opponent_raw_score: scW });
         });
 
-        // Evaluate winner from saved data directly
         const evalOrder = tiebreakList.filter(tb => ["board_wins", "set_wins", "remaining_score"].includes(tb.type));
         if (evalOrder.length === 0) evalOrder.push({ name: "Board Wins", type: "board_wins", order: "desc" });
         let winner = null;
@@ -1266,6 +1553,7 @@
     editingHistoricMatchIdx = null;
     loadRoundHistory();
     refreshStandings();
+    saveTournamentState();
   }
 
   window.onload = initApp;
