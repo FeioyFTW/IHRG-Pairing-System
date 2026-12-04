@@ -702,8 +702,26 @@
     }
 
     .start-name {
-      flex: 1 1 320px;
-      max-width: 520px;
+      flex: 1 1 420px;
+      max-width: 720px;
+    }
+
+    /* Tournament name + "Choose save file" button on one row */
+    .name-row { display: flex; gap: var(--space-3); align-items: stretch; }
+    .name-row .input { flex: 1 1 auto; min-width: 0; }
+    .btn-savefile { flex: none; }
+    .savefile-status {
+      margin: var(--space-2) 0 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--color-ink-muted);
+      overflow-wrap: anywhere;
+    }
+    .savefile-status strong { color: var(--color-ink); font-weight: 600; }
+    .savefile-status.is-error { color: var(--color-danger); }
+    @media (max-width: 479px) {
+      .name-row { flex-wrap: wrap; }
+      .btn-savefile { width: 100%; }
     }
 
     .btn-start {
@@ -800,6 +818,21 @@
 
     .modal-summary dt { color: var(--color-ink-muted); font-weight: 500; }
     .modal-summary dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+    /* "Recommended: choose a save file" in the start dialog */
+    .modal-note {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-warning-bg);
+      font-size: 15px;
+    }
+    .modal-note[hidden] { display: none; }
+    .modal .modal-note p { color: var(--color-ink); }
 
     .modal-actions {
       display: flex;
@@ -955,7 +988,7 @@
         <div>
           <p class="step">Step 2</p>
           <h2 id="game-heading">Select Game</h2>
-          <p class="card-desc">Load default tiebreak and tournament settings for each game. Contract Bridge not included.</p>
+          <p class="card-desc">Load default tiebreak and tournament settings for each game. Contract Bridge and Snooker not included.</p>
         </div>
       </div>
 
@@ -978,7 +1011,7 @@
         <div>
           <p class="step">Step 3</p>
           <h2 id="tiebreak-heading">Tiebreak Settings</h2>
-          <p class="card-desc">Teams level on round points are ranked by these tiebreaks, from top to bottom. The same order decides a round's winner when the boards are tied.</p>
+          <p class="card-desc">Teams level on round points are ranked by these tiebreaks, from top to bottom. They are used for the standings only, not to decide a round's winner.</p>
         </div>
       </div>
 
@@ -1004,7 +1037,7 @@
         <div>
           <p class="step">Step 4</p>
           <h2 id="scoring-heading">Round Win &amp; BYE Allocation</h2>
-          <p class="card-desc">There are no drawn rounds: ties on the boards are broken by the Step 3 tiebreaks. Set the round points for a win and what a team receives for a BYE.</p>
+          <p class="card-desc">Round points go by board wins only: the team that wins more boards wins the round, and a match level on board wins is a drawn round, with each team receiving half the points for a win. The Step 3 tiebreaks only rank teams in the standings. Set the round points for a win and what a team receives for a BYE.</p>
         </div>
       </div>
 
@@ -1015,7 +1048,16 @@
       <div class="start-bar">
         <div class="start-name">
           <label class="field-label" for="tournamentName">Tournament name</label>
-          <input class="input" type="text" id="tournamentName" maxlength="80" autocomplete="off" spellcheck="false">
+          <div class="name-row">
+            <input class="input" type="text" id="tournamentName" maxlength="80" autocomplete="off" spellcheck="false">
+            <button class="btn btn-secondary btn-savefile" type="button" id="saveFileBtn" aria-describedby="saveFileStatus">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>
+              </svg>
+              <span id="saveFileLabel">Choose save file</span>
+            </button>
+          </div>
+          <p class="savefile-status" id="saveFileStatus"></p>
         </div>
         <button class="btn btn-primary btn-start" type="button" id="startBtn">
           Start tournament
@@ -1043,6 +1085,10 @@
       <h2 id="startDialogTitle">Start the tournament?</h2>
       <p id="startDialogDesc">Once the tournament starts, its settings can't be edited. The halls, game, tiebreaks and scoring below will be locked.</p>
       <dl class="modal-summary" id="startSummary"></dl>
+      <div class="modal-note" id="startSaveNote" hidden>
+        <p id="startSaveNoteText"></p>
+        <button class="btn btn-secondary" type="button" id="startSaveNoteBtn">Choose save file</button>
+      </div>
       <form method="dialog" class="modal-actions">
         <button class="btn btn-secondary" value="cancel">Cancel</button>
         <button class="btn btn-primary" type="button" id="confirmStartBtn">Start tournament</button>
@@ -1059,7 +1105,7 @@
         </svg>
       </div>
       <h2 id="resetDialogTitle">Discard this tournament?</h2>
-      <p id="resetDialogDesc">This clears the current tournament's halls, settings and any results saved in this browser, so you can set up a new one. It can't be undone.</p>
+      <p id="resetDialogDesc">This clears the current tournament's halls, settings and any results saved in this browser and on the server, so you can set up a new one. It can't be undone. A .json save file is not deleted: you can load it again from the home page.</p>
       <form method="dialog" class="modal-actions">
         <button class="btn btn-secondary" value="cancel">Cancel</button>
         <button class="btn btn-danger" type="button" id="confirmResetBtn">Discard and start over</button>
@@ -1067,6 +1113,7 @@
     </div>
   </dialog>
 
+  <script src="/tournament-file.js"></script>
   <script>
     // Same hall list as the original index.html.
     const NTU_HALLS = [
@@ -1080,7 +1127,7 @@
     const CUSTOM_GAME = "Customize settings";
     const GAMES = [
       "International chess", "Chinese chess", "Weiqi", "Othello", "Darts",
-      "Snooker", "Carrom", "Scrabble", "Boggle"
+      "Carrom", "Scrabble", "Boggle"
     ].sort(function (a, b) { return a.localeCompare(b); }).concat(CUSTOM_GAME);
 
     // Hand-drawn 24x24 outline icons for each Step 2 option (stroke = currentColor).
@@ -1118,11 +1165,6 @@
       "Scrabble":
         '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/>' +
         '<path d="M8.5 16 11.5 8l3 8M9.6 13.2h3.8"/><path d="M16.5 17.5v-2.5l-.8.6"/>',
-      // Cue lined up on the cue ball, with a triangle of reds
-      "Snooker":
-        '<path d="M3.5 20.5 7.6 16.4" stroke-width="2.75"/><circle cx="10" cy="14" r="2.4"/>' +
-        '<circle cx="17.5" cy="6" r="1.9" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.9" fill="currentColor"/>' +
-        '<circle cx="19.5" cy="9.5" r="1.9" fill="currentColor"/>',
       // Go board lines with black and white stones on the intersections
       "Weiqi":
         '<path d="M3 6h18M3 12h18M3 18h18M6 3v18M12 3v18M18 3v18"/>' +
@@ -1297,7 +1339,8 @@
       { type: 'buchholz',         label: 'Buchholz (opponents’ round points)', name: 'Buchholz',     order: 'desc' },
       { type: 'buchholz_boards',  label: 'Buchholz (opponents’ board wins)',   name: 'Buchholz Boards', order: 'desc' },
       { type: 'sonneborn_berger', label: 'Sonneborn-Berger',                    name: 'Sonneborn-Berger', order: 'desc' },
-      { type: 'direct_encounter', label: 'Direct encounter',                    name: 'Direct Encounter', order: 'desc' }
+      { type: 'direct_encounter', label: 'Direct encounter',                    name: 'Direct Encounter', order: 'desc' },
+      { type: 'first_board_wins', label: 'First board wins (board 1, then 2, …)', name: 'First Board Wins', order: 'desc' }
     ];
 
     // Plain-language explanations shown by each Step 3 "Tiebreak" help button (match app/engine/tiebreaks.py).
@@ -1305,10 +1348,11 @@
       board_wins: 'How many individual boards the hall has won, added up over all rounds. A BYE adds the Board Wins value from Step 4.',
       set_wins: 'How many legs the hall has won across all boards and rounds, for games where each board is a best-of-3. A BYE adds the Set Wins value from Step 4.',
       remaining_score: 'Adds up the score entered on every board, such as points scored, or points remaining in darts. Use Order to say whether higher or lower is better. A BYE adds the raw score value from Step 4.',
-      buchholz: 'Adds up the round points of every hall this hall has played. A higher total means it faced stronger opponents. In a BYE round, the hall’s own round points are counted instead.',
+      buchholz: 'Adds up the round points of every hall this hall has played. A higher total means it faced stronger opponents. A BYE round adds 0.',
       buchholz_boards: 'Adds up the board wins of every hall this hall has played: another way to measure how strong its opponents were. BYE rounds add nothing.',
       sonneborn_berger: 'Rewards wins over strong opponents. Each win adds the beaten hall’s round points (multiplied by the points for the win), so beating a high-ranked hall counts for more. Losses add nothing.',
-      direct_encounter: 'Round points the hall earned in matches against the halls it is tied with. If two tied halls played each other, the winner ranks higher.'
+      direct_encounter: 'Round points the hall earned in matches against the halls it is tied with. If two tied halls played each other, the winner ranks higher.',
+      first_board_wins: 'Wins on board 1, added up over all rounds; if still level, wins on board 2, then board 3, and so on (a drawn board counts 0.5). Used by Othello. A BYE or forfeit win puts its board wins on the first boards.'
     };
 
     // ---------- Help buttons (Steps 3 and 4) ----------
@@ -1338,7 +1382,7 @@
       { name: 'Remaining Score', type: 'remaining_score', order: 'asc'  }
     ];
 
-    // Default settings for the 9 games live in default.json (served at /default.json).
+    // Default settings for the 8 games live in default.json (served at /default.json).
     // GAME_TIEBREAK_DEFAULTS is filled once it loads; gameDefaultsStatus is 'loading' | 'ready' | 'error'.
     const GAME_TIEBREAK_DEFAULTS = {};
     const GAME_SCORING_DEFAULTS = {};
@@ -1383,7 +1427,7 @@
       };
 
       // Modes:
-      //   'locked' — one of the 9 games: its standard tiebreaks, read-only
+      //   'locked' — one of the 8 games: its standard tiebreaks, read-only
       //   'custom' — "Customize settings": the organiser's own levels, editable
       //   'none'   — no game picked yet
       let mode = 'none';
@@ -1755,15 +1799,17 @@
     // bye_* tiebreak fields only show when that tiebreak type is in Step 3 (as in index.html).
     const SCORING_FIELDS = [
       { key: 'points_per_win',   group: 'match', label: 'Points per round win', min: 0.5, max: 100,    step: '0.5', integer: false,
-        help: 'Round points for winning a match. The losing hall gets 0. Each hall gets half in fully drawn matches.' },
+        help: 'Round points for winning a match (more board wins). The losing hall gets 0. Each hall gets half when a match is level on board wins.' },
       { key: 'boards_per_match', group: 'match', label: 'Boards per match',     min: 1,   max: 15,     step: '1',   integer: true,
         help: 'Number of boards (games) in each hall-versus-hall match.' },
       { key: 'bye_round_points', group: 'bye',   label: 'Round points',         min: 0,   max: 100,    step: '0.5', integer: false,
         help: 'Round points for a round without an opponent.' },
       { key: 'bye_board_wins',   group: 'bye',   tiebreak: 'board_wins',        min: 0,   max: 15,     step: '0.5', integer: false },
       { key: 'bye_set_wins',     group: 'bye',   tiebreak: 'set_wins',          min: 0,   max: 45,     step: '0.5', integer: false },
-      { key: 'bye_raw_score',    group: 'bye',   tiebreak: 'remaining_score',   min: 0,   max: 100000, step: 'any', integer: false }
+      { key: 'bye_raw_score',    group: 'bye',   tiebreak: 'remaining_score',   min: 0,   max: 100000, step: 'any', integer: false, blankable: true }
     ];
+    // A blankable field may be left empty (saved as null): the value is then entered on the
+    // Results page for each BYE or forfeit (e.g. Boggle, where a BYE hall still plays for its score).
 
     (function () {
       const note = document.getElementById('scNote');
@@ -1794,6 +1840,7 @@
         if (!obj || typeof obj !== 'object') return null;
         const out = {};
         SCORING_FIELDS.forEach(function (f) {
+          if (f.blankable && (obj[f.key] === null || obj[f.key] === '')) { out[f.key] = null; return; }
           const n = Number(obj[f.key]);
           out[f.key] = fieldValid(f, n) ? n : DEFAULT_SCORING[f.key];
         });
@@ -1889,6 +1936,9 @@
             help = level.order === 'asc'
               ? 'Lower is better for this tiebreak, so 0 is the best possible score.'
               : 'Higher is better for this tiebreak, so 0 is the worst possible score.';
+            help += values && values[f.key] === null
+              ? ' Left blank: the BYE hall still plays for its score, so it is entered on the Results page each round.'
+              : ' Leave it blank if the BYE hall still plays for its score: it is then entered on the Results page each round.';
           }
           return Object.assign({}, f, { label: level.name, help: help });
         }).filter(Boolean);
@@ -1908,7 +1958,8 @@
           return '<div class="sc-field">' +
             '<div class="label-row"><label class="field-label" for="' + id + '" data-label></label>' + help + '</div>' +
             '<input class="input sc-input" type="number" id="' + id + '" data-key="' + f.key + '" inputmode="decimal"' +
-            ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-describedby="' + id + '-help ' + id + '-err">' +
+            ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '"' + (f.blankable ? ' placeholder="Enter on Results"' : '') +
+            ' aria-describedby="' + id + '-help ' + id + '-err">' +
             '<p class="help-panel" id="' + id + '-help" data-help hidden></p>' +
             '<p class="field-error" id="' + id + '-err" hidden></p>' +
           '</div>';
@@ -1948,8 +1999,9 @@
               helpBtn.setAttribute('aria-expanded', 'true');
               el.querySelector('[data-help]').hidden = false;
             }
-            if (mode === 'custom') el.querySelector('input').value = formatNumber(values[f.key]);
-            else el.querySelector('[data-value]').textContent = formatNumber(values[f.key]);
+            const blank = values[f.key] === null;
+            if (mode === 'custom') el.querySelector('input').value = blank ? '' : formatNumber(values[f.key]);
+            else el.querySelector('[data-value]').textContent = blank ? 'Entered on Results each round' : formatNumber(values[f.key]);
           });
           groups.appendChild(box);
         });
@@ -1992,6 +2044,12 @@
       groups.addEventListener('input', function (e) {
         if (mode !== 'custom' || !e.target.dataset.key) return;
         const f = fieldFor(e.target.dataset.key);
+        if (f.blankable && e.target.value === '' && !e.target.validity.badInput) {
+          values[f.key] = null;
+          save();
+          showError(e.target, null);
+          return;
+        }
         const n = e.target.value === '' ? NaN : Number(e.target.value);
         if (fieldValid(f, n)) {
           values[f.key] = n;
@@ -2004,6 +2062,7 @@
       groups.addEventListener('change', function (e) {
         if (mode !== 'custom' || !e.target.dataset.key) return;
         const f = fieldFor(e.target.dataset.key);
+        if (f.blankable && e.target.value === '' && !e.target.validity.badInput) { showError(e.target, null); return; }
         const n = e.target.value === '' ? NaN : Number(e.target.value);
         showError(e.target, fieldValid(f, n) ? null : errorText(f));
       });
@@ -2211,7 +2270,45 @@
         addSummaryRow('Scoring', s.points_per_win + ' points per win, ' + s.boards_per_match + ' boards per match');
       }
 
-      startBtn.addEventListener('click', function () {
+      // The save file is optional. If none is chosen, the start dialog recommends one, with a
+      // button to choose it there (in browsers that can keep saving to a file).
+      const startSaveNote = document.getElementById('startSaveNote');
+      const startSaveNoteText = document.getElementById('startSaveNoteText');
+      const startSaveNoteBtn = document.getElementById('startSaveNoteBtn');
+
+      async function renderStartSaveNote() {
+        const TF = window.TournamentFile;
+        const chosen = TF ? await TF.getSaveFile() : null;
+        startSaveNote.hidden = !TF || !!chosen;
+        if (startSaveNote.hidden) return;
+        if (TF.canChooseFile) {
+          startSaveNoteText.innerHTML = '<strong>Recommended: choose a save file.</strong> No .json save file is chosen. ' +
+            'Without one, the tournament is kept only in this browser and on the server. A save file is updated after ' +
+            'every change and can be loaded again from the home page.';
+          startSaveNoteBtn.hidden = false;
+        } else {
+          startSaveNoteText.innerHTML = '<strong>No save file.</strong> This browser can’t keep saving to a .json file, so the ' +
+            'tournament is kept only in this browser and on the server. To keep a save file, start it in Chrome or Edge.';
+          startSaveNoteBtn.hidden = true;
+        }
+      }
+
+      startSaveNoteBtn.addEventListener('click', async function () {
+        const TF = window.TournamentFile;
+        if (!TF) return;
+        startSaveNoteBtn.disabled = true;
+        try {
+          await TF.chooseSaveFile(nameInput.value.trim() || defaultName());
+        } catch (e) {
+          TF.show('Couldn’t use that file: ' + (e && e.message ? e.message : e), 'error');
+        } finally {
+          startSaveNoteBtn.disabled = false;
+          await renderStartSaveNote();
+          if (startSaveNote.hidden) document.getElementById('confirmStartBtn').focus();
+        }
+      });
+
+      startBtn.addEventListener('click', async function () {
         const list = problems();
         if (list.length) {
           showErrors(list);
@@ -2219,6 +2316,7 @@
         }
         hideErrors();
         fillSummary();
+        await renderStartSaveNote();
         if (typeof startDialog.showModal === 'function') {
           startDialog.showModal();     // focus lands on Cancel, the safe choice
         } else if (window.confirm('Once the tournament starts, its settings can’t be edited. Start the tournament?')) {
@@ -2234,6 +2332,7 @@
           tournamentNameEdited: true
         });
         if (startDialog.open) startDialog.close();
+        if (window.TournamentFile) TournamentFile.save('Tournament started');
         document.dispatchEvent(new CustomEvent('ihrg:tournament-started'));
         applyLock();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2274,8 +2373,14 @@
         else if (window.confirm('Discard this tournament? This can’t be undone.')) discardTournament();
       });
 
-      function discardTournament() {
+      async function discardTournament() {
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
+        // Stop saving to this tournament's .json file (the file itself is kept) and drop the
+        // server copy, so the new tournament can't overwrite the old one.
+        if (window.TournamentFile) {
+          await TournamentFile.forgetSaveFile();
+          await TournamentFile.clearServerCopy();
+        }
         window.location.reload();
       }
 
@@ -2290,6 +2395,75 @@
       window.addEventListener('storage', function (e) {
         if (e.key === STORAGE_KEY && document.activeElement !== nameInput) applyLock();
       });
+
+      // ----- Save file (.json) -----
+      // The organiser picks where the tournament is saved. It is written there straight away and
+      // again after every start, pairing, commit, rollback and hall removal (see tournament-file.js).
+      // Changing the save file is allowed after the start: it isn't a tournament setting.
+      const saveFileBtn = document.getElementById('saveFileBtn');
+      const saveFileLabel = document.getElementById('saveFileLabel');
+      const saveFileStatus = document.getElementById('saveFileStatus');
+
+      function formatTime(iso) {
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        try { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(d); }
+        catch (e) { return d.toLocaleTimeString(); }
+      }
+
+      async function renderSaveFile() {
+        const TF = window.TournamentFile;
+        saveFileStatus.classList.remove('is-error');
+        if (!TF) {
+          saveFileBtn.disabled = true;
+          saveFileStatus.textContent = 'Saving to a file isn’t available: the save script didn’t load. Reload the page.';
+          saveFileStatus.classList.add('is-error');
+          return;
+        }
+        const chosen = await TF.getSaveFile();
+        if (!chosen && !TF.canChooseFile) {
+          saveFileLabel.textContent = 'Download .json copy';
+          saveFileStatus.textContent = 'A save file is optional. This browser can’t keep saving to a file you choose ' +
+            '(use Chrome or Edge for that); the tournament is still saved on the server after every change, and the ' +
+            'button downloads a copy now.';
+          return;
+        }
+        const last = TF.lastResult();
+        saveFileLabel.textContent = chosen ? 'Change save file' : 'Choose save file';
+        saveFileStatus.innerHTML = '';
+        if (!chosen) {
+          saveFileStatus.textContent = 'Optional, recommended: choose where to save this tournament as a .json file. ' +
+            'It is then updated after every pairing, commit, rollback and hall removal.';
+          return;
+        }
+        const name = document.createElement('strong');
+        name.textContent = chosen.name;
+        saveFileStatus.append('Saving to ', name);
+        if (last && last.name === chosen.name && last.file === 'saved') {
+          saveFileStatus.append(' · last saved ' + formatTime(last.savedAt));
+        } else if (last && last.name === chosen.name && (last.file === 'denied' || last.file === 'failed')) {
+          saveFileStatus.append(' · the last save didn’t reach this file');
+          saveFileStatus.classList.add('is-error');
+        }
+        saveFileStatus.append('. It is updated after every pairing, commit, rollback and hall removal.');
+      }
+
+      saveFileBtn.addEventListener('click', async function () {
+        const TF = window.TournamentFile;
+        if (!TF) return;
+        saveFileBtn.disabled = true;
+        try {
+          await TF.chooseSaveFile(nameInput.value.trim() || defaultName());
+        } catch (e) {
+          TF.show('Couldn’t use that file: ' + (e && e.message ? e.message : e), 'error');
+        } finally {
+          saveFileBtn.disabled = false;
+          renderSaveFile();
+        }
+      });
+
+      if (window.TournamentFile) TournamentFile.onChange(renderSaveFile);
+      renderSaveFile();
 
       applyLock();
     })();

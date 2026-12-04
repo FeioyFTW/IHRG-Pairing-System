@@ -1,3 +1,9 @@
 .idea
 .env
 app/__pycache__
+
+# Tournament data saved by the server
+app/saved_tournament.json
+app/saved_tournament.json.tmp
+app/tournament_state.json
+app/tournament_state.json.tmp

@@ -1,43 +1,46 @@
 {
-  "version": 1,
-  "description": "Default tournament settings for each game in Tournament Setup, Step 2. scoring = round win and BYE allocation (Step 4); bye_* values are what a team receives for a round without an opponent. Tiebreaks are listed highest priority first; order is \"desc\" (higher is better) or \"asc\" (lower is better).",
+  "version": 2,
+  "description": "Default tournament settings for each game in Tournament Setup, Step 2, taken from the AY26/27 charters' preliminary (Swiss) rounds; see CHARTER_DEFAULTS.md for the charter quotes and assumptions. scoring = round win and BYE allocation (Step 4); bye_* values are what a team receives for a round without an opponent (0 where that tiebreak isn't used); bye_raw_score null = entered on the Results page each round (the BYE hall still plays for its score, e.g. Boggle). Tiebreaks are listed highest priority first; order is \"desc\" (higher is better) or \"asc\" (lower is better).",
   "games": {
     "Boggle": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 1,
         "bye_board_wins": 3,
-        "bye_set_wins": 6,
-        "bye_raw_score": 0
+        "bye_set_wins": 0,
+        "bye_raw_score": null
       },
       "tiebreaks": [
-        { "name": "Board Wins",  "type": "board_wins",      "order": "desc" },
-        { "name": "Total Score", "type": "remaining_score", "order": "desc" }
+        { "name": "Board Wins",       "type": "board_wins",       "order": "desc" },
+        { "name": "Total Score",      "type": "remaining_score",  "order": "desc" },
+        { "name": "Direct Encounter", "type": "direct_encounter", "order": "desc" }
       ]
     },
     "Carrom": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 1,
         "bye_board_wins": 3,
         "bye_set_wins": 6,
         "bye_raw_score": 0
       },
       "tiebreaks": [
-        { "name": "Board Wins", "type": "board_wins",      "order": "desc" },
-        { "name": "Set Wins",   "type": "set_wins",        "order": "desc" },
-        { "name": "Seed Score", "type": "remaining_score", "order": "desc" }
+        { "name": "Buchholz",         "type": "buchholz",         "order": "desc" },
+        { "name": "Board Wins",       "type": "board_wins",       "order": "desc" },
+        { "name": "Set Wins",         "type": "set_wins",         "order": "desc" },
+        { "name": "Seed Count",       "type": "remaining_score",  "order": "desc" },
+        { "name": "Direct Encounter", "type": "direct_encounter", "order": "desc" }
       ]
     },
     "Chinese chess": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 1,
         "bye_board_wins": 3,
-        "bye_set_wins": 6,
+        "bye_set_wins": 0,
         "bye_raw_score": 0
       },
       "tiebreaks": [
@@ -47,87 +50,75 @@
     },
     "Darts": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 0.5,
         "bye_board_wins": 3,
         "bye_set_wins": 6,
-        "bye_raw_score": 0
+        "bye_raw_score": 2709
       },
       "tiebreaks": [
-        { "name": "Board Wins",      "type": "board_wins",      "order": "desc" },
-        { "name": "Set Wins",        "type": "set_wins",        "order": "desc" },
-        { "name": "Remaining Score", "type": "remaining_score", "order": "asc"  }
+        { "name": "Board Wins",  "type": "board_wins",      "order": "desc" },
+        { "name": "Leg Wins",    "type": "set_wins",        "order": "desc" },
+        { "name": "Remaining Score", "type": "remaining_score", "order": "asc" }
       ]
     },
     "International chess": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 1,
         "bye_board_wins": 3,
-        "bye_set_wins": 6,
+        "bye_set_wins": 0,
         "bye_raw_score": 0
       },
       "tiebreaks": [
-        { "name": "Board Wins", "type": "board_wins", "order": "desc" },
-        { "name": "Buchholz",   "type": "buchholz",   "order": "desc" }
+        { "name": "Board Wins",       "type": "board_wins",       "order": "desc" },
+        { "name": "Direct Encounter", "type": "direct_encounter", "order": "desc" }
       ]
     },
     "Othello": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 1,
         "bye_board_wins": 3,
-        "bye_set_wins": 6,
-        "bye_raw_score": 0
+        "bye_set_wins": 0,
+        "bye_raw_score": 99
       },
       "tiebreaks": [
-        { "name": "Board Wins",  "type": "board_wins",      "order": "desc" },
-        { "name": "Total Score", "type": "remaining_score", "order": "desc" }
+        { "name": "Board Wins",       "type": "board_wins",       "order": "desc" },
+        { "name": "Seed Count",       "type": "remaining_score",  "order": "desc" },
+        { "name": "First Board Wins", "type": "first_board_wins", "order": "desc" }
       ]
     },
     "Scrabble": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 1,
         "bye_board_wins": 3,
-        "bye_set_wins": 6,
-        "bye_raw_score": 0
+        "bye_set_wins": 0,
+        "bye_raw_score": 300
       },
       "tiebreaks": [
         { "name": "Board Wins",   "type": "board_wins",      "order": "desc" },
         { "name": "Total Spread", "type": "remaining_score", "order": "desc" }
       ]
     },
-    "Snooker": {
-      "scoring": {
-        "points_per_win": 2,
-        "boards_per_match": 5,
-        "bye_round_points": 2,
-        "bye_board_wins": 3,
-        "bye_set_wins": 6,
-        "bye_raw_score": 0
-      },
-      "tiebreaks": [
-        { "name": "Board Wins",  "type": "board_wins",      "order": "desc" },
-        { "name": "Total Score", "type": "remaining_score", "order": "desc" }
-      ]
-    },
     "Weiqi": {
       "scoring": {
-        "points_per_win": 2,
+        "points_per_win": 1,
         "boards_per_match": 5,
-        "bye_round_points": 2,
+        "bye_round_points": 1,
         "bye_board_wins": 3,
-        "bye_set_wins": 6,
+        "bye_set_wins": 0,
         "bye_raw_score": 0
       },
       "tiebreaks": [
-        { "name": "Board Wins",       "type": "board_wins",      "order": "desc" },
-        { "name": "Total Seed Count", "type": "remaining_score", "order": "desc" }
+        { "name": "Buchholz",         "type": "buchholz",         "order": "desc" },
+        { "name": "Board Wins",       "type": "board_wins",       "order": "desc" },
+        { "name": "Direct Encounter", "type": "direct_encounter", "order": "desc" }
       ]
     }
   }

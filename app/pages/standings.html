@@ -845,14 +845,39 @@
           players[tm.id] = { id: tm.id, name: tm.name, rating: 1500, tpn: tm.tpn, history: [] };
         });
 
-        // A forfeit (opponent withdrew / DQ) gives the winner the BYE round points.
-        // A drawn round (level after every tiebreak) gives each hall half the win points.
-        function record(roundNo, oppId, won, color, side, forfeit, draw) {
+        // A forfeit (opponent withdrew / DQ) gives the winner the BYE round points (as committed on
+        // Results, which may have been edited for that round). A drawn round (level on board
+        // wins) gives each hall half the win points.
+        function record(roundNo, oppId, won, color, side, forfeit, draw, forfeitPoints, boardPts) {
           return {
             round_num: roundNo, opponent_id: oppId, outcome: draw ? 'DRAW' : won ? 'WIN' : 'LOSS',
-            score_earned: draw ? ppw / 2 : won ? (forfeit ? num(s.bye_round_points, 0) : ppw) : 0, color: color, is_forfeit: !!forfeit, boards: [],
-            custom_data: { board_wins: num(side && side.points, 0), set_wins: num(side && side.legs, 0), total_score: num(side && side.raw, 0) }
+            score_earned: draw ? ppw / 2 : won ? (forfeit ? num(forfeitPoints, num(s.bye_round_points, 0)) : ppw) : 0, color: color, is_forfeit: !!forfeit, boards: [],
+            custom_data: { board_wins: num(side && side.points, 0), set_wins: num(side && side.legs, 0), total_score: num(side && side.raw, 0),
+                           board_points: boardPts }
           };
+        }
+
+        // The hall's points on board 1, 2, 3… that round (win 1, draw 0.5, loss 0), for the
+        // "First board wins" tiebreak. Read from the lane's committed board results.
+        const totalBoards = Math.max(1, Math.round(num(s.boards_per_match, 5)));
+        function lanePoints(r, table, side) {
+          const out = new Array(totalBoards).fill(0);
+          const lane = (r.results || []).find(function (x) { return x.table === table; });
+          ((lane && lane.boards) || []).forEach(function (bd) {
+            const i = bd.board - 1;
+            if (i < 0 || i >= totalBoards) return;
+            out[i] = bd.result === 'D' ? 0.5 : bd.result === side ? 1 : 0;
+          });
+          return out;
+        }
+        // A BYE or forfeit win has board wins but no boards: put them on the first boards (2.5 → 1, 1, 0.5, 0, 0).
+        function allocatedPoints(boardWins) {
+          let left = num(boardWins, 0);
+          return new Array(totalBoards).fill(0).map(function () {
+            const v = Math.min(1, Math.max(0, left));
+            left -= v;
+            return v;
+          });
         }
 
         committedRounds(t).forEach(function (r) {
@@ -860,14 +885,20 @@
             const p = (r.pairings || []).find(function (x) { return x.table === o.table; });
             if (!p || !players[p.hallA.id] || !players[p.hallB.id]) return;
             const aWon = o.winner === 'A';
-            players[p.hallA.id].history.push(record(r.round, p.hallB.id, aWon, 'W', o.a, o.forfeit, o.draw));
-            players[p.hallB.id].history.push(record(r.round, p.hallA.id, !aWon, 'B', o.b, o.forfeit, o.draw));
+            const ptsA = o.forfeit ? allocatedPoints(aWon ? o.a && o.a.points : 0) : lanePoints(r, o.table, 'A');
+            const ptsB = o.forfeit ? allocatedPoints(aWon ? 0 : o.b && o.b.points) : lanePoints(r, o.table, 'B');
+            players[p.hallA.id].history.push(record(r.round, p.hallB.id, aWon, 'W', o.a, o.forfeit, o.draw, o.roundPoints, ptsA));
+            players[p.hallB.id].history.push(record(r.round, p.hallA.id, !aWon, 'B', o.b, o.forfeit, o.draw, o.roundPoints, ptsB));
           });
           if (r.bye && players[r.bye.id]) {
+            // What the BYE hall received that round (saved at commit), else the Step 4 values.
+            const b = r.byeResult || {};
             players[r.bye.id].history.push({
-              round_num: r.round, opponent_id: null, outcome: 'BYE', score_earned: num(s.bye_round_points, 0),
+              round_num: r.round, opponent_id: null, outcome: 'BYE', score_earned: num(b.roundPoints, num(s.bye_round_points, 0)),
               color: 'BYE', is_forfeit: true, boards: [],
-              custom_data: { board_wins: num(s.bye_board_wins, 0), set_wins: num(s.bye_set_wins, 0), total_score: num(s.bye_raw_score, 0) }
+              custom_data: { board_wins: num(b.boardWins, num(s.bye_board_wins, 0)), set_wins: num(b.setWins, num(s.bye_set_wins, 0)),
+                             total_score: num(b.rawScore, num(s.bye_raw_score, 0)),
+                             board_points: allocatedPoints(num(b.boardWins, num(s.bye_board_wins, 0))) }
             });
           }
         });
@@ -893,6 +924,16 @@
         if (cls) el.className = cls;
         el.textContent = text;
         return el;
+      }
+
+      // One tiebreak value. "First board wins" comes back as a list (points on board 1, 2, 3…):
+      // shown as "3 · 2 · 2 · 1 · 0", with each board named for screen readers.
+      function tiebreakCell(v) {
+        if (!Array.isArray(v)) return cell('td', fmtNum(v), 'col-num');
+        const td = cell('td', v.length ? v.map(fmtNum).join(' · ') : '–', 'col-num');
+        td.title = v.map(function (x, i) { return 'Board ' + (i + 1) + ': ' + fmtNum(x); }).join(', ');
+        if (v.length) td.setAttribute('aria-label', td.title);
+        return td;
       }
 
       function recordText(history) {
@@ -962,7 +1003,7 @@
           hall.appendChild(cell('span', r.name, 'hall-name'));
           if (removed) hall.appendChild(cell('span', removed.kind === 'dq' ? 'DQ' : 'Withdrawn', 'status-tag'));
           row.append(rank, hall, cell('td', fmtNum(r.score), 'col-num col-points'));
-          (Array.isArray(r.tiebreaks) ? r.tiebreaks : []).forEach(function (v) { row.appendChild(cell('td', fmtNum(v), 'col-num')); });
+          (Array.isArray(r.tiebreaks) ? r.tiebreaks : []).forEach(function (v) { row.appendChild(tiebreakCell(v)); });
           row.appendChild(cell('td', recordText((byId[r.id] || {}).history || []), 'col-record'));
           body.appendChild(row);
         });

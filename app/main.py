@@ -1,7 +1,9 @@
 import json
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from typing import List, Dict, Any, Optional
 from app.engine.tiebreaks import Player, RoundRecord, BoardResult, Color, TiebreakEngine
@@ -10,6 +12,12 @@ from app.engine.dutch_swiss import DutchSwissPairingEngine
 app = FastAPI(title="IHRG Team Swiss Tournament Engine")
 
 STATE_FILE = Path(__file__).parent / "tournament_state.json"
+
+# Server copy of the tournament file used by the app/pages/ frontend (see /state/tournament).
+# Kept apart from STATE_FILE, which belongs to the original index.html and has another shape.
+TOURNAMENT_FILE = Path(__file__).parent / "saved_tournament.json"
+TOURNAMENT_FORMAT = "ihrg-swiss-tournament"
+TOURNAMENT_FORMAT_VERSION = 1
 
 
 class BoardResultInput(BaseModel):
@@ -75,24 +83,79 @@ def _max_allowed_rounds(num_players: int) -> int:
     return num_players - 1 if num_players % 2 == 0 else num_players
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
+def serve_landing_page():
+    # The landing page is the Home page of the app/pages/ frontend.
+    return RedirectResponse(url="/home", status_code=307)
+
+
+# The original single-page UI, kept for internal debugging only.
+@app.get("/index", include_in_schema=False)
 def serve_ui():
     return FileResponse(Path(__file__).parent / "index.html")
+
+# --- Frontend pages (app/pages/*.html) ---
+PAGES_DIR = Path(__file__).parent / "pages"
+
+@app.get("/home", include_in_schema=False)
+def serve_home_page():
+    return FileResponse(PAGES_DIR / "home.html")
+
+@app.get("/setup", include_in_schema=False)
+def serve_setup_page():
+    return FileResponse(PAGES_DIR / "setup.html")
+
+# Per-game default settings read by the Tournament Setup page.
+@app.get("/default.json", include_in_schema=False)
+def serve_game_defaults():
+    return FileResponse(PAGES_DIR / "default.json", media_type="application/json")
+
+# Shared script for the tournament .json file (save, load, server copy), used by several pages.
+@app.get("/tournament-file.js", include_in_schema=False)
+def serve_tournament_file_script():
+    return FileResponse(PAGES_DIR / "tournament-file.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache"})
+
+@app.get("/pairing", include_in_schema=False)
+def serve_pairing_page():
+    return FileResponse(PAGES_DIR / "pairing.html")
+
+@app.get("/results", include_in_schema=False)
+def serve_results_page():
+    return FileResponse(PAGES_DIR / "results.html")
+
+# GET /standings serves the page; POST /standings (below) remains the standings API.
+@app.get("/standings", include_in_schema=False)
+def serve_standings_page():
+    return FileResponse(PAGES_DIR / "standings.html")
+
+def _read_json_file(path: Path) -> Optional[Any]:
+    """The parsed contents of a saved JSON file, or None if it is missing or unreadable."""
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _write_json_file(path: Path, payload: Any) -> None:
+    """Write JSON in one step: a temporary file first, then a rename over the old file, so a
+    crash part-way through never leaves a half-written save."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, path)
 
 
 @app.get("/state")
 def load_saved_state():
-    if STATE_FILE.exists():
-        try:
-            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            return {"has_state": False}
-    return {"has_state": False}
+    data = _read_json_file(STATE_FILE)
+    return data if data is not None else {"has_state": False}
 
 
 @app.post("/state")
 def save_tournament_state(payload: Dict[str, Any]):
-    STATE_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    _write_json_file(STATE_FILE, payload)
     return {"status": "saved"}
 
 
@@ -100,6 +163,58 @@ def save_tournament_state(payload: Dict[str, Any]):
 def clear_tournament_state():
     if STATE_FILE.exists():
         STATE_FILE.unlink()
+    return {"status": "cleared"}
+
+
+# --- /state/tournament: the tournament file of the app/pages/ frontend ---
+# The pages keep the whole tournament in one object (browser storage). They save it, wrapped as
+#   {"format": "ihrg-swiss-tournament", "formatVersion": 1, "savedAt": ..., "reason": ...,
+#    "tournament": {...}}
+# to a .json file the organiser chooses, and POST the same object here as a server copy.
+
+def _check_tournament_file(payload: Any) -> Dict[str, Any]:
+    """Raise HTTP 400 unless payload is a tournament file this version can read."""
+    if not isinstance(payload, dict) or payload.get("format") != TOURNAMENT_FORMAT:
+        raise HTTPException(status_code=400, detail="Not an IHRG Swiss Manager tournament file.")
+    version = payload.get("formatVersion")
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise HTTPException(status_code=400, detail="The tournament file has no valid formatVersion.")
+    if version > TOURNAMENT_FORMAT_VERSION:
+        raise HTTPException(status_code=400, detail="The tournament file was saved by a newer version of the app.")
+    tournament = payload.get("tournament")
+    if not isinstance(tournament, dict):
+        raise HTTPException(status_code=400, detail="The tournament file has no tournament in it.")
+    if not isinstance(tournament.get("rounds", []), list):
+        raise HTTPException(status_code=400, detail="The tournament file's rounds are damaged.")
+    return payload
+
+
+@app.get("/state/tournament")
+def load_saved_tournament():
+    """The last tournament file saved here, as {"has_state": true, "file": {...}}."""
+    data = _read_json_file(TOURNAMENT_FILE)
+    if not isinstance(data, dict) or data.get("format") != TOURNAMENT_FORMAT:
+        return {"has_state": False}
+    return {"has_state": True, "file": data}
+
+
+@app.post("/state/tournament")
+def save_tournament_file(payload: Dict[str, Any]):
+    """Store the tournament file exactly as sent (after checking its format)."""
+    _write_json_file(TOURNAMENT_FILE, _check_tournament_file(payload))
+    rounds = payload["tournament"].get("rounds", [])
+    return {
+        "status": "saved",
+        "serverTime": datetime.now(timezone.utc).isoformat(),
+        "rounds": len(rounds),
+        "committedRounds": sum(1 for r in rounds if isinstance(r, dict) and r.get("committed")),
+    }
+
+
+@app.delete("/state/tournament")
+def clear_saved_tournament():
+    if TOURNAMENT_FILE.exists():
+        TOURNAMENT_FILE.unlink()
     return {"status": "cleared"}
 
 

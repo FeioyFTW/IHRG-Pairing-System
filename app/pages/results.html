@@ -494,6 +494,16 @@
       .round-picker { width: 100%; }
     }
 
+    /* Beside the lane panel the table is at most 400px wide, whatever the window size.
+       Use the compact columns there too, so short hall names don't break onto two lines
+       when a lane also shows a Withdrawn/DQ tag. */
+    .table-wrap { container-type: inline-size; }
+    @container (max-width: 479px) {
+      .pairings th, .pairings td { padding: var(--space-3) var(--space-2); }
+      .col-table { width: 48px; }
+      .col-score { width: 104px; }
+    }
+
 
     /* ---------- Board-score entry (table left, panel right) ---------- */
     .results-layout {
@@ -777,8 +787,14 @@
       gap: var(--space-2) var(--space-4);
       margin: 0;
     }
-    .bye-alloc dt { color: var(--color-ink-muted); font-weight: 500; }
-    .bye-alloc dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .bye-alloc dt { color: var(--color-ink-muted); font-weight: 500; align-self: center; }
+    .bye-alloc dt label { cursor: pointer; }
+    .bye-alloc dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; align-self: center; }
+    .alloc-input { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--color-ink-muted); }
+    .alloc-input .num-input { width: 96px; color: var(--color-ink); }
+    .alloc-actions { display: flex; justify-content: flex-start; margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+    .btn-sm { min-height: 40px; padding: 0 var(--space-4); font-size: 14px; }
+    .lane-status.is-needed { color: #9A3412; font-weight: 600; }
 
     .btn-secondary {
       background: var(--color-surface);
@@ -1221,6 +1237,19 @@
     </div>
   </dialog>
 
+  <!-- Edit / restore a BYE or forfeit allocation for one round -->
+  <dialog class="modal" id="allocDialog" aria-labelledby="allocDialogTitle" aria-describedby="allocDialogDesc">
+    <div class="modal-body">
+      <h2 id="allocDialogTitle">Edit the BYE allocation?</h2>
+      <p id="allocDialogDesc"></p>
+      <form method="dialog" class="modal-actions">
+        <button class="btn btn-secondary" value="cancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="confirmAllocBtn">Edit values</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/tournament-file.js"></script>
   <script>
     // ---------- Copy table as image ----------
     // Draws the table as it appears on screen onto a canvas (no outside libraries) and copies
@@ -1646,25 +1675,19 @@
         return t;
       }
 
-      // Winner of a lane: more board points; if level, the Step 3 tiebreaks that can be
-      // compared within one match (board wins, set wins, raw score), in order. null = still level.
+      // Winner of a lane: the hall with more board wins (a drawn board counts half each).
+      // Round points are decided by board wins only, in every game; the Step 3 tiebreaks
+      // (set wins, raw score, …) only rank halls in the standings. Level = null, a drawn round.
       function decideLane(t, boards) {
         const tot = laneTotals(boards);
         if (tot.a.points !== tot.b.points) {
-          return { winner: tot.a.points > tot.b.points ? 'A' : 'B', decidedBy: 'Board points', totals: tot };
-        }
-        const levels = Array.isArray(t.tiebreaks) ? t.tiebreaks : [];
-        for (let i = 0; i < levels.length; i++) {
-          const l = levels[i];
-          const key = l.type === 'board_wins' ? 'wins' : l.type === 'set_wins' ? 'legs' : l.type === 'remaining_score' ? 'raw' : null;
-          if (!key || tot.a[key] === tot.b[key]) continue;
-          const aBetter = l.order === 'asc' ? tot.a[key] < tot.b[key] : tot.a[key] > tot.b[key];
-          return { winner: aBetter ? 'A' : 'B', decidedBy: l.name, totals: tot };
+          return { winner: tot.a.points > tot.b.points ? 'A' : 'B', decidedBy: 'Board wins', totals: tot };
         }
         return { winner: null, decidedBy: null, totals: tot };
       }
 
-      // What the BYE hall receives this round (Step 4 BYE allocation).
+      // What the BYE hall receives under the Step 4 BYE allocation. A blank Step 4 raw score is
+      // null: it is then entered on this page for each BYE or forfeit.
       function byeAllocation(t) {
         const s = t.scoring || {};
         const total = boardsPerMatch(t);
@@ -1675,8 +1698,34 @@
           boardWins: boardWins,
           boardsLost: Math.max(total - boardWins, 0),
           setWins: num(s.bye_set_wins, 0),
-          rawScore: num(s.bye_raw_score, 0)
+          rawScore: typeof s.bye_raw_score === 'number' && isFinite(s.bye_raw_score) ? s.bye_raw_score : null
         };
+      }
+
+      // What a BYE hall ('bye') or a forfeit lane's winner (its table number as text) receives in a
+      // round: the Step 4 values, plus what was entered on this page (round.byeOverrides[key]) —
+      // a blank Step 4 raw score, or every value once "Edit BYE allocation" was confirmed.
+      function allocFor(t, round, key) {
+        const base = byeAllocation(t);
+        const total = boardsPerMatch(t);
+        const o = round && round.byeOverrides && round.byeOverrides[key];
+        const edited = !!(o && o.edited);
+        function pick(k) {
+          const fromPage = edited || (k === 'rawScore' && base.rawScore === null);
+          if (!o || !fromPage) return base[k];
+          return typeof o[k] === 'number' && isFinite(o[k]) ? o[k] : null;
+        }
+        const a = { roundPoints: pick('roundPoints'), boardWins: pick('boardWins'), setWins: pick('setWins'),
+                    rawScore: pick('rawScore'), edited: edited };
+        if (a.boardWins !== null) a.boardWins = Math.min(a.boardWins, total);
+        a.boardsLost = a.boardWins === null ? null : Math.max(total - a.boardWins, 0);
+        return a;
+      }
+
+      // Every value this tournament uses is filled in.
+      function allocComplete(a, fields) {
+        const ok = function (v) { return typeof v === 'number'; };
+        return ok(a.roundPoints) && ok(a.boardWins) && (!fields.legs || ok(a.setWins)) && (!fields.raw || ok(a.rawScore));
       }
 
       function renderTable(t) {
@@ -1696,8 +1745,11 @@
         pairings.forEach(function (p, i) {
           const lane = laneLabel(i + 1);
           if (p.forfeit) {
-            // Opponent withdrew / DQ: the remaining hall gets BYE points. Nothing to enter.
-            complete++;
+            // Opponent withdrew / DQ: the remaining hall gets the BYE allocation (a blank Step 4
+            // raw score is entered here, and the values can be edited for this round).
+            const alloc = allocFor(t, round, String(p.table));
+            const allocDone = allocComplete(alloc, fields);
+            if (allocDone) complete++;
             const winner = p.forfeit.side === 'A' ? p.hallB : p.hallA;
             const loser = p.forfeit.side === 'A' ? p.hallA : p.hallB;
             const tr = document.createElement('tr');
@@ -1720,8 +1772,8 @@
               '. ' + winner.name + ' receives BYE points. View details.');
             scoreTd.appendChild(btn);
             const st = document.createElement('span');
-            st.className = 'lane-status';
-            st.textContent = 'BYE points to ' + winner.name;
+            st.className = 'lane-status' + (allocDone ? '' : ' is-needed');
+            st.textContent = allocDone ? 'BYE points to ' + winner.name + (alloc.edited ? ' (edited)' : '') : 'Needs ' + allocMissing(alloc, fields);
             scoreTd.appendChild(st);
             const aTd = nameCell(p.hallA.name), bTd = nameCell(p.hallB.name);
             const tag = document.createElement('span');
@@ -1770,9 +1822,11 @@
           rowsEl.appendChild(tr);
         });
 
-        // BYE hall: shows its BYE allocation as a score; click to view the details (read-only).
+        // BYE hall: shows its BYE allocation as a score; click to view (or fill in / edit) the details.
+        let byeDone = true;
         if (round.bye) {
-          const bye = byeAllocation(t);
+          const bye = allocFor(t, round, 'bye');
+          byeDone = allocComplete(bye, fields);
           const tr = document.createElement('tr');
           tr.className = 'lane-row bye-row' + (openTable === BYE_TABLE ? ' is-selected' : '');
           tr.dataset.table = String(BYE_TABLE);
@@ -1784,13 +1838,14 @@
           btn.type = 'button';
           btn.className = 'score-btn is-bye';
           btn.dataset.table = String(BYE_TABLE);
-          btn.textContent = fmt(bye.boardWins) + ':' + fmt(bye.boardsLost);
-          btn.setAttribute('aria-label', round.bye.name + ' has a BYE: credited ' + fmt(bye.boardWins) + ' board wins and ' +
-            bye.roundPoints + ' round points. View BYE allocation.');
+          btn.textContent = bye.boardWins === null ? '-:-' : fmt(bye.boardWins) + ':' + fmt(bye.boardsLost);
+          btn.setAttribute('aria-label', round.bye.name + ' has a BYE' +
+            (byeDone ? ': credited ' + fmt(bye.boardWins) + ' board wins and ' + fmtPts(bye.roundPoints) + ' round points. View BYE allocation.'
+                     : '. ' + allocMissing(bye, fields) + ' still to enter. Open the BYE allocation.'));
           scoreTd.appendChild(btn);
           const st = document.createElement('span');
-          st.className = 'lane-status';
-          st.textContent = 'BYE allocation';
+          st.className = 'lane-status' + (byeDone ? '' : ' is-needed');
+          st.textContent = byeDone ? 'BYE allocation' + (bye.edited ? ' (edited)' : '') : 'Needs ' + allocMissing(bye, fields);
           scoreTd.appendChild(st);
           const opp = document.createElement('td');
           const tag = document.createElement('span');
@@ -1803,7 +1858,17 @@
 
         progressEl.textContent = complete + ' of ' + pairings.length + ' lanes complete · ' + total + ' boards per lane' +
           (readOnly ? ' · Read-only' : '');
-        updateCommitBar(t, round, pairings, complete);
+        updateCommitBar(t, round, pairings, complete, byeDone);
+      }
+
+      // What's still missing from a BYE / forfeit allocation, e.g. "Total Score".
+      function allocMissing(a, fields) {
+        const missing = [];
+        if (typeof a.roundPoints !== 'number') missing.push('round points');
+        if (typeof a.boardWins !== 'number') missing.push('board wins');
+        if (fields.legs && typeof a.setWins !== 'number') missing.push(fields.legs.label);
+        if (fields.raw && typeof a.rawScore !== 'number') missing.push(fields.raw.label);
+        return missing.join(', ');
       }
 
       function render() {
@@ -1943,114 +2008,303 @@
         if (target) target.focus({ preventScroll: window.innerWidth >= 1000 });
       }
 
-      // BYE hall: show what it's credited with under the Step 4 rules. Always read-only.
-      // Forfeit lane: the remaining hall's BYE allocation, read-only.
-      function openForfeit(table) {
-        const t = loadTournament();
-        const round = roundData(t);
-        const p = round && (round.pairings || []).find(function (x) { return x.table === table; });
-        if (!p || !p.forfeit) return;
-        const fields = boardFields(t);
-        const bye = byeAllocation(t);
-        const total = boardsPerMatch(t);
-        const winner = p.forfeit.side === 'A' ? p.hallB : p.hallA;
-        const loser = p.forfeit.side === 'A' ? p.hallA : p.hallB;
-        const idx = round.pairings.indexOf(p);
+      // ----- BYE / forfeit allocation panel -----
+      // Shows what the BYE hall (or a forfeit lane's winner) receives this round. Values come from
+      // Step 4. A blank Step 4 raw score is typed in here; "Edit BYE allocation" (after a
+      // confirmation) lets every value be changed for this round only.
 
-        openTable = table;
-        draft = null;
-        document.getElementById('laneStep').textContent = 'Lane ' + laneLabel(idx + 1) + ' \u00b7 Forfeit';
-        document.getElementById('laneTitle').textContent = p.hallA.name + ' vs ' + p.hallB.name;
-        document.getElementById('laneNameA').textContent = p.hallA.name;
-        document.getElementById('laneNameB').textContent = p.hallB.name;
-        document.getElementById('laneScore').textContent = 'Forfeit';
-        document.getElementById('laneCount').textContent = winner.name + ' receives the BYE allocation';
-        const note = document.getElementById('laneReadOnly');
-        note.hidden = false;
-        note.textContent = loser.name + (p.forfeit.kind === 'dq' ? ' was disqualified' : ' withdrew') +
-          ', so no scores are entered for this lane. These values come from the Step 4 BYE allocation.';
-        document.getElementById('laneNext').hidden = true;
-        document.getElementById('laneDone').textContent = 'Close';
+      let openAllocKey = null;   // 'bye' or a forfeit lane's table number (as text) while its panel is open
 
-        const rows = [
-          ['Winner', winner.name],
-          ['Round points', String(bye.roundPoints)],
-          ['Board wins', fmt(bye.boardWins) + ' of ' + total]
-        ];
-        if (fields.legs) rows.push([fields.legs.label, String(bye.setWins)]);
-        if (fields.raw) rows.push([fields.raw.label, String(bye.rawScore)]);
-        boardList.innerHTML = '';
-        const box = document.createElement('div');
-        box.className = 'board bye-alloc';
-        const dl = document.createElement('dl');
-        rows.forEach(function (r) {
-          const dt = document.createElement('dt');
-          const dd = document.createElement('dd');
-          dt.textContent = r[0];
-          dd.textContent = r[1];
-          dl.append(dt, dd);
-        });
-        box.appendChild(dl);
-        boardList.appendChild(box);
-
-        laneEmpty.hidden = true;
-        laneEditor.hidden = false;
-        panel.classList.add('is-open', 'is-readonly');
-        backdrop.hidden = false;
-        markSelected();
-        document.getElementById('laneTitle').focus({ preventScroll: window.innerWidth >= 1000 });
+      function allocTarget(round, key) {
+        if (!round) return null;
+        if (key === 'bye') return round.bye ? { isBye: true, winner: round.bye } : null;
+        const pairings = round.pairings || [];
+        const idx = pairings.findIndex(function (x) { return String(x.table) === key; });
+        const p = idx === -1 ? null : pairings[idx];
+        if (!p || !p.forfeit) return null;
+        return {
+          isBye: false, pairing: p, lane: laneLabel(idx + 1),
+          winner: p.forfeit.side === 'A' ? p.hallB : p.hallA,
+          loser: p.forfeit.side === 'A' ? p.hallA : p.hallB
+        };
       }
 
-      function openBye() {
+      function allocScoreText(a) {
+        return a.boardWins === null ? '-:-' : fmt(a.boardWins) + ':' + fmt(a.boardsLost);
+      }
+
+      // Which values the panel shows, in order: [key, label, suffix].
+      function allocRows(t) {
+        const fields = boardFields(t);
+        const rows = [['roundPoints', 'Round points', ''], ['boardWins', 'Board wins', ' of ' + boardsPerMatch(t)]];
+        if (fields.legs) rows.push(['setWins', fields.legs.label, '']);
+        if (fields.raw) rows.push(['rawScore', fields.raw.label, '']);
+        return rows;
+      }
+
+      function allocValueText(v) { return v === null ? 'Not entered' : fmtPts(v); }
+
+      function renderAlloc() {
         const t = loadTournament();
         const round = roundData(t);
-        if (!round || !round.bye) return;
+        const key = openAllocKey;
+        const target = allocTarget(round, key);
+        if (!target) { closeLane(); return; }
         const fields = boardFields(t);
-        const bye = byeAllocation(t);
-        const total = boardsPerMatch(t);
+        const base = byeAllocation(t);
+        const alloc = allocFor(t, round, key);
+        const readOnly = isReadOnly(t);
+        const rawFromPage = !!fields.raw && base.rawScore === null;
+        function editable(k) { return !readOnly && (alloc.edited || (k === 'rawScore' && rawFromPage)); }
 
-        openTable = BYE_TABLE;
-        draft = null;
-        document.getElementById('laneStep').textContent = 'BYE';
-        document.getElementById('laneTitle').textContent = round.bye.name + ' – no opponent';
-        document.getElementById('laneNameA').textContent = round.bye.name;
-        document.getElementById('laneNameB').textContent = 'BYE';
-        document.getElementById('laneScore').textContent = fmt(bye.boardWins) + ':' + fmt(bye.boardsLost);
-        document.getElementById('laneCount').textContent = 'BYE allocation from Tournament Setup, Step 4';
+        document.getElementById('laneScore').textContent = target.isBye ? allocScoreText(alloc) : 'Forfeit';
+        document.getElementById('laneCount').textContent = alloc.edited
+          ? 'Edited for Round ' + currentRound + ' only'
+          : rawFromPage
+            ? 'BYE allocation from Step 4 · ' + fields.raw.label + ' entered here'
+            : 'BYE allocation from Tournament Setup, Step 4';
+
+        const why = target.isBye ? '' : target.loser.name + (target.pairing.forfeit.kind === 'dq' ? ' was disqualified' : ' withdrew') +
+          ', so ' + target.winner.name + ' receives the BYE allocation. ';
         const note = document.getElementById('laneReadOnly');
         note.hidden = false;
-        note.textContent = 'A BYE is scored by the tournament rules, so these values can’t be edited.';
-        document.getElementById('laneNext').hidden = true;
-        document.getElementById('laneDone').textContent = 'Close';
-
-        const rows = [
-          ['Round points', String(bye.roundPoints)],
-          ['Board wins', fmt(bye.boardWins) + ' of ' + total]
-        ];
-        if (fields.legs) rows.push([fields.legs.label, String(bye.setWins)]);
-        if (fields.raw) rows.push([fields.raw.label, String(bye.rawScore)]);
+        if (readOnly) {
+          note.textContent = why + 'Round ' + currentRound + (round.committed ? ' is committed' : ' is finished') +
+            ', so these values can’t be changed.' + (alloc.edited ? ' They were edited for this round.' : '');
+        } else if (alloc.edited) {
+          note.textContent = why + 'These values apply to Round ' + currentRound + ' only. Step 4 and other rounds are unchanged.';
+        } else if (rawFromPage) {
+          note.textContent = why + target.winner.name + ' still plays for its score: enter its ' + fields.raw.label +
+            ' for this round. The other values come from Step 4.';
+        } else {
+          note.textContent = why + (target.isBye ? 'A BYE is scored by the Step 4 rules. ' : '') +
+            'Edit these values only if the game’s rules need something different for this round.';
+        }
 
         boardList.innerHTML = '';
         const box = document.createElement('div');
         box.className = 'board bye-alloc';
         const dl = document.createElement('dl');
-        rows.forEach(function (r) {
+        function addRow(label, content) {
           const dt = document.createElement('dt');
           const dd = document.createElement('dd');
-          dt.textContent = r[0];      // tiebreak labels may be user-typed: text only
-          dd.textContent = r[1];
+          dt.textContent = label;      // tiebreak labels may be user-typed: text only
+          if (typeof content === 'string') dd.textContent = content; else dd.appendChild(content);
           dl.append(dt, dd);
+          return dt;
+        }
+        if (!target.isBye) addRow('Winner', target.winner.name);
+        let firstInput = null;
+        allocRows(t).forEach(function (r) {
+          const k = r[0];
+          if (!editable(k)) { addRow(r[1], allocValueText(alloc[k]) + (alloc[k] === null ? '' : r[2])); return; }
+          const wrap = document.createElement('span');
+          wrap.className = 'alloc-input';
+          const input = document.createElement('input');
+          input.className = 'num-input';
+          input.type = 'number';
+          input.inputMode = 'decimal';
+          input.step = 'any';
+          input.id = 'alloc-' + k;
+          input.dataset.alloc = k;
+          input.setAttribute('aria-describedby', 'allocError');
+          if (alloc[k] !== null) input.value = String(alloc[k]);
+          wrap.appendChild(input);
+          if (r[2]) wrap.append(r[2]);
+          const dt = addRow('', wrap);
+          const label = document.createElement('label');
+          label.htmlFor = input.id;
+          label.textContent = r[1];
+          dt.appendChild(label);
+          if (!firstInput) firstInput = input;
         });
         box.appendChild(dl);
+        const err = document.createElement('p');
+        err.className = 'board-error';
+        err.id = 'allocError';
+        err.setAttribute('role', 'alert');
+        err.hidden = true;
+        box.appendChild(err);
+
+        if (!readOnly) {
+          const actions = document.createElement('div');
+          actions.className = 'alloc-actions';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-secondary btn-sm';
+          btn.id = alloc.edited ? 'allocResetBtn' : 'allocEditBtn';
+          btn.textContent = alloc.edited ? 'Restore Step 4 values' : 'Edit BYE allocation';
+          btn.setAttribute('aria-haspopup', 'dialog');
+          actions.appendChild(btn);
+          box.appendChild(actions);
+        }
         boardList.appendChild(box);
+
+        const anyEditable = allocRows(t).some(function (r) { return editable(r[0]); });
+        panel.classList.toggle('is-readonly', !anyEditable);
+        document.getElementById('laneDone').textContent = anyEditable ? 'Done' : 'Close';
+        return firstInput;
+      }
+
+      function openAlloc(key) {
+        const t = loadTournament();
+        const round = roundData(t);
+        const target = allocTarget(round, key);
+        if (!target) return;
+        openAllocKey = key;
+        openTable = target.isBye ? BYE_TABLE : target.pairing.table;
+        draft = null;
+        if (target.isBye) {
+          document.getElementById('laneStep').textContent = 'BYE';
+          document.getElementById('laneTitle').textContent = target.winner.name + ' – no opponent';
+          document.getElementById('laneNameA').textContent = target.winner.name;
+          document.getElementById('laneNameB').textContent = 'BYE';
+        } else {
+          document.getElementById('laneStep').textContent = 'Lane ' + target.lane + ' \u00b7 Forfeit';
+          document.getElementById('laneTitle').textContent = target.pairing.hallA.name + ' vs ' + target.pairing.hallB.name;
+          document.getElementById('laneNameA').textContent = target.pairing.hallA.name;
+          document.getElementById('laneNameB').textContent = target.pairing.hallB.name;
+        }
+        document.getElementById('laneNext').hidden = true;
+        renderAlloc();
 
         laneEmpty.hidden = true;
         laneEditor.hidden = false;
-        panel.classList.add('is-open', 'is-readonly');
+        panel.classList.add('is-open');
         backdrop.hidden = false;
         markSelected();
         document.getElementById('laneTitle').focus({ preventScroll: window.innerWidth >= 1000 });
       }
+
+      function openForfeit(table) { openAlloc(String(table)); }
+      function openBye() { openAlloc('bye'); }
+
+      // Save this round's override for the open BYE / forfeit (null removes it).
+      function saveAllocOverride(override) {
+        const t = loadTournament();
+        if (isReadOnly(t)) return false;
+        const key = openAllocKey;
+        const updated = rounds(t).map(function (r) {
+          if (r.round !== currentRound) return r;
+          const all = Object.assign({}, r.byeOverrides || {});
+          if (override) all[key] = override; else delete all[key];
+          return Object.assign({}, r, { byeOverrides: all, resultsSavedAt: new Date().toISOString() });
+        });
+        if (!saveTournament({ rounds: updated })) return false;
+        renderTable(loadTournament());
+        markSelected();
+        return true;
+      }
+
+      // Typing in an allocation box: check it, then save straight away.
+      function syncAlloc(input) {
+        const t = loadTournament();
+        const round = roundData(t);
+        const total = boardsPerMatch(t);
+        const k = input.dataset.alloc;
+        const v = input.value.trim();
+        let n = v === '' ? null : Number(v);
+        let error = '';
+        if (input.validity && input.validity.badInput) { error = 'Enter a number.'; n = null; }
+        else if (n !== null && !isFinite(n)) { error = 'Enter a number.'; n = null; }
+        else if (n !== null && k === 'roundPoints' && !(n >= 0 && n <= 100 && Number.isInteger(n * 2))) {
+          error = 'Round points must be whole or half points from 0 to 100 (for example 1 or 1.5).'; n = null;
+        } else if (n !== null && k === 'boardWins' && !(n >= 0 && n <= total && Number.isInteger(n * 2))) {
+          error = 'Board wins must be from 0 to ' + total + ', in whole or half boards.'; n = null;
+        } else if (n !== null && k === 'setWins' && n < 0) {
+          error = 'Enter 0 or more.'; n = null;
+        }
+        if (error) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+        const errEl = document.getElementById('allocError');
+        errEl.textContent = error ? error + ' This value isn’t saved.' : '';
+        errEl.hidden = !error;
+
+        const existing = (round.byeOverrides && round.byeOverrides[openAllocKey]) || {};
+        const override = Object.assign({}, existing);
+        override[k] = n;
+        const ok = saveAllocOverride(override);
+        const a = allocFor(loadTournament(), roundData(loadTournament()), openAllocKey);
+        if (allocTarget(round, openAllocKey).isBye) document.getElementById('laneScore').textContent = allocScoreText(a);
+        const countEl = document.getElementById('laneCount');
+        countEl.textContent = countEl.textContent.replace(/ · (Saved|Not saved.*)$/, '') + (ok ? ' · Saved' : ' · Not saved: browser storage is blocked');
+      }
+
+      // Edit / restore, each behind a confirmation.
+      const allocDialog = document.getElementById('allocDialog');
+      let allocDialogMode = null;   // 'edit' | 'reset'
+
+      function allocSummary(t, a) {
+        const fields = boardFields(t);
+        const rp = a.roundPoints === null ? 0 : a.roundPoints;
+        const parts = [fmtPts(rp) + (rp === 1 ? ' round point' : ' round points'),
+                       (a.boardWins === null ? '–' : fmt(a.boardWins)) + ' of ' + boardsPerMatch(t) + ' board wins'];
+        if (fields.legs) parts.push(allocValueText(a.setWins) + ' ' + fields.legs.label.toLowerCase());
+        if (fields.raw) parts.push(fields.raw.label + ' ' + (a.rawScore === null ? 'entered each round' : fmtPts(a.rawScore)));
+        return parts.join(', ');
+      }
+
+      function openAllocDialog(mode) {
+        const t = loadTournament();
+        const round = roundData(t);
+        const target = allocTarget(round, openAllocKey);
+        if (!target) return;
+        allocDialogMode = mode;
+        const who = target.winner.name;
+        const what = target.isBye ? 'the BYE allocation' : 'the forfeit allocation for Lane ' + target.lane;
+        if (mode === 'edit') {
+          document.getElementById('allocDialogTitle').textContent = 'Edit ' + what + '?';
+          document.getElementById('allocDialogDesc').textContent =
+            who + ' normally receives the Step 4 BYE allocation (' + allocSummary(t, byeAllocation(t)) + '). ' +
+            'Editing changes what ' + who + ' receives in Round ' + currentRound + ' only; Step 4 and other rounds stay the same. ' +
+            'Only do this when the game’s rules require it, for example when a hall without an opponent still plays for its own score.';
+          document.getElementById('confirmAllocBtn').textContent = 'Edit values';
+        } else {
+          document.getElementById('allocDialogTitle').textContent = 'Restore the Step 4 values?';
+          document.getElementById('allocDialogDesc').textContent =
+            'The values edited for Round ' + currentRound + ' are discarded and ' + who + ' receives the Step 4 BYE allocation again (' +
+            allocSummary(t, byeAllocation(t)) + ').' +
+            (byeAllocation(t).rawScore === null && boardFields(t).raw ? ' The ' + boardFields(t).raw.label + ' entered here is kept.' : '');
+          document.getElementById('confirmAllocBtn').textContent = 'Restore Step 4 values';
+        }
+        if (typeof allocDialog.showModal === 'function') allocDialog.showModal();
+        else allocDialog.setAttribute('open', '');
+      }
+
+      document.getElementById('confirmAllocBtn').addEventListener('click', function () {
+        const t = loadTournament();
+        const round = roundData(t);
+        const base = byeAllocation(t);
+        const current = allocFor(t, round, openAllocKey);
+        let override;
+        if (allocDialogMode === 'edit') {
+          // Start from what the hall receives now, then let every value be changed.
+          override = { edited: true, roundPoints: current.roundPoints, boardWins: current.boardWins,
+                       setWins: current.setWins, rawScore: current.rawScore };
+        } else {
+          // Keep a raw score typed in for a blank Step 4 value; drop everything else.
+          override = base.rawScore === null && current.rawScore !== null ? { rawScore: current.rawScore } : null;
+        }
+        allocDialog.close();
+        if (!saveAllocOverride(override)) {
+          saveStatus.classList.add('is-error');
+          saveStatus.textContent = 'Couldn’t save in this browser. Check that site storage is allowed, then try again.';
+          return;
+        }
+        const first = renderAlloc();
+        const focusEl = (allocDialogMode === 'edit' && first) || document.getElementById('laneTitle');
+        focusEl.focus({ preventScroll: window.innerWidth >= 1000 });
+      });
+
+      allocDialog.addEventListener('click', function (e) { if (e.target === allocDialog) allocDialog.close(); });
+
+      boardList.addEventListener('click', function (e) {
+        if (e.target.id === 'allocEditBtn') openAllocDialog('edit');
+        else if (e.target.id === 'allocResetBtn') openAllocDialog('reset');
+      });
+
+      boardList.addEventListener('input', function (e) {
+        if (e.target.dataset && e.target.dataset.alloc) syncAlloc(e.target);
+      });
 
       function markSelected() {
         rowsEl.querySelectorAll('.lane-row').forEach(function (r) {
@@ -2061,6 +2315,7 @@
       function closeLane() {
         const wasTable = openTable;
         openTable = null;
+        openAllocKey = null;
         draft = null;
         laneEditor.hidden = true;
         laneEmpty.hidden = false;
@@ -2190,7 +2445,7 @@
       backdrop.addEventListener('click', closeLane);
 
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && openTable !== null) closeLane();
+        if (e.key === 'Escape' && openTable !== null && !document.querySelector('dialog[open]')) closeLane();
       });
 
       // Clicking anywhere on a lane row opens it (any half-entered lane is already saved).
@@ -2220,7 +2475,7 @@
         } catch (e) { return d.toLocaleString(); }
       }
 
-      function updateCommitBar(t, round, pairings, complete) {
+      function updateCommitBar(t, round, pairings, complete, byeDone) {
         const list = rounds(t);
         const latest = Math.max.apply(null, list.map(function (r) { return r.round; }));
         // Earlier rounds: nothing to commit here.
@@ -2244,11 +2499,13 @@
 
         commitBtn.hidden = false;
         const left = pairings.length - complete;
-        commitBtn.disabled = left > 0;
-        commitHint.className = 'commit-hint' + (left === 0 ? ' is-done' : '');
-        commitHint.textContent = left === 0
-          ? 'All lanes are complete.'
-          : left + (left === 1 ? ' lane' : ' lanes') + ' still to complete before results can be committed.';
+        const byeLeft = byeDone === false;
+        commitBtn.disabled = left > 0 || byeLeft;
+        commitHint.className = 'commit-hint' + (left === 0 && !byeLeft ? ' is-done' : '');
+        const todo = [];
+        if (left > 0) todo.push(left + (left === 1 ? ' lane' : ' lanes') + ' still to complete');
+        if (byeLeft) todo.push((left > 0 ? 'the' : 'The') + ' BYE still needs its values');
+        commitHint.textContent = todo.length ? todo.join(' and ') + ' before results can be committed.' : 'All lanes are complete.';
       }
 
       function laneLine(label, text) {
@@ -2258,7 +2515,7 @@
         return span;
       }
 
-      // Build the confirmation list; lanes still level after every tiebreak get a winner picker.
+      // Build the confirmation list; a lane level on board wins is a drawn round.
       let pendingDecisions = [];
       function openCommitDialog() {
         const t = loadTournament();
@@ -2276,11 +2533,11 @@
 
         round.pairings.forEach(function (p, i) {
           if (p.forfeit) {
-            const bye = byeAllocation(t);
+            const bye = allocFor(t, round, String(p.table));
             const winSide = p.forfeit.side === 'A' ? 'B' : 'A';
-            const won = { points: bye.boardWins, wins: bye.boardWins, legs: bye.setWins, raw: bye.rawScore };
+            const won = { points: bye.boardWins || 0, wins: bye.boardWins || 0, legs: bye.setWins || 0, raw: bye.rawScore || 0 };
             const lost = { points: 0, wins: 0, legs: 0, raw: 0 };
-            pendingDecisions.push({ table: p.table, winner: winSide, decidedBy: 'Forfeit', forfeit: true,
+            pendingDecisions.push({ table: p.table, winner: winSide, decidedBy: 'Forfeit', forfeit: true, roundPoints: bye.roundPoints || 0,
                                     totals: { a: winSide === 'A' ? won : lost, b: winSide === 'B' ? won : lost } });
             const li = document.createElement('li');
             const badge = document.createElement('span');
@@ -2290,7 +2547,7 @@
             w.className = 'commit-winner';
             const strong = document.createElement('strong');
             strong.textContent = winSide === 'A' ? p.hallA.name : p.hallB.name;
-            w.append(strong, ' wins by forfeit and receives BYE points');
+            w.append(strong, ' wins by forfeit and receives ' + (bye.edited ? 'edited ' : '') + 'BYE points: ' + allocSummary(t, bye));
             li.append(badge, laneLine('commit-match', p.hallA.name + '  vs  ' + p.hallB.name +
               ' (' + (p.forfeit.side === 'A' ? p.hallA.name : p.hallB.name) + (p.forfeit.kind === 'dq' ? ' DQ' : ' withdrew') + ')'), w);
             commitList.appendChild(li);
@@ -2298,7 +2555,7 @@
           }
           const boards = lanesBoards(round, p.table, total);
           const d = decideLane(t, boards);
-          // Level on board points and every tiebreak: a drawn round, half the win points each.
+          // Level on board wins: a drawn round, half the win points each.
           pendingDecisions.push({ table: p.table, winner: d.winner, draw: !d.winner,
                                   decidedBy: d.winner ? d.decidedBy : 'Draw', totals: d.totals });
 
@@ -2313,15 +2570,31 @@
           if (d.winner) {
             const strong = document.createElement('strong');
             strong.textContent = (d.winner === 'A' ? p.hallA.name : p.hallB.name);
-            w.append(strong, ' wins' + (d.decidedBy !== 'Board points' ? ' on ' + d.decidedBy : ''));
+            w.append(strong, ' wins');
           } else {
             const strong = document.createElement('strong');
             strong.textContent = 'Drawn round';
-            w.append(strong, ': level after all tiebreaks, so each hall receives ' + fmtPts(ppw / 2) + ' round points');
+            w.append(strong, ': level on board wins, so each hall receives ' + fmtPts(ppw / 2) + ' round points');
           }
           li.appendChild(w);
           commitList.appendChild(li);
         });
+
+        // The BYE hall's allocation, so an edited one is visible before it is committed.
+        if (round.bye) {
+          const a = allocFor(t, round, 'bye');
+          const li = document.createElement('li');
+          const badge = document.createElement('span');
+          badge.className = 'table-no commit-lane';
+          badge.textContent = '–';
+          const w = document.createElement('span');
+          w.className = 'commit-winner';
+          const strong = document.createElement('strong');
+          strong.textContent = round.bye.name;
+          w.append(strong, ' receives ' + (a.edited ? 'the edited' : 'the') + ' BYE allocation: ' + allocSummary(t, a));
+          li.append(badge, laneLine('commit-match', round.bye.name + '  BYE'), w);
+          commitList.appendChild(li);
+        }
 
         if (typeof commitDialog.showModal === 'function') commitDialog.showModal();
         else commitDialog.setAttribute('open', '');
@@ -2336,12 +2609,21 @@
         const now = new Date().toISOString();
         const updated = rounds(t).map(function (r) {
           if (r.round !== currentRound) return r;
-          return Object.assign({}, r, {
+          const extra = {};
+          // What the BYE hall received this round (Step 4 values or the ones entered here).
+          if (r.bye) {
+            const b = allocFor(t, r, 'bye');
+            extra.byeResult = { roundPoints: b.roundPoints || 0, boardWins: b.boardWins || 0, setWins: b.setWins || 0,
+                                rawScore: b.rawScore || 0, edited: b.edited };
+          }
+          return Object.assign({}, r, extra, {
             committed: true,
             committedAt: now,
             // Per-lane outcome and totals: the Pairing page turns these into each hall's history.
             outcomes: pendingDecisions.map(function (d) {
-              return { table: d.table, winner: d.winner, draw: !!d.draw, decidedBy: d.decidedBy, forfeit: !!d.forfeit, a: d.totals.a, b: d.totals.b };
+              const o = { table: d.table, winner: d.winner, draw: !!d.draw, decidedBy: d.decidedBy, forfeit: !!d.forfeit, a: d.totals.a, b: d.totals.b };
+              if (d.forfeit) o.roundPoints = d.roundPoints;
+              return o;
             })
           });
         });
@@ -2350,6 +2632,8 @@
           commitError.hidden = false;
           return;
         }
+        // Auto-save the committed round into the .json save file (and the server copy).
+        if (window.TournamentFile) TournamentFile.save('Round ' + currentRound + ' results committed');
         commitDialog.close();
         if (openTable !== null) closeLane();
         renderTable(loadTournament());

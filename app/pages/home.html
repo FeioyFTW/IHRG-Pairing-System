@@ -206,7 +206,7 @@
       border-color: var(--color-primary-hover);
     }
 
-    /* ---------- "Coming soon" status ---------- */
+    /* ---------- Load status ---------- */
     .status-slot {
       min-height: 44px;          /* reserved so the message never shifts the layout */
       margin-top: var(--space-4);
@@ -237,6 +237,68 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    .status.is-error {
+      background: #FBE9E7;
+      color: #9F1F15;
+      border-radius: 10px;
+      max-width: 560px;
+      text-align: left;
+    }
+
+    /* Copy saved on the server (shown when this browser has no tournament) */
+    .server-copy {
+      margin: var(--space-2, 8px) auto 0;
+      max-width: 560px;
+      color: var(--color-ink-muted);
+      font-size: 15px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .server-copy strong { color: var(--color-ink); font-weight: 600; }
+    .link-btn {
+      padding: 4px 2px;
+      border: 0;
+      background: none;
+      color: var(--color-primary);
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .link-btn:hover { color: var(--color-primary-hover); }
+    .link-btn:focus-visible, .btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+    /* "Replace the current tournament?" dialog */
+    .modal {
+      width: min(520px, calc(100% - 32px));
+      padding: 0;
+      border: 1px solid #DDD7CD;
+      border-radius: 14px;
+      background: var(--color-surface);
+      color: var(--color-ink);
+      box-shadow: 0 24px 60px -16px rgba(28, 34, 48, 0.4);
+      text-align: left;
+    }
+    .modal::backdrop { background: rgba(28, 34, 48, 0.5); }
+    .modal-body { padding: 24px; }
+    .modal h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 600; font-size: 1.375rem; line-height: 1.25; }
+    .modal p { margin: 0; color: var(--color-ink-muted); font-size: 15px; line-height: 1.5; }
+    .modal-summary {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      margin: 16px 0 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #F4F1EB;
+      font-size: 15px;
+    }
+    .modal-summary dt { color: var(--color-ink-muted); font-weight: 600; }
+    .modal-summary dd { margin: 0; overflow-wrap: anywhere; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+    .modal .btn { min-height: 44px; font-size: 15px; }
 
     /* ---------- Entrance ---------- */
     .reveal {
@@ -287,9 +349,28 @@
       <div class="status-slot">
         <p class="status" id="loadStatus" role="status" aria-live="polite"></p>
       </div>
+
+      <p class="server-copy" id="serverCopy" hidden>
+        Last saved on this server: <strong id="serverCopyName"></strong> <span id="serverCopyMeta"></span>
+        <button class="link-btn" type="button" id="resumeServerBtn">Resume it</button>
+      </p>
     </div>
   </main>
 
+  <!-- Confirm before a loaded tournament replaces the one in progress in this browser -->
+  <dialog class="modal" id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceDesc">
+    <div class="modal-body">
+      <h2 id="replaceTitle">Replace the current tournament?</h2>
+      <p id="replaceDesc">This browser has another tournament in progress. Loading replaces it here. Its .json save file, if it has one, is kept.</p>
+      <dl class="modal-summary" id="replaceSummary"></dl>
+      <form method="dialog" class="modal-actions">
+        <button class="btn btn-secondary" value="cancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="confirmReplaceBtn">Load this tournament</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/tournament-file.js"></script>
   <script>
     // If a tournament has already been set up and started, the main button resumes it instead.
     (function () {
@@ -307,30 +388,136 @@
       btn.querySelector('svg').innerHTML = '<path d="M7 4.5v15l12-7.5z"/>';
     })();
 
-    // "Load previous tournament" is not implemented yet: show a "Coming soon" notice and do nothing else.
+    // "Load previous tournament": open a .json tournament file (saved from Tournament Setup) and
+    // resume it. The file becomes the save file again, so later saves go back into it.
     (function () {
+      const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
+      const CUSTOM_GAME = 'Customize settings';
+      const TF = window.TournamentFile;
       const btn = document.getElementById('loadTournamentBtn');
       const status = document.getElementById('loadStatus');
-      let showTimer = null;
-      let hideTimer = null;
-      let clearTimer = null;
+      const dialog = document.getElementById('replaceDialog');
+      const summary = document.getElementById('replaceSummary');
+      let pending = null;
 
-      btn.addEventListener('click', function () {
-        clearTimeout(showTimer);
-        clearTimeout(hideTimer);
-        clearTimeout(clearTimer);
-        // Clear first, then set after a short delay so screen readers re-announce on repeated clicks.
+      function currentTournament() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const t = raw ? JSON.parse(raw) : null;
+          return t && typeof t === 'object' ? t : null;
+        } catch (e) { return null; }
+      }
+
+      function setStatus(text, isError) {
+        status.classList.toggle('is-error', !!isError);
         status.textContent = '';
         status.classList.remove('is-visible');
-        showTimer = setTimeout(function () {
-          status.textContent = 'Coming soon: loading a previous tournament isn’t available yet.';
+        if (!text) return;
+        setTimeout(function () {
+          status.textContent = text;
           status.classList.add('is-visible');
         }, 50);
-        hideTimer = setTimeout(function () {
-          status.classList.remove('is-visible');
-          clearTimer = setTimeout(function () { status.textContent = ''; }, 200);
-        }, 4000);
+      }
+
+      function gameName(t) {
+        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
+        return t.selectedGame || 'no game chosen';
+      }
+
+      // "Othello · 8 halls · Round 3 results committed"
+      function describe(t) {
+        const rounds = Array.isArray(t.rounds) ? t.rounds.filter(function (r) { return r && typeof r.round === 'number'; }) : [];
+        const latest = rounds.reduce(function (a, r) { return !a || r.round > a.round ? r : a; }, null);
+        const halls = Array.isArray(t.selectedHalls) ? t.selectedHalls.length : 0;
+        const progress = t.status !== 'started' ? 'not started yet'
+          : !latest ? 'started, Round 1 not paired'
+          : 'Round ' + latest.round + (latest.committed ? ' results committed' : ' paired');
+        return gameName(t) + ' · ' + halls + ' halls · ' + progress;
+      }
+
+      function addRow(label, value) {
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = label;
+        dd.textContent = value;
+        summary.append(dt, dd);
+      }
+
+      async function load(opened, sourceLabel) {
+        if (!TF) return;
+        try {
+          await TF.adopt(opened);
+        } catch (e) {
+          setStatus('Couldn’t load the tournament in this browser: ' + (e && e.message ? e.message : e), true);
+          return;
+        }
+        const name = opened.state.tournamentName || 'The tournament';
+        TF.flash('Loaded “' + name + '” from ' + sourceLabel + '. ' +
+          (opened.handle ? 'Changes are saved back to “' + opened.name + '”.'
+                         : 'Choose a save file in Tournament Setup to keep saving it to a .json file.'));
+        window.location.href = opened.state.status === 'started' ? '/pairing' : '/setup';
+      }
+
+      // Ask first if another tournament is in progress here; the same tournament loads straight away.
+      function confirmThenLoad(opened, sourceLabel) {
+        const current = currentTournament();
+        const same = current && JSON.stringify(current) === JSON.stringify(opened.state);
+        if (!current || current.status !== 'started' || same || typeof dialog.showModal !== 'function') {
+          if (current && current.status === 'started' && !same && typeof dialog.showModal !== 'function' &&
+              !window.confirm('Replace the tournament in progress in this browser?')) return;
+          load(opened, sourceLabel);
+          return;
+        }
+        pending = { opened: opened, sourceLabel: sourceLabel };
+        summary.innerHTML = '';
+        addRow('In this browser', (current.tournamentName || 'Unnamed tournament') + ' — ' + describe(current));
+        addRow('Loading', (opened.state.tournamentName || 'Unnamed tournament') + ' — ' + describe(opened.state));
+        dialog.showModal();
+      }
+
+      document.getElementById('confirmReplaceBtn').addEventListener('click', function () {
+        dialog.close();
+        if (pending) load(pending.opened, pending.sourceLabel);
+        pending = null;
       });
+      dialog.addEventListener('close', function () { pending = null; });
+      dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+
+      btn.addEventListener('click', async function () {
+        setStatus('');
+        if (!TF) { setStatus('Loading isn’t available: the save script didn’t load. Reload the page.', true); return; }
+        let opened;
+        try {
+          opened = await TF.openFile();
+        } catch (e) {
+          setStatus((e && e.message ? e.message : 'That file couldn’t be opened.') + ' Choose a .json file saved from Tournament Setup.', true);
+          return;
+        }
+        if (!opened) return;   // cancelled
+        confirmThenLoad(opened, '“' + opened.name + '”');
+      });
+
+      // The copy saved on the server: offered when this browser has no tournament in progress
+      // (e.g. its storage was cleared).
+      (async function () {
+        if (!TF) return;
+        const current = currentTournament();
+        if (current && current.status === 'started') return;
+        const copy = await TF.serverCopy();
+        if (!copy) return;
+        document.getElementById('serverCopyName').textContent = copy.state.tournamentName || 'Unnamed tournament';
+        const when = new Date(copy.data.savedAt);
+        let saved = '';
+        if (!isNaN(when)) {
+          try { saved = ', saved ' + new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(when); }
+          catch (e) { saved = ', saved ' + when.toLocaleString(); }
+        }
+        document.getElementById('serverCopyMeta').textContent = '(' + describe(copy.state) + saved + ').';
+        document.getElementById('serverCopy').hidden = false;
+        document.getElementById('resumeServerBtn').addEventListener('click', function () {
+          confirmThenLoad({ data: copy.data, state: copy.state, handle: null, name: 'the server copy' }, 'the server copy');
+        });
+      })();
     })();
   </script>
 </body>
