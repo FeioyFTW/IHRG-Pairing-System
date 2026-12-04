@@ -123,6 +123,13 @@ class TiebreakEngine:
                 val = TiebreakEngine._sonneborn_berger(player, all_players)
             elif tb_type == "direct_encounter":
                 val = TiebreakEngine._direct_encounter(player, all_players)
+            elif tb_type == "first_board_wins":
+                # A list: points on board 1, board 2, … padded to the most boards any hall has.
+                boards = max((len(TiebreakEngine._board_points(p)) for p in all_players.values()), default=0)
+                per_board = TiebreakEngine._board_points(player)
+                per_board += [0.0] * (boards - len(per_board))
+                results.append([round(v, 2) for v in per_board])
+                continue
             elif tb_type == "custom_round_metric":
                 val = TiebreakEngine._custom_metric(
                     player, all_players,
@@ -146,16 +153,22 @@ class TiebreakEngine:
         directional_vals = []
         for val, config in zip(raw_vals, tiebreak_configs):
             order = str(config.get("order", "desc")).lower()
-            directional_vals.append(-val if order == "asc" else val)
+            # A list (first_board_wins) becomes one key per board: board 1 first, then board 2, …
+            # Every hall's list has the same length, so later tiebreaks still line up.
+            for v in (val if isinstance(val, list) else [val]):
+                directional_vals.append(-v if order == "asc" else v)
         return directional_vals
 
     @staticmethod
     def _buchholz(player: Player, all_players: Dict[str, Player], cut_lowest: int = 0, cut_highest: int = 0) -> float:
         opp_scores = []
         for r in player.history:
-            if r.opponent_id and r.opponent_id in all_players:
+            if not r.opponent_id or r.outcome == "BYE":
+                opp_scores.append(0.0)   # a BYE (no opponent) adds nothing
+            elif r.opponent_id in all_players:
                 opp_scores.append(all_players[r.opponent_id].total_score)
             else:
+                # Opponent missing from the request (e.g. a withdrawn hall): own round points.
                 opp_scores.append(player.total_score)
         opp_scores.sort()
         if cut_lowest > 0:
@@ -163,6 +176,28 @@ class TiebreakEngine:
         if cut_highest > 0 and len(opp_scores) >= cut_highest:
             opp_scores = opp_scores[:-cut_highest]
         return sum(opp_scores)
+
+    @staticmethod
+    def _board_points(player: Player) -> List[float]:
+        """Points on board 1, board 2, … added up over every round (win 1, draw 0.5, loss 0).
+
+        Read from each round's custom_data["board_points"], a list in board order. Rounds
+        without it add nothing.
+        """
+        totals: List[float] = []
+        for r in player.history:
+            points = r.custom_data.get("board_points")
+            if not isinstance(points, list):
+                continue
+            for i, v in enumerate(points):
+                try:
+                    v = float(v)
+                except (TypeError, ValueError):
+                    continue
+                if len(totals) <= i:
+                    totals.extend([0.0] * (i + 1 - len(totals)))
+                totals[i] += v
+        return totals
 
     @staticmethod
     def _sonneborn_berger(player: Player, all_players: Dict[str, Player]) -> float:
