@@ -1,24 +1,36 @@
-# Default game settings from the AY26/27 charters
+# Game settings from the AY26/27 charters
 
-`app/pages/default.json` values for the 8 Swiss games, taken from the **preliminary (Swiss) rounds** sections of the AY26/27 charters. These values are **applied** in `default.json`
+A guide for setting up each of the 8 Swiss games in **Tournament Setup**, taken from the **preliminary (Swiss) rounds** sections of the AY26/27 charters. type the **Game name**, add the tiebreaks in **Step 2**, then fill in **Step 3**, using the tables below.
 
-The values follow the user's rules:
+The values follow two rules:
 
 - **Round points:** a match win is set to **1** wherever the charter allows it.
 - **Draws:** the app gives each hall half the win points for a drawn match (0.5 when a win is 1). That matches every charter that mentions draws.
 
-**What each setting means in the app**
+**Step 3 boxes (Round Win & BYE Allocation)**
 
-| Setting (`default.json` key) | Meaning |
+| Box in Step 3 | Meaning |
 |---|---|
-| `points_per_win` | Round points for a match win |
-| `boards_per_match` | Boards played in a match |
-| `bye_round_points` | Round points a hall gets for a BYE |
-| `bye_board_wins` | Board wins a hall gets for a BYE |
-| `bye_set_wins` | Set (leg) wins a hall gets for a BYE. Only used when Set Wins is a tiebreak |
-| `bye_raw_score` | Raw score (score, spread or seed/disc count) a hall gets for a BYE. Only used when that tiebreak is selected |
+| Match result: **Points per round win** | Round points for a match win |
+| Match result: **Boards per match** | Boards played in a match |
+| BYE allocation: **Round points** | Round points a hall gets for a BYE |
+| BYE allocation: box named after your **Board wins** tiebreak | Board wins a hall gets for a BYE. Shown only when Board wins is a Step 2 tiebreak |
+| BYE allocation: box named after your **Set (leg) wins** tiebreak | Set (leg) wins a hall gets for a BYE. Shown only when that tiebreak is in Step 2 |
+| BYE allocation: box named after your **Raw Score / Remaining Score** tiebreak | Raw score (score, spread or seed/disc count) a hall gets for a BYE. Shown only when that tiebreak is in Step 2. Tick **Enter on Results each round** instead when the BYE hall still plays for its score |
 
-**Tiebreak types the engine supports:** `board_wins`, `set_wins`, `remaining_score` (any raw score: total score, spread, seed/disc count), `buchholz` (sum of opponents' round points), `buchholz_boards`, `sonneborn_berger` and `direct_encounter` (head-to-head).
+**Tiebreaks in Step 2.** Each level has a Label (any name), a Tiebreak (from the menu) and an Order. The charters' tiebreaks map to the menu like this:
+
+| Charter tiebreak (Label) | Tiebreak menu | Order |
+|---|---|---|
+| Board Wins, Game Points, Set Wins (Boggle), winning board count | Board wins | Higher is better |
+| Set Wins (Carrom), Leg Wins (Darts) | Set (leg) wins | Higher is better |
+| Total Score, Seed Count, Total Spread | Raw Score / Remaining Score | Higher is better |
+| Remaining Score (Darts) | Raw Score / Remaining Score | Lower is better |
+| Buchholz, Buch score, Quality of Win | Buchholz (opponents' round points) | Higher is better |
+| Direct Encounter, head-to-head | Direct encounter | Higher is better |
+| First Board Wins (Othello) | First board wins (board 1, then 2, …) | Higher is better |
+
+The menu also has Buchholz (opponents' board wins) and Sonneborn-Berger, which no charter uses.
 
 **How the app counts Board Wins:** it sends the engine the hall's **board points**, so a drawn board counts as 0.5 board wins. This document treats every charter's board/set/game wins count the same way.
 
@@ -31,20 +43,20 @@ The values follow the user's rules:
 | Boggle | 1 | 1 | 3 | – | blank¹ | 5 | Board Wins ↓, Total Score ↓, Direct Encounter ↓ |
 | Carrom | 1 | 1 | 3 | 6 | 0 | 5 | Buchholz ↓, Board Wins ↓, Set Wins ↓, Seed Count ↓, Direct Encounter ↓ |
 | Chinese chess | 1 | 1 | 3 | – | – | 5 | Board Wins ↓, Buchholz ↓ |
-| Darts | 1 | 0.5 | 3 | 6 | 2709² | 5 | Board Wins ↓, Leg Wins ↓, Remaining Score ↑ |
+| Darts | 1 | 0.5 | 3 | 6 | 0 | 5 | Board Wins ↓, Leg Wins ↓, Remaining Score ↑ |
 | International chess | 1 | 1 | 3 | – | – | 5 | Board Wins ↓, Direct Encounter ↓ |
 | Othello | 1 | 1 | 3 | – | 99 | 5 | Board Wins ↓, Seed Count ↓, First Board Wins ↓ |
 | Scrabble | 1 | 1 | 3 | – | 300 | 5 | Board Wins ↓, Total Spread ↓ |
 | Weiqi | 1 | 1 | 3 | – | – | 5 | Buchholz ↓, Board Wins ↓, Direct Encounter ↓ |
 
-↓ = higher is better (`"order": "desc"`), ↑ = lower is better (`"order": "asc"`). "–" = that tiebreak isn't used, so the value doesn't matter (set to 0).
-¹ Blank (`null` in `default.json`): the hall still plays its BYE or walkover sets for its own score, so the Total Score is entered on the Results page each round.
-² Worked out as points scored (903 per board won). Darts ranks by Remaining Score (lower is better), so this value is still to be confirmed; see the Darts section.
+Columns: **Win** = Points per round win; **BYE pts / boards / sets/legs / raw** = the Step 3 BYE allocation boxes; **Boards** = Boards per match. Tiebreaks are listed in Step 2 order, top first.
+↓ = Higher is better, ↑ = Lower is better (the Order menu). "–" = that tiebreak isn't used, so its box doesn't appear in Step 3.
+¹ Tick **Enter on Results each round** under the Total Score box: the hall still plays its BYE or walkover sets for its own score, so the Total Score is entered on the Results page each round.
 
 
 ---
 
-**Round points (all games, decided 4 Dec 2026):** a match is won by the hall with more board wins (a drawn board counts half each). A match level on board wins is a drawn round, and each hall receives half the points for a win. The tiebreaks below only rank halls in the standings; they never decide a match. Carrom's charter breaks a level match by sets, then seeds, which the app no longer does.
+**Round points :** a match is won by the hall with more board wins (a drawn board counts half each). A match level on board wins is a drawn round, and each hall receives half the points for a win. The tiebreaks below only rank halls in the standings; they never decide a match. Carrom's charter breaks a level match by sets, then seeds, which the app no longer does.
 
 ## Boggle
 
@@ -64,7 +76,7 @@ The values follow the user's rules:
 
 - **Sets and scores:** a Boggle "set" (one player's 3 games) is entered as one board. "Cumulative scores" is the hall's total raw score (Total Score, higher is better).
 - **Drawn sets:** "number of sets won" counts a drawn set as 0.5, like every Board Wins value in the app.
-- **BYE:** the charter has no BYE or dummy-hall rule. The walkover rule (3 set wins, counted as a match win of 1 point) is used for the BYE. The BYE raw score isn't specified. The players still play their sets alone to get a score, so it is left **blank** in Step 4 and entered on the Results page for each BYE or walkover (already set in `default.json`).
+- **BYE:** the charter has no BYE or dummy-hall rule. The walkover rule (3 set wins, counted as a match win of 1 point) is used for the BYE. The BYE raw score isn't specified. The players still play their sets alone to get a score, so tick **Enter on Results each round** for it in Step 3; it is then entered on the Results page for each BYE or walkover.
 - **Not supported:** the replay tiebreaker in 7.6.1–7.6.2 isn't supported (it's played on the day).
 
 ## Carrom
@@ -127,9 +139,9 @@ The values follow the user's rules:
 
 - **Round points scaled:** the charter gives 2 for a win and 1 for a BYE. To follow "1 per win", both are halved to **1 and 0.5**. The rankings come out exactly the same. If the standings should show the charter's own numbers, use 2 and 1 instead.
 - **BYE leg wins:** Scoring 3 says "2 Board Wins" under *Leg Wins*. This is read as 2 **leg** wins for each board awarded: 3 boards × 2 = **6 leg wins**.
-- **BYE total score:** set to **903 per board won: 3 × 903 = 2709**. The literal text says 903 per *leg* win, which would give 6 × 903 = 5418. That looks like a drafting error: 903 (301 × 3) is the most a player can score in one 3-leg board, and 5418 is more than a hall can score in a real 5-board match (5 × 903 = 4515).
-- **Remaining Score kept (user's decision):** the charter ranks by "Total Score", defined as points scored (Scoring 4), which would be higher is better. The app keeps **Remaining Score, lower is better**, as in the original settings.
-- **BYE value with Remaining Score:** 2709 above counts points scored. With Remaining Score, lower is better, so 2709 would rank a BYE hall last on this tiebreak. 
+- **BYE Remaining Score:** set to **0**. The charter's BYE award counts points scored (903 per leg win), which doesn't fit Remaining Score; 0 remaining is the counterpart of scoring every point, so a BYE hall gets the best value on this tiebreak.
+- **Remaining Score:** the charter ranks by "Total Score", defined as points scored (Scoring 4), which would be higher is better. The app keeps **Remaining Score, lower is better**, as in the original settings.
+- **If Total Score is used instead:** the BYE raw score would be points scored: 903 per board won, 3 × 903 = **2709** (higher is better). The literal text says 903 per *leg* win, which would give 6 × 903 = 5418. That looks like a drafting error: 903 (301 × 3) is the most a player can score in one 3-leg board, and 5418 is more than a hall can score in a real 5-board match (5 × 903 = 4515).
 
 ## International chess
 
@@ -166,7 +178,7 @@ The values follow the user's rules:
 
 - **BYE:** no BYE or dummy-hall rule. **Decided (4 Dec 2026): 3 board wins and 3 × 33 = 99 seeds**, a minimum win like most other games. (The walkover rule would give 5 board wins and 5 × 33 = 165.)
 - **Seed count:** "Seed count" is the hall's total discs (raw score, higher is better).
-- **First Board Wins:** the last tiebreak (wins on board 1, then board 2, and so on) is the new `first_board_wins` tiebreak (added in `app/engine/tiebreaks.py`, local backend change). A drawn board counts 0.5. A BYE or walkover puts its board wins on the first boards, so the Othello BYE (3 boards) counts as wins on boards 1–3. This answers the TODO note "check if any tiebreak uses the first board": **Othello does**.
+- **First Board Wins:** the last tiebreak (wins on board 1, then board 2, and so on) is the **First board wins** tiebreak in the Step 2 menu. A drawn board counts 0.5. A BYE or walkover puts its board wins on the first boards, so the Othello BYE (3 boards) counts as wins on boards 1–3. This answers the TODO note "check if any tiebreak uses the first board": **Othello does**.
 
 ## Scrabble
 
@@ -203,6 +215,6 @@ The values follow the user's rules:
 - **Quality of Win:** the definition ("cumulative scores of opponents faced") is Buchholz, but the examples describe winning margin (5:0 beats 4:1). The definition is used (**Buchholz**). The engine has no winning-margin tiebreak.
 - **Round draws:** no hall-level draw is defined. Komi of 7.5 rules out drawn boards, and 5 boards rule out a level match, so it can't happen.
 - **BYE:** no BYE rule. Assumed values: a win (1 point) and **3** board wins, based on the "3:0 walkover win" example.
-- **Number of rounds:** the charter says both "5 preliminary rounds" and "After 6 rounds". Not a `default.json` setting, but worth confirming.
+- **Number of rounds:** the charter says both "5 preliminary rounds" and "After 6 rounds". Not a Setup setting, but worth confirming.
 - **Not supported:** the rematch tiebreak (1.4) isn't supported.
 
