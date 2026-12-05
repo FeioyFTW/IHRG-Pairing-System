@@ -7,3 +7,9 @@ app/saved_tournament.json
 app/saved_tournament.json.tmp
 app/tournament_state.json
 app/tournament_state.json.tmp
+
+# Desktop app build (see desktop/README.md)
+desktop/.venv/
+desktop/.venv-mac/
+desktop/build/
+desktop/dist/
