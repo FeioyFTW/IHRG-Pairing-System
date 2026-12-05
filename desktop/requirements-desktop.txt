@@ -1,0 +1,7 @@
+# For building the desktop app (see README.md in this folder). The Docker image uses
+# ../requirements.txt instead.
+fastapi==0.115.0
+uvicorn==0.30.6
+pydantic==2.9.2
+networkx==3.3
+pyinstaller==6.22.3
