@@ -1185,7 +1185,9 @@
     // Reads the tournament saved by Tournament Setup (browser localStorage) and pairs Round 1.
     (function () {
       const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
-      const CUSTOM_GAME = 'Customize settings';
+      // Tournaments set up before 5 Dec 2026 kept the game as `selectedGame` (one of 8 games) or,
+      // under "Customize settings", as `customGameName`; newer ones as `gameName`.
+      const OLD_CUSTOM_GAME = 'Customize settings';
 
       const roundStart = document.getElementById('roundStart');
       const roundView = document.getElementById('roundView');
@@ -1217,8 +1219,10 @@
       }
 
       function gameName(t) {
-        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
-        return t.selectedGame || '';
+        let name = typeof t.gameName === 'string' ? t.gameName : '';
+        if (!name && t.selectedGame === OLD_CUSTOM_GAME) name = t.customGameName || '';
+        else if (!name) name = t.selectedGame || '';
+        return String(name).trim() || '';
       }
 
       function formatDateTime(iso) {
@@ -1330,7 +1334,7 @@
             players[p.hallB.id].history.push(record(r.round, p.hallA.id, !aWon, 'B', o.b, o.forfeit, o.draw, o.roundPoints, ptsB));
           });
           if (r.bye && players[r.bye.id]) {
-            // What the BYE hall received that round (saved at commit), else the Step 4 values.
+            // What the BYE hall received that round (saved at commit), else the Step 3 values.
             const b = r.byeResult || {};
             players[r.bye.id].history.push({
               round_num: r.round, opponent_id: null, outcome: 'BYE', score_earned: num(b.roundPoints, num(s.bye_round_points, 0)),
@@ -1948,5 +1952,6 @@
       render();
     })();
   </script>
+  <script src="/desktop.js"></script>
 </body>
 </html>

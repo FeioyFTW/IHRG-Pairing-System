@@ -309,7 +309,7 @@
       border-color: var(--color-primary-hover);
     }
 
-    /* ---------- Option tiles (hall checkboxes, game radios) ---------- */
+    /* ---------- Option tiles (hall checkboxes) ---------- */
     .card + .card { margin-top: var(--space-6); }
 
     .tile-fieldset {
@@ -325,23 +325,6 @@
       gap: 10px;
     }
 
-    /* Longer labels (e.g. "International chess") need wider tiles to stay on one line */
-    .tile-grid-wide {
-      grid-template-columns: repeat(auto-fill, minmax(min(248px, 100%), 1fr));
-    }
-
-    .tile-grid-wide .tile {
-      gap: 10px;
-      padding: 0 var(--space-3);
-      white-space: nowrap;
-    }
-
-    .tile-icon {
-      width: 24px;
-      height: 24px;
-      flex: none;
-      color: var(--color-primary);
-    }
 
     .tile {
       display: flex;
@@ -381,7 +364,7 @@
 
     .tile input:focus-visible { outline: none; }
 
-    /* ---------- Step 3: tiebreak hierarchy ---------- */
+    /* ---------- Step 2: tiebreak hierarchy ---------- */
     .tb-list {
       list-style: none;
       margin: 0;
@@ -521,7 +504,7 @@
       margin-top: var(--space-4);
     }
 
-    /* Status note above the tiebreak list (locked / custom / no game yet) */
+    /* Status note above the tiebreak list and the scoring (editable / locked after the start) */
     .tb-note {
       display: flex;
       align-items: flex-start;
@@ -555,7 +538,7 @@
       overflow-wrap: anywhere;
     }
 
-    /* ---------- Step 4: round win and BYE allocation ---------- */
+    /* ---------- Step 3: round win and BYE allocation ---------- */
     .sc-groups {
       display: grid;
       gap: var(--space-4);
@@ -586,6 +569,23 @@
     }
 
     .sc-input { max-width: 180px; }
+    /* Typed values only: no spinner arrows on the Step 3 boxes */
+    .sc-input { -moz-appearance: textfield; appearance: textfield; }
+    .sc-input::-webkit-inner-spin-button,
+    .sc-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* BYE raw score: "Enter on Results each round" instead of a value */
+    .sc-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: var(--space-2);
+      font-size: 14px;
+      color: var(--color-ink-muted);
+      cursor: pointer;
+    }
+    .sc-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-primary); }
+    .sc-input:disabled { background: var(--color-row-bg); color: var(--color-ink-muted); }
 
     .input[aria-invalid="true"] { border-color: var(--color-danger); }
 
@@ -646,7 +646,7 @@
       color: var(--color-ink-muted);
     }
 
-    /* Step 3: the tiebreak explanation spans the row under the fields */
+    /* Step 2: the tiebreak explanation spans the row under the fields */
     .tb-help {
       grid-column: 2 / -1;
       margin-top: 0;
@@ -875,9 +875,9 @@
     .tile:has(input:disabled:checked):hover { border-color: var(--color-primary); }
     .tile:has(input:disabled:not(:checked)) { color: var(--color-ink-muted); background: transparent; }
 
-    /* Step 2: custom game name */
-    .custom-game {
-      margin-top: var(--space-5);
+    /* Game name, above the tournament name */
+    .start-game {
+      margin-bottom: var(--space-4);
       max-width: 420px;
     }
 
@@ -982,36 +982,13 @@
       </fieldset>
     </section>
 
-    <!-- Step 2: game -->
-    <section class="card" aria-labelledby="game-heading">
-      <div class="card-head">
-        <div>
-          <p class="step">Step 2</p>
-          <h2 id="game-heading">Select Game</h2>
-          <p class="card-desc">Load default tiebreak and tournament settings for each game. Contract Bridge and Snooker not included.</p>
-        </div>
-      </div>
-
-      <fieldset class="tile-fieldset">
-        <legend class="sr-only">Game</legend>
-        <div class="tile-grid tile-grid-wide" id="gameGrid"></div>
-      </fieldset>
-
-      <!-- Shown only when "Customize settings" is picked -->
-      <div class="custom-game" id="customGameField" hidden>
-        <label class="field-label" for="customGameName">Game name</label>
-        <input class="input" type="text" id="customGameName" maxlength="40" autocomplete="off" placeholder="Mahjong" aria-describedby="customGameHelp">
-        <p class="field-help" id="customGameHelp">The game this tournament is for. Set its tiebreaks in Step 3.</p>
-      </div>
-    </section>
-
-    <!-- Step 3: tiebreak hierarchy -->
+    <!-- Step 2: tiebreak hierarchy -->
     <section class="card" aria-labelledby="tiebreak-heading">
       <div class="card-head">
         <div>
-          <p class="step">Step 3</p>
+          <p class="step">Step 2</p>
           <h2 id="tiebreak-heading">Tiebreak Settings</h2>
-          <p class="card-desc">Teams level on round points are ranked by these tiebreaks, from top to bottom. They are used for the standings only, not to decide a round's winner.</p>
+          <p class="card-desc">Teams level on round points are ranked by these tiebreaks, from top to bottom. They are used for the standings only, not to decide a round's winner. Add at least one.</p>
         </div>
       </div>
 
@@ -1031,13 +1008,13 @@
       <p class="sr-only" id="tbStatus" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- Step 4: round win and BYE allocation -->
+    <!-- Step 3: round win and BYE allocation -->
     <section class="card" aria-labelledby="scoring-heading">
       <div class="card-head">
         <div>
-          <p class="step">Step 4</p>
+          <p class="step">Step 3</p>
           <h2 id="scoring-heading">Round Win &amp; BYE Allocation</h2>
-          <p class="card-desc">Round points go by board wins only: the team that wins more boards wins the round, and a match level on board wins is a drawn round, with each team receiving half the points for a win. The Step 3 tiebreaks only rank teams in the standings. Set the round points for a win and what a team receives for a BYE.</p>
+          <p class="card-desc">Round points go by board wins only: the team that wins more boards wins the round, and a match level on board wins is a drawn round, with each team receiving half the points for a win. The Step 2 tiebreaks only rank teams in the standings. Fill in the round points for a win and what a team receives for a BYE.</p>
         </div>
       </div>
 
@@ -1047,6 +1024,11 @@
       <!-- Tournament name + Start tournament -->
       <div class="start-bar">
         <div class="start-name">
+          <div class="start-game">
+            <label class="field-label" for="gameName">Game name</label>
+            <input class="input" type="text" id="gameName" maxlength="40" autocomplete="off" placeholder="Darts" aria-describedby="gameNameHelp">
+            <p class="field-help" id="gameNameHelp">The game this tournament is for. It is shown on every page and starts the tournament name.</p>
+          </div>
           <label class="field-label" for="tournamentName">Tournament name</label>
           <div class="name-row">
             <input class="input" type="text" id="tournamentName" maxlength="80" autocomplete="off" spellcheck="false">
@@ -1123,68 +1105,9 @@
       "Tanjong Hall", "Banyan Hall", "Tamarind Hall", "Saraca Hall"
     ];
 
-    // Games offered in Step 2: shown alphabetically, with "Customize settings" always last.
-    const CUSTOM_GAME = "Customize settings";
-    const GAMES = [
-      "International chess", "Chinese chess", "Weiqi", "Othello", "Darts",
-      "Carrom", "Scrabble", "Boggle"
-    ].sort(function (a, b) { return a.localeCompare(b); }).concat(CUSTOM_GAME);
-
-    // Hand-drawn 24x24 outline icons for each Step 2 option (stroke = currentColor).
-    const GAME_ICONS = {
-      // Grid of letter cubes
-      "Boggle":
-        '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/>' +
-        '<rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>' +
-        '<path d="M5.6 9 7 5l1.4 4M6.1 7.7h1.8"/><path d="M15.5 5v4h1.6a1 1 0 0 0 0-2h-1.6"/>' +
-        '<path d="M8.5 15.2a1.8 1.8 0 1 0 0 3.6"/><path d="M15.5 15v4h2"/>',
-      // Board with corner pockets and centre circle
-      "Carrom":
-        '<rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="12" cy="12" r="3"/>' +
-        '<circle cx="6.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/>' +
-        '<circle cx="6.5" cy="17.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="17.5" r="1.3" fill="currentColor" stroke="none"/>',
-      // Round xiangqi piece engraved with 将 (general)
-      "Chinese chess":
-        '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.5"/>' +
-        '<text x="12" y="12.6" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" ' +
-        'font-family="\'Noto Serif SC\', \'Microsoft YaHei\', \'SimSun\', serif" fill="currentColor" stroke="none">将</text>',
-      // Dartboard with a dart in it
-      "Darts":
-        '<circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><circle cx="11" cy="13" r="1" fill="currentColor"/>' +
-        '<path d="M11 13 19.5 4.5"/><path d="M17 4h3v3"/>',
-      // Knight
-      "International chess":
-        '<path d="M8 18l1-5-3.5-1.5-.5-2 4-3.5 1-2 1.5 1.5c3.5.5 6 3.5 6 7.5L16 18"/>' +
-        '<rect x="6" y="18" width="12" height="3" rx="1"/><circle cx="9.3" cy="8.6" r=".8" fill="currentColor" stroke="none"/>',
-      // Opening position: two dark and two light discs
-      "Othello":
-        '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M12 3v18M3 12h18"/>' +
-        '<circle cx="7.5" cy="7.5" r="2.4" fill="currentColor"/><circle cx="16.5" cy="7.5" r="2.4"/>' +
-        '<circle cx="7.5" cy="16.5" r="2.4"/><circle cx="16.5" cy="16.5" r="2.4" fill="currentColor"/>',
-      // Letter tile with point value
-      "Scrabble":
-        '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/>' +
-        '<path d="M8.5 16 11.5 8l3 8M9.6 13.2h3.8"/><path d="M16.5 17.5v-2.5l-.8.6"/>',
-      // Go board lines with black and white stones on the intersections
-      "Weiqi":
-        '<path d="M3 6h18M3 12h18M3 18h18M6 3v18M12 3v18M18 3v18"/>' +
-        '<circle cx="12" cy="6" r="2.4" fill="currentColor"/><circle cx="6" cy="12" r="2.4" fill="currentColor"/>' +
-        '<circle cx="12" cy="12" r="2.4" fill="var(--color-surface)"/><circle cx="18" cy="12" r="2.4" fill="var(--color-surface)"/>',
-      // Sliders
-      "Customize settings":
-        '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/>' +
-        '<circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'
-    };
-
-    function gameIconSvg(game) {
-      return '<svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" ' +
-             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
-             (GAME_ICONS[game] || '') + '</svg>';
-    }
-
     // ---------- Tournament state (browser localStorage) ----------
     // One object under one key, so other pages and future settings can share it.
-    // Shape: { version: 1, selectedHalls: ["Hall 1", ...], selectedGame: "Darts", ... }
+    // Shape: { version: 1, selectedHalls: ["Hall 1", ...], gameName: "Darts", tiebreaks: [...], scoring: {...}, ... }
     const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
 
     function loadTournament() {
@@ -1205,6 +1128,32 @@
         // Storage unavailable (private mode, blocked): the page still works, it just won't remember.
       }
     }
+
+    // ---------- Game name ----------
+    // Until 5 Dec 2026 the game was picked from 8 games (`selectedGame`) or typed under
+    // "Customize settings" (`customGameName`), with `customTiebreaks` / `customScoring` kept aside.
+    // Tournaments saved then still carry those keys.
+    const OLD_CUSTOM_GAME = 'Customize settings';
+
+    function legacyGameName(t) {
+      if (t.selectedGame === OLD_CUSTOM_GAME) return typeof t.customGameName === 'string' ? t.customGameName.trim() : '';
+      return typeof t.selectedGame === 'string' ? t.selectedGame : '';
+    }
+
+    function gameNameOf(t) {
+      return (typeof t.gameName === 'string' ? t.gameName : legacyGameName(t)).trim();
+    }
+
+    // A tournament not started yet moves to the new shape: its game becomes `gameName`, and the
+    // tiebreaks and scoring it already had stay as they are (now editable).
+    (function migrateOldGameChoice() {
+      const t = loadTournament();
+      const old = ['selectedGame', 'customGameName', 'customTiebreaks', 'customScoring'];
+      if (t.status === 'started' || !old.some(function (k) { return k in t; })) return;
+      if (typeof t.gameName !== 'string') t.gameName = legacyGameName(t);
+      old.forEach(function (k) { delete t[k]; });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(t)); } catch (e) { /* storage unavailable */ }
+    })();
 
     (function () {
       const grid = document.getElementById('hallGrid');
@@ -1265,77 +1214,39 @@
       applySelection(loadTournament().selectedHalls);
     })();
 
-    // ---------- Step 2: game (single choice) ----------
+    // ---------- Game name box (above the tournament name) ----------
     (function () {
-      const grid = document.getElementById('gameGrid');
+      const input = document.getElementById('gameName');
 
-      GAMES.forEach(function (game, idx) {
-        const label = document.createElement('label');
-        label.className = 'tile';
-        label.htmlFor = 'game-' + idx;
-
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.id = 'game-' + idx;
-        input.name = 'game';
-        input.value = game;
-
-        label.append(input);
-        label.insertAdjacentHTML('beforeend', gameIconSvg(game));
-        label.append(document.createTextNode(game));
-        grid.appendChild(label);
-      });
-
-      const radios = Array.from(grid.querySelectorAll('input[type="radio"]'));
-      const customField = document.getElementById('customGameField');
-      const customName = document.getElementById('customGameName');
-
-      function applyGame(selectedGame) {
-        radios.forEach(function (r) { r.checked = (r.value === selectedGame); });
-        customField.hidden = selectedGame !== CUSTOM_GAME;
+      function changed() {
+        document.dispatchEvent(new CustomEvent('ihrg:game-name-changed'));
       }
 
-      grid.addEventListener('change', function (e) {
-        if (!e.target.checked) return;
-        const previous = loadTournament().selectedGame;
-        saveTournament({ selectedGame: e.target.value });
-        customField.hidden = e.target.value !== CUSTOM_GAME;
-        // Let Step 3 lock to this game's tiebreaks (or unlock for Customize settings).
-        document.dispatchEvent(new CustomEvent('ihrg:game-selected', {
-          detail: { game: e.target.value, previous: previous }
-        }));
+      input.addEventListener('input', function () {
+        saveTournament({ gameName: input.value });
+        changed();
       });
 
-      customName.addEventListener('input', function () {
-        saveTournament({ customGameName: customName.value });
-        document.dispatchEvent(new CustomEvent('ihrg:custom-name-changed'));
-      });
-
-      customName.addEventListener('change', function () {
-        customName.value = customName.value.trim();
-        saveTournament({ customGameName: customName.value });
-        document.dispatchEvent(new CustomEvent('ihrg:custom-name-changed'));
+      input.addEventListener('change', function () {
+        input.value = input.value.trim();
+        saveTournament({ gameName: input.value });
+        changed();
       });
 
       window.addEventListener('storage', function (e) {
-        if (e.key !== STORAGE_KEY) return;
-        const t = loadTournament();
-        applyGame(t.selectedGame);
-        if (document.activeElement !== customName) customName.value = t.customGameName || '';
+        if (e.key === STORAGE_KEY && document.activeElement !== input) input.value = gameNameOf(loadTournament());
       });
 
-      const initial = loadTournament();
-      customName.value = typeof initial.customGameName === 'string' ? initial.customGameName : '';
-      applyGame(initial.selectedGame);
+      input.value = gameNameOf(loadTournament());
     })();
 
-    // ---------- Step 3: tiebreak hierarchy ----------
+    // ---------- Step 2: tiebreak hierarchy ----------
     // Each level is sent to the engine as { name, type, order } (see app/engine/tiebreaks.py).
     // order: "desc" = higher is better, "asc" = lower is better.
     const TIEBREAK_TYPES = [
       { type: 'board_wins',       label: 'Board wins',                          name: 'Board Wins',       order: 'desc' },
       { type: 'set_wins',         label: 'Set (leg) wins',                      name: 'Set Wins',         order: 'desc' },
-      { type: 'remaining_score',  label: 'Remaining / raw score',               name: 'Remaining Score',  order: 'asc'  },
+      { type: 'remaining_score',  label: 'Raw Score / Remaining Score',         name: 'Raw Score',        order: 'desc' },
       { type: 'buchholz',         label: 'Buchholz (opponents’ round points)', name: 'Buchholz',     order: 'desc' },
       { type: 'buchholz_boards',  label: 'Buchholz (opponents’ board wins)',   name: 'Buchholz Boards', order: 'desc' },
       { type: 'sonneborn_berger', label: 'Sonneborn-Berger',                    name: 'Sonneborn-Berger', order: 'desc' },
@@ -1343,11 +1254,11 @@
       { type: 'first_board_wins', label: 'First board wins (board 1, then 2, …)', name: 'First Board Wins', order: 'desc' }
     ];
 
-    // Plain-language explanations shown by each Step 3 "Tiebreak" help button (match app/engine/tiebreaks.py).
+    // Plain-language explanations shown by each Step 2 "Tiebreak" help button (match app/engine/tiebreaks.py).
     const TIEBREAK_HELP = {
-      board_wins: 'How many individual boards the hall has won, added up over all rounds. A BYE adds the Board Wins value from Step 4.',
-      set_wins: 'How many legs the hall has won across all boards and rounds, for games where each board is a best-of-3. A BYE adds the Set Wins value from Step 4.',
-      remaining_score: 'Adds up the score entered on every board, such as points scored, or points remaining in darts. Use Order to say whether higher or lower is better. A BYE adds the raw score value from Step 4.',
+      board_wins: 'How many individual boards the hall has won, added up over all rounds. A BYE adds the Board Wins value from Step 3.',
+      set_wins: 'How many legs the hall has won across all boards and rounds, for games where each board is a best-of-3. A BYE adds the Set Wins value from Step 3.',
+      remaining_score: 'Adds up the score entered on every board, such as points scored, or points remaining in darts. Use Order to say whether higher or lower is better. A BYE adds the raw score value from Step 3.',
       buchholz: 'Adds up the round points of every hall this hall has played. A higher total means it faced stronger opponents. A BYE round adds 0.',
       buchholz_boards: 'Adds up the board wins of every hall this hall has played: another way to measure how strong its opponents were. BYE rounds add nothing.',
       sonneborn_berger: 'Rewards wins over strong opponents. Each win adds the beaten hall’s round points (multiplied by the points for the win), so beating a high-ranked hall counts for more. Losses add nothing.',
@@ -1355,7 +1266,7 @@
       first_board_wins: 'Wins on board 1, added up over all rounds; if still level, wins on board 2, then board 3, and so on (a drawn board counts 0.5). Used by Othello. A BYE or forfeit win puts its board wins on the first boards.'
     };
 
-    // ---------- Help buttons (Steps 3 and 4) ----------
+    // ---------- Help buttons (Steps 2 and 3) ----------
     // A small "?" button that shows or hides the explanation panel named in aria-controls.
     const HELP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
       'stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/>' +
@@ -1375,36 +1286,6 @@
       return open;
     }
 
-    // Starting levels for "Customize settings" when nothing else is available (same as the original index.html).
-    const DEFAULT_TIEBREAKS = [
-      { name: 'Board Wins',      type: 'board_wins',      order: 'desc' },
-      { name: 'Set Wins',        type: 'set_wins',        order: 'desc' },
-      { name: 'Remaining Score', type: 'remaining_score', order: 'asc'  }
-    ];
-
-    // Default settings for the 8 games live in default.json (served at /default.json).
-    // GAME_TIEBREAK_DEFAULTS is filled once it loads; gameDefaultsStatus is 'loading' | 'ready' | 'error'.
-    const GAME_TIEBREAK_DEFAULTS = {};
-    const GAME_SCORING_DEFAULTS = {};
-    let gameDefaultsStatus = 'loading';
-    const gameDefaultsReady = fetch('/default.json', { cache: 'no-cache' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        const games = (data && data.games) || {};
-        Object.keys(games).forEach(function (game) {
-          if (Array.isArray(games[game].tiebreaks)) GAME_TIEBREAK_DEFAULTS[game] = games[game].tiebreaks;
-          if (games[game].scoring && typeof games[game].scoring === 'object') GAME_SCORING_DEFAULTS[game] = games[game].scoring;
-        });
-        gameDefaultsStatus = 'ready';
-      })
-      .catch(function () {
-        gameDefaultsStatus = 'error';
-      });
-
-
     (function () {
       const list = document.getElementById('tbList');
       const status = document.getElementById('tbStatus');
@@ -1414,7 +1295,6 @@
 
       const empty = document.createElement('p');
       empty.className = 'tb-empty';
-      empty.textContent = 'No tiebreaks. Teams level on round points will be ranked by seed number.';
       list.after(empty);
 
       const ICONS = {
@@ -1427,10 +1307,9 @@
       };
 
       // Modes:
-      //   'locked' — one of the 8 games: its standard tiebreaks, read-only
-      //   'custom' — "Customize settings": the organiser's own levels, editable
-      //   'none'   — no game picked yet
-      let mode = 'none';
+      //   'edit'   — before the start: the organiser's own levels, editable (a new tournament has none)
+      //   'frozen' — after the start: what was saved, read-only
+      let mode = 'edit';
       let levels = [];
 
       function typeInfo(type) {
@@ -1455,48 +1334,17 @@
           });
       }
 
-      function modeFor(game) {
-        if (game === CUSTOM_GAME) return 'custom';
-        if (GAMES.indexOf(game) !== -1) return 'locked';
-        return 'none';
-      }
-
-      // `tiebreaks` is what the engine uses; `customTiebreaks` remembers the organiser's own
-      // levels so switching to a game and back to Customize settings doesn't lose them.
+      // `tiebreaks` is what the engine uses.
       function save() {
-        const data = { tiebreaks: cloneLevels(levels) };
-        if (mode === 'custom') data.customTiebreaks = cloneLevels(levels);
-        saveTournament(data);
-        // Step 4's BYE fields depend on which tiebreaks are in use.
+        saveTournament({ tiebreaks: cloneLevels(levels) });
+        // Step 3's BYE fields depend on which tiebreaks are in use.
         document.dispatchEvent(new CustomEvent('ihrg:tiebreaks-changed'));
       }
 
-      // Work out the mode and levels from storage. `carryOver` = levels on screen before
-      // switching, used as the starting point the first time Customize settings is picked.
-      function syncFromState(carryOver) {
+      function syncFromState() {
         const t = loadTournament();
-        mode = t.status === 'started' ? 'frozen' : modeFor(t.selectedGame);
-
-        if (mode === 'frozen') {
-          // Tournament started: show exactly what was saved, read-only.
-          levels = sanitize(t.tiebreaks) || [];
-          return;
-        }
-
-        if (mode === 'locked') {
-          // Until default.json has loaded (or if it failed), show nothing and leave storage untouched.
-          const defaults = sanitize(GAME_TIEBREAK_DEFAULTS[t.selectedGame]);
-          levels = defaults || [];
-          if (defaults) save();
-        } else if (mode === 'custom') {
-          const custom = sanitize(t.customTiebreaks);
-          if (custom !== null) levels = custom;
-          else if (carryOver && carryOver.length) levels = cloneLevels(carryOver);
-          else levels = sanitize(t.tiebreaks) || cloneLevels(DEFAULT_TIEBREAKS);
-          save();
-        } else {
-          levels = [];
-        }
+        mode = t.status === 'started' ? 'frozen' : 'edit';
+        levels = sanitize(t.tiebreaks) || [];
       }
 
       function announce(msg) {
@@ -1514,45 +1362,16 @@
                ' aria-label="' + label + '" title="' + label + '"' + (disabled ? ' disabled' : '') + '>' + svg(action) + '</button>';
       }
 
-      // Note above the list. Game names go in via textContent (the custom name is user-typed).
+      // Note above the list.
       function renderNote() {
-        const t = loadTournament();
         note.innerHTML = '';
         const text = document.createElement('span');
-        const strong = document.createElement('strong');
-
         if (mode === 'frozen') {
           note.insertAdjacentHTML('afterbegin', svg('lock'));
           text.append('The tournament has started, so its tiebreaks can’t be changed.');
-        } else if (mode === 'locked' && levels.length === 0) {
-          // default.json still loading, failed, or has no entry for this game
-          note.insertAdjacentHTML('afterbegin', svg('info'));
-          strong.textContent = t.selectedGame;
-          if (gameDefaultsStatus === 'loading') {
-            text.append('Loading the standard tiebreaks for ', strong, '…');
-          } else if (gameDefaultsStatus === 'error') {
-            text.append('Couldn’t load the game defaults file (default.json), so the tiebreaks for ', strong,
-                        ' can’t be shown. Check the server is running, then reload the page.');
-          } else {
-            text.append('default.json has no tiebreaks for ', strong, '. Add them there, or choose Customize settings in Step 2.');
-          }
-        } else if (mode === 'locked') {
-          note.insertAdjacentHTML('afterbegin', svg('lock'));
-          strong.textContent = t.selectedGame;
-          text.append('These are the standard tiebreaks for ', strong,
-                      ' and can’t be changed. To set your own, choose Customize settings in Step 2.');
-        } else if (mode === 'custom') {
-          note.insertAdjacentHTML('afterbegin', svg('edit'));
-          const name = (t.customGameName || '').trim();
-          if (name) {
-            strong.textContent = name;
-            text.append('Custom tiebreaks for ', strong, '. Edit, reorder or add levels below.');
-          } else {
-            text.append('Custom tiebreaks. Edit, reorder or add levels below.');
-          }
         } else {
-          note.insertAdjacentHTML('afterbegin', svg('info'));
-          text.append('Select a game in Step 2 to load its tiebreaks, or choose Customize settings to set your own.');
+          note.insertAdjacentHTML('afterbegin', svg('edit'));
+          text.append('Add this game’s tiebreaks, highest priority first. Teams still level after the last one are ranked by seed.');
         }
         note.append(text);
       }
@@ -1650,15 +1469,18 @@
         renderNote();
         list.innerHTML = '';
         list.hidden = levels.length === 0;
-        empty.hidden = !(mode === 'custom' && levels.length === 0);
-        footer.hidden = mode !== 'custom';
+        empty.hidden = levels.length !== 0;
+        empty.textContent = mode === 'edit'
+          ? 'No tiebreaks yet. Add at least one level.'
+          : 'No tiebreaks: teams level on round points are ranked by seed number.';
+        footer.hidden = mode !== 'edit';
 
         levels.forEach(function (lvl, i) {
-          list.appendChild(mode === 'custom' ? editableRow(lvl, i) : lockedRow(lvl, i));
+          list.appendChild(mode === 'edit' ? editableRow(lvl, i) : lockedRow(lvl, i));
         });
         syncHelpButtons();
 
-        if (focus && mode === 'custom') {
+        if (focus && mode === 'edit') {
           const row = list.querySelector('.tb-row[data-index="' + focus.index + '"]');
           let target = row && (row.querySelector('[data-role="' + focus.role + '"]') || row.querySelector('[data-action="' + focus.role + '"]'));
           if (target && target.disabled) {
@@ -1673,17 +1495,17 @@
         return row ? Number(row.dataset.index) : -1;
       }
 
-      // ----- Editing (Customize settings only) -----
+      // ----- Editing (before the start only) -----
 
       // Typing in a label: update and save without re-rendering (keeps the cursor in place).
       list.addEventListener('input', function (e) {
-        if (mode !== 'custom' || e.target.dataset.role !== 'name') return;
+        if (mode !== 'edit' || e.target.dataset.role !== 'name') return;
         levels[rowIndex(e.target)].name = e.target.value;
         save();
       });
 
       list.addEventListener('change', function (e) {
-        if (mode !== 'custom') return;
+        if (mode !== 'edit') return;
         const role = e.target.dataset.role;
         const i = rowIndex(e.target);
         if (i < 0) return;
@@ -1708,7 +1530,7 @@
       });
 
       list.addEventListener('click', function (e) {
-        if (mode !== 'custom') return;
+        if (mode !== 'edit') return;
         const btn = e.target.closest('[data-action]');
         if (!btn || btn.disabled) return;
         const i = rowIndex(btn);
@@ -1739,7 +1561,7 @@
       });
 
       addBtn.addEventListener('click', function () {
-        if (mode !== 'custom') return;
+        if (mode !== 'edit') return;
         // Suggest the first tiebreak type not already in the list.
         const used = new Set(levels.map(function (l) { return l.type; }));
         const info = TIEBREAK_TYPES.find(function (t) { return !used.has(t.type); }) || typeInfo('buchholz');
@@ -1749,54 +1571,31 @@
         announce('Level ' + levels.length + ' added: ' + info.name);
       });
 
-      // ----- Reacting to Step 2 -----
-
-      document.addEventListener('ihrg:game-selected', function (e) {
-        syncFromState(levels);
-        render();
-        if (mode === 'locked') announce('Tiebreaks set to the ' + e.detail.game + ' standard');
-        else if (mode === 'custom') announce('Custom tiebreaks can now be edited');
-      });
-
-      document.addEventListener('ihrg:custom-name-changed', function () {
-        if (mode === 'custom') renderNote();
-      });
-
       document.addEventListener('ihrg:tournament-started', function () {
-        syncFromState(null);
+        syncFromState();
         render();
       });
 
       // Keep other open tabs in sync (skip while the user is editing here).
       window.addEventListener('storage', function (e) {
         if (e.key !== STORAGE_KEY || list.contains(document.activeElement)) return;
-        syncFromState(levels);
+        syncFromState();
         render();
       });
 
-      syncFromState(null);
+      syncFromState();
       render();
-
-      // Re-render once default.json has loaded (or failed).
-      gameDefaultsReady.then(function () {
-        if (list.contains(document.activeElement)) return;   // don't disturb someone editing custom levels
-        syncFromState(levels);
-        render();
-      });
     })();
 
-    // ---------- Step 4: round win and BYE allocation ----------
-    // Same values as the original index.html; also the starting point for "Customize settings".
-    const DEFAULT_SCORING = {
-      points_per_win: 2,
-      boards_per_match: 5,
-      bye_round_points: 2,
-      bye_board_wins: 3,
-      bye_set_wins: 6,
-      bye_raw_score: 0
-    };
+    // ---------- Step 3: round win and BYE allocation ----------
+    // Every value starts blank and has to be filled in before the start. In the saved `scoring`,
+    // a value not filled in yet is left out. The BYE raw score may also be null on purpose:
+    // "Enter on Results each round".
 
-    // bye_* tiebreak fields only show when that tiebreak type is in Step 3 (as in index.html).
+    // Lets the start checks ask which values are still missing (filled in below).
+    const scoringCheck = { missing: function () { return []; }, markMissing: function () {} };
+
+    // bye_* tiebreak fields only show when that tiebreak type is in Step 2 (as in index.html).
     const SCORING_FIELDS = [
       { key: 'points_per_win',   group: 'match', label: 'Points per round win', min: 0.5, max: 100,    step: '0.5', integer: false,
         help: 'Round points for winning a match (more board wins). The losing hall gets 0. Each hall gets half when a match is level on board wins.' },
@@ -1808,22 +1607,17 @@
       { key: 'bye_set_wins',     group: 'bye',   tiebreak: 'set_wins',          min: 0,   max: 45,     step: '0.5', integer: false },
       { key: 'bye_raw_score',    group: 'bye',   tiebreak: 'remaining_score',   min: 0,   max: 100000, step: 'any', integer: false, blankable: true }
     ];
-    // A blankable field may be left empty (saved as null): the value is then entered on the
-    // Results page for each BYE or forfeit (e.g. Boggle, where a BYE hall still plays for its score).
+    // A blankable field can be set to "Enter on Results each round" (saved as null): the value is
+    // then entered on the Results page for each BYE or forfeit (e.g. Boggle, where a BYE hall still
+    // plays for its score).
 
     (function () {
       const note = document.getElementById('scNote');
       const groups = document.getElementById('scGroups');
       const section = groups.closest('section');
 
-      let mode = 'none';      // 'locked' | 'custom' | 'none' (same meaning as Step 3)
-      let values = null;
-
-      function modeFor(game) {
-        if (game === CUSTOM_GAME) return 'custom';
-        if (GAMES.indexOf(game) !== -1) return 'locked';
-        return 'none';
-      }
+      let mode = 'edit';      // 'edit' | 'frozen' (same meaning as Step 2)
+      let values = {};
 
       // Round points (win and BYE) must be whole or half points, so drawn rounds (half a win)
       // stay exact quarters and the engine's score groups never split on rounding.
@@ -1835,43 +1629,39 @@
                (HALF_STEP_KEYS.indexOf(field.key) === -1 || Number.isInteger(n * 2));
       }
 
-      // Returns a complete, valid scoring object, or null if `obj` isn't an object.
+      // The valid values in `obj`; values not filled in (or not usable) are left out.
       function sanitizeScoring(obj) {
-        if (!obj || typeof obj !== 'object') return null;
         const out = {};
+        if (!obj || typeof obj !== 'object') return out;
         SCORING_FIELDS.forEach(function (f) {
-          if (f.blankable && (obj[f.key] === null || obj[f.key] === '')) { out[f.key] = null; return; }
-          const n = Number(obj[f.key]);
-          out[f.key] = fieldValid(f, n) ? n : DEFAULT_SCORING[f.key];
+          const v = obj[f.key];
+          if (f.blankable && (v === null || v === '')) { out[f.key] = null; return; }
+          if (v === undefined || v === null || v === '') return;
+          const n = Number(v);
+          if (fieldValid(f, n)) out[f.key] = n;
         });
         return out;
       }
 
-      function save() {
-        const data = { scoring: Object.assign({}, values) };
-        if (mode === 'custom') data.customScoring = Object.assign({}, values);
-        saveTournament(data);
+      function has(key) {
+        return Object.prototype.hasOwnProperty.call(values, key);
       }
 
-      // Same pattern as Step 3: locked = game defaults, custom = remembered custom values
-      // (first time: carry over what was on screen).
-      function syncFromState(carryOver) {
+      function save() {
+        saveTournament({ scoring: Object.assign({}, values) });
+      }
+
+      // A new tournament starts with the usual match result; everything else starts blank.
+      const MATCH_DEFAULTS = { points_per_win: 1, boards_per_match: 5 };
+
+      function syncFromState() {
         const t = loadTournament();
-        mode = t.status === 'started' ? 'frozen' : modeFor(t.selectedGame);
-        if (mode === 'frozen') {
-          // Tournament started: show exactly what was saved, read-only.
-          values = sanitizeScoring(t.scoring);
-          return;
-        }
-        if (mode === 'locked') {
-          values = sanitizeScoring(GAME_SCORING_DEFAULTS[t.selectedGame]);
-          if (values) save();
-        } else if (mode === 'custom') {
-          values = sanitizeScoring(t.customScoring) || (carryOver ? Object.assign({}, carryOver) : null) ||
-                   sanitizeScoring(t.scoring) || Object.assign({}, DEFAULT_SCORING);
+        mode = t.status === 'started' ? 'frozen' : 'edit';
+        if (mode === 'edit' && (!t.scoring || typeof t.scoring !== 'object')) {
+          values = Object.assign({}, MATCH_DEFAULTS);
           save();
         } else {
-          values = null;
+          values = sanitizeScoring(t.scoring);
         }
       }
 
@@ -1881,50 +1671,21 @@
       }
       const ICON_LOCK = '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
       const ICON_EDIT = '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>';
-      const ICON_INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>';
 
       function renderNote() {
-        const t = loadTournament();
         note.innerHTML = '';
         const text = document.createElement('span');
-        const strong = document.createElement('strong');
-
         if (mode === 'frozen') {
           note.insertAdjacentHTML('afterbegin', svgIcon(ICON_LOCK));
           text.append('The tournament has started, so its scoring can’t be changed.');
-        } else if (mode === 'locked' && !values) {
-          note.insertAdjacentHTML('afterbegin', svgIcon(ICON_INFO));
-          strong.textContent = t.selectedGame;
-          if (gameDefaultsStatus === 'loading') {
-            text.append('Loading the standard scoring for ', strong, '…');
-          } else if (gameDefaultsStatus === 'error') {
-            text.append('Couldn’t load the game defaults file (default.json), so the scoring for ', strong,
-                        ' can’t be shown. Check the server is running, then reload the page.');
-          } else {
-            text.append('default.json has no scoring for ', strong, '. Add it there, or choose Customize settings in Step 2.');
-          }
-        } else if (mode === 'locked') {
-          note.insertAdjacentHTML('afterbegin', svgIcon(ICON_LOCK));
-          strong.textContent = t.selectedGame;
-          text.append('This is the standard scoring for ', strong,
-                      ' and can’t be changed. To set your own, choose Customize settings in Step 2.');
-        } else if (mode === 'custom') {
-          note.insertAdjacentHTML('afterbegin', svgIcon(ICON_EDIT));
-          const name = (t.customGameName || '').trim();
-          if (name) {
-            strong.textContent = name;
-            text.append('Custom scoring for ', strong, '. Edit the values below.');
-          } else {
-            text.append('Custom scoring. Edit the values below.');
-          }
         } else {
-          note.insertAdjacentHTML('afterbegin', svgIcon(ICON_INFO));
-          text.append('Select a game in Step 2 to load its scoring, or choose Customize settings to set your own.');
+          note.insertAdjacentHTML('afterbegin', svgIcon(ICON_EDIT));
+          text.append('Fill in every value for this game. BYE values appear for the Step 2 tiebreaks that use them.');
         }
         note.append(text);
       }
 
-      // Which BYE tiebreak fields to show, labelled with the Step 3 name (first level of each type).
+      // Which BYE tiebreak fields to show, labelled with the Step 2 name (first level of each type).
       function visibleFields() {
         const tiebreaks = Array.isArray(loadTournament().tiebreaks) ? loadTournament().tiebreaks : [];
         return SCORING_FIELDS.map(function (f) {
@@ -1936,9 +1697,9 @@
             help = level.order === 'asc'
               ? 'Lower is better for this tiebreak, so 0 is the best possible score.'
               : 'Higher is better for this tiebreak, so 0 is the worst possible score.';
-            help += values && values[f.key] === null
-              ? ' Left blank: the BYE hall still plays for its score, so it is entered on the Results page each round.'
-              : ' Leave it blank if the BYE hall still plays for its score: it is then entered on the Results page each round.';
+            help += values[f.key] === null
+              ? ' Set to be entered on the Results page each round, because the BYE hall still plays for its score.'
+              : ' If the BYE hall still plays for its score, tick “Enter on Results each round” instead of giving a value.';
           }
           return Object.assign({}, f, { label: level.name, help: help });
         }).filter(Boolean);
@@ -1954,12 +1715,16 @@
       function fieldHtml(f) {
         const id = 'sc-' + f.key;
         const help = helpButtonHtml(id + '-help', f.key);
-        if (mode === 'custom') {
+        if (mode === 'edit') {
           return '<div class="sc-field">' +
             '<div class="label-row"><label class="field-label" for="' + id + '" data-label></label>' + help + '</div>' +
             '<input class="input sc-input" type="number" id="' + id + '" data-key="' + f.key + '" inputmode="decimal"' +
-            ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '"' + (f.blankable ? ' placeholder="Enter on Results"' : '') +
+            ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '"' +
             ' aria-describedby="' + id + '-help ' + id + '-err">' +
+            (f.blankable
+              ? '<label class="sc-check"><input type="checkbox" id="' + id + '-blank" data-blank="' + f.key + '">' +
+                'Enter on Results each round</label>'
+              : '') +
             '<p class="help-panel" id="' + id + '-help" data-help hidden></p>' +
             '<p class="field-error" id="' + id + '-err" hidden></p>' +
           '</div>';
@@ -1974,8 +1739,6 @@
       function render() {
         renderNote();
         groups.innerHTML = '';
-        groups.hidden = !values;
-        if (!values) return;
 
         const fields = visibleFields();
         [{ id: 'match', title: 'Match result' }, { id: 'bye', title: 'BYE allocation' }].forEach(function (g) {
@@ -2000,14 +1763,23 @@
               el.querySelector('[data-help]').hidden = false;
             }
             const blank = values[f.key] === null;
-            if (mode === 'custom') el.querySelector('input').value = blank ? '' : formatNumber(values[f.key]);
-            else el.querySelector('[data-value]').textContent = blank ? 'Entered on Results each round' : formatNumber(values[f.key]);
+            if (mode === 'edit') {
+              const input = el.querySelector('input[data-key]');
+              input.value = has(f.key) && !blank ? formatNumber(values[f.key]) : '';
+              if (f.blankable) {
+                el.querySelector('[data-blank]').checked = blank;
+                input.disabled = blank;
+              }
+            } else {
+              el.querySelector('[data-value]').textContent =
+                blank ? 'Entered on Results each round' : has(f.key) ? formatNumber(values[f.key]) : '–';
+            }
           });
           groups.appendChild(box);
         });
       }
 
-      // ----- Editing (Customize settings only) -----
+      // ----- Editing (before the start only) -----
 
       function fieldFor(key) {
         return SCORING_FIELDS.find(function (f) { return f.key === key; });
@@ -2021,6 +1793,7 @@
 
       function showError(input, msg) {
         const err = document.getElementById(input.id + '-err');
+        delete input.dataset.missing;
         if (msg) {
           err.textContent = msg;
           err.hidden = false;
@@ -2032,7 +1805,23 @@
         }
       }
 
-      // Help buttons work in both locked and custom mode.
+      // Values on screen that still need filling in.
+      scoringCheck.missing = function () {
+        if (mode !== 'edit') return [];
+        return visibleFields().filter(function (f) { return !has(f.key); });
+      };
+
+      // Mark them, after the Start button found them missing.
+      scoringCheck.markMissing = function () {
+        scoringCheck.missing().forEach(function (f) {
+          const input = document.getElementById('sc-' + f.key);
+          if (!input || input.getAttribute('aria-invalid') === 'true') return;
+          showError(input, f.blankable ? 'Enter a value, or tick “Enter on Results each round”.' : 'Enter a value.');
+          input.dataset.missing = 'true';
+        });
+      };
+
+      // Help buttons work before and after the start.
       groups.addEventListener('click', function (e) {
         const btn = e.target.closest('[data-help-toggle]');
         if (!btn) return;
@@ -2040,68 +1829,72 @@
         if (toggleHelp(btn)) openHelp.add(key); else openHelp.delete(key);
       });
 
-      // While typing: save valid values straight away and clear any error. Invalid ones wait for blur.
+      // While typing: save the value when it can be used, otherwise leave it out (it then counts as
+      // missing) and wait for blur to say what's wrong. An emptied box is just not filled in yet.
       groups.addEventListener('input', function (e) {
-        if (mode !== 'custom' || !e.target.dataset.key) return;
+        if (mode !== 'edit' || !e.target.dataset.key) return;
         const f = fieldFor(e.target.dataset.key);
-        if (f.blankable && e.target.value === '' && !e.target.validity.badInput) {
-          values[f.key] = null;
-          save();
-          showError(e.target, null);
-          return;
-        }
         const n = e.target.value === '' ? NaN : Number(e.target.value);
         if (fieldValid(f, n)) {
           values[f.key] = n;
-          save();
           showError(e.target, null);
+        } else {
+          delete values[f.key];
+          if (e.target.value === '' && !e.target.validity.badInput) showError(e.target, null);
         }
+        save();
       });
 
       // On leaving the field: show an error next to it if the value can't be used.
       groups.addEventListener('change', function (e) {
-        if (mode !== 'custom' || !e.target.dataset.key) return;
+        if (mode !== 'edit') return;
+        if (e.target.dataset.blank) {
+          // "Enter on Results each round" ticked or unticked
+          const key = e.target.dataset.blank;
+          const ticked = e.target.checked;
+          if (ticked) values[key] = null;
+          else delete values[key];
+          save();
+          render();
+          const next = document.getElementById(ticked ? 'sc-' + key + '-blank' : 'sc-' + key);
+          if (next) next.focus();
+          return;
+        }
+        if (!e.target.dataset.key) return;
         const f = fieldFor(e.target.dataset.key);
-        if (f.blankable && e.target.value === '' && !e.target.validity.badInput) { showError(e.target, null); return; }
+        if (e.target.value === '' && !e.target.validity.badInput) { showError(e.target, null); return; }
         const n = e.target.value === '' ? NaN : Number(e.target.value);
         showError(e.target, fieldValid(f, n) ? null : errorText(f));
       });
 
+      // Stop the mouse wheel and the Up/Down keys from changing a value.
+      groups.addEventListener('wheel', function (e) {
+        if (e.target.classList && e.target.classList.contains('sc-input') && document.activeElement === e.target) e.target.blur();
+      }, { passive: true });
+      groups.addEventListener('keydown', function (e) {
+        if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.classList.contains('sc-input')) e.preventDefault();
+      });
+
       // ----- Reacting to the other steps -----
 
-      document.addEventListener('ihrg:game-selected', function () {
-        syncFromState(values);
-        render();
-      });
-
-      document.addEventListener('ihrg:custom-name-changed', function () {
-        if (mode === 'custom') renderNote();
-      });
-
       document.addEventListener('ihrg:tournament-started', function () {
-        syncFromState(null);
+        syncFromState();
         render();
       });
 
-      // Step 3 changed: BYE fields and their labels may differ.
+      // Step 2 changed: BYE fields and their labels may differ.
       document.addEventListener('ihrg:tiebreaks-changed', function () {
         if (!section.contains(document.activeElement)) render();
       });
 
       window.addEventListener('storage', function (e) {
         if (e.key !== STORAGE_KEY || section.contains(document.activeElement)) return;
-        syncFromState(values);
+        syncFromState();
         render();
       });
 
-      syncFromState(null);
+      syncFromState();
       render();
-
-      gameDefaultsReady.then(function () {
-        if (section.contains(document.activeElement)) return;
-        syncFromState(values);
-        render();
-      });
     })();
 
     // ---------- Tournament name, Start tournament, and locking after the start ----------
@@ -2129,11 +1922,6 @@
         }
       }
 
-      function gameDisplayName(t) {
-        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
-        return t.selectedGame || 'Tournament';
-      }
-
       // Date only, in the user's local format (e.g. "3 Dec 2026").
       function formatDate(d) {
         try {
@@ -2144,7 +1932,7 @@
       }
 
       function defaultName() {
-        return gameDisplayName(loadTournament()) + ' – ' + formatDate(pageOpenedAt);
+        return (gameNameOf(loadTournament()) || 'Tournament') + ' – ' + formatDate(pageOpenedAt);
       }
 
       function isStarted() {
@@ -2181,10 +1969,8 @@
         }
       });
 
-      ['ihrg:game-selected', 'ihrg:custom-name-changed'].forEach(function (evt) {
-        document.addEventListener(evt, function () {
-          if (!loadTournament().tournamentNameEdited) nameInput.value = defaultName();
-        });
+      document.addEventListener('ihrg:game-name-changed', function () {
+        if (!loadTournament().tournamentNameEdited) nameInput.value = defaultName();
       });
 
       // ----- Checks before starting -----
@@ -2197,17 +1983,23 @@
         if (halls < 2) {
           out.push({ text: 'Select at least 2 participating halls in Step 1.', target: 'halls-heading' });
         }
-        if (!t.selectedGame) {
-          out.push({ text: 'Select a game in Step 2.', target: 'game-heading' });
-        } else if (t.selectedGame === CUSTOM_GAME) {
-          if (!(t.customGameName || '').trim()) {
-            out.push({ text: 'Enter a game name for Customize settings in Step 2.', target: 'customGameName' });
-          }
-        } else if (!GAME_TIEBREAK_DEFAULTS[t.selectedGame] || !GAME_SCORING_DEFAULTS[t.selectedGame]) {
-          out.push({ text: 'The standard settings for ' + t.selectedGame + ' haven’t loaded. Reload the page and try again.', target: 'tiebreak-heading' });
+        if (!Array.isArray(t.tiebreaks) || t.tiebreaks.length === 0) {
+          out.push({ text: 'Add at least one tiebreak in Step 2.', target: 'tbAddBtn' });
         }
-        if (document.querySelector('#scGroups [aria-invalid="true"]')) {
-          out.push({ text: 'Fix the highlighted values in Step 4.', target: 'scoring-heading' });
+        const missing = scoringCheck.missing();
+        if (missing.length) {
+          out.push({
+            text: 'Fill in ' + (missing.length === 1 ? 'the missing value' : 'the ' + missing.length + ' missing values') +
+                  ' in Step 3: ' + missing.map(function (f) { return f.label; }).join(', ') + '.',
+            target: 'sc-' + missing[0].key
+          });
+        }
+        const invalid = document.querySelector('#scGroups [aria-invalid="true"]:not([data-missing])');
+        if (invalid) {
+          out.push({ text: 'Fix the highlighted values in Step 3.', target: invalid.id });
+        }
+        if (!gameNameOf(t)) {
+          out.push({ text: 'Enter the game name.', target: 'gameName' });
         }
         return out;
       }
@@ -2264,7 +2056,7 @@
         const s = t.scoring || {};
         summary.innerHTML = '';
         addSummaryRow('Tournament', nameInput.value.trim() || defaultName());
-        addSummaryRow('Game', gameDisplayName(t));
+        addSummaryRow('Game', gameNameOf(t));
         addSummaryRow('Halls', (t.selectedHalls || []).length + ' halls');
         addSummaryRow('Tiebreaks', tiebreaks.length ? tiebreaks.map(function (l) { return l.name; }).join(', ') : 'None (seed order)');
         addSummaryRow('Scoring', s.points_per_win + ' points per win, ' + s.boards_per_match + ' boards per match');
@@ -2311,6 +2103,7 @@
       startBtn.addEventListener('click', async function () {
         const list = problems();
         if (list.length) {
+          scoringCheck.markMissing();
           showErrors(list);
           return;
         }
@@ -2325,7 +2118,14 @@
       });
 
       function startTournament() {
+        // BYE values for tiebreaks that aren't in use were never shown: save them as 0.
+        const scoring = Object.assign({}, loadTournament().scoring);
+        SCORING_FIELDS.forEach(function (f) {
+          if (!Object.prototype.hasOwnProperty.call(scoring, f.key)) scoring[f.key] = 0;
+        });
         saveTournament({
+          scoring: scoring,
+          gameName: gameNameOf(loadTournament()),
           status: 'started',
           startedAt: new Date().toISOString(),
           tournamentName: nameInput.value.trim() || defaultName(),
@@ -2347,9 +2147,9 @@
         const t = loadTournament();
         const started = t.status === 'started';
 
-        document.querySelectorAll('#hallGrid input, #gameGrid input, #selectAllBtn, #deselectAllBtn')
+        document.querySelectorAll('#hallGrid input, #selectAllBtn, #deselectAllBtn')
           .forEach(function (el) { el.disabled = started; });
-        document.getElementById('customGameName').readOnly = started;
+        document.getElementById('gameName').readOnly = started;
         nameInput.readOnly = started;
         startBtn.hidden = started;
         if (started) hideErrors();
@@ -2468,5 +2268,6 @@
       applyLock();
     })();
   </script>
+  <script src="/desktop.js"></script>
 </body>
 </html>

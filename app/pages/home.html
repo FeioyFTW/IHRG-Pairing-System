@@ -256,6 +256,28 @@
       text-align: center;
     }
     .server-copy strong { color: var(--color-ink); font-weight: 600; }
+
+    /* Source link: a small grey line at the bottom of the page */
+    .site-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: var(--space-4, 16px);
+      padding: 0 var(--space-4, 16px);
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--color-ink-muted);
+      text-align: center;
+    }
+    .site-footer a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: rgba(79, 90, 107, 0.4);
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+    .site-footer a:hover { color: var(--color-ink); text-decoration-color: currentColor; }
+    .site-footer a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 2px; }
     .link-btn {
       padding: 4px 2px;
       border: 0;
@@ -355,6 +377,10 @@
         <button class="link-btn" type="button" id="resumeServerBtn">Resume it</button>
       </p>
     </div>
+
+    <footer class="site-footer">
+      Source code: <a href="https://github.com/FeioyFTW/IHRG-Pairing-System" target="_blank" rel="noopener noreferrer">github.com/FeioyFTW/IHRG-Pairing-System</a>
+    </footer>
   </main>
 
   <!-- Confirm before a loaded tournament replaces the one in progress in this browser -->
@@ -392,7 +418,9 @@
     // resume it. The file becomes the save file again, so later saves go back into it.
     (function () {
       const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
-      const CUSTOM_GAME = 'Customize settings';
+      // Tournaments set up before 5 Dec 2026 kept the game as `selectedGame` (one of 8 games) or,
+      // under "Customize settings", as `customGameName`; newer ones as `gameName`.
+      const OLD_CUSTOM_GAME = 'Customize settings';
       const TF = window.TournamentFile;
       const btn = document.getElementById('loadTournamentBtn');
       const status = document.getElementById('loadStatus');
@@ -420,8 +448,10 @@
       }
 
       function gameName(t) {
-        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
-        return t.selectedGame || 'no game chosen';
+        let name = typeof t.gameName === 'string' ? t.gameName : '';
+        if (!name && t.selectedGame === OLD_CUSTOM_GAME) name = t.customGameName || '';
+        else if (!name) name = t.selectedGame || '';
+        return String(name).trim() || 'no game name';
       }
 
       // "Othello · 8 halls · Round 3 results committed"
@@ -520,5 +550,6 @@
       })();
     })();
   </script>
+  <script src="/desktop.js"></script>
 </body>
 </html>

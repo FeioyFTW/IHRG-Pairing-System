@@ -793,7 +793,9 @@
     // (round points first, then the tournament's tiebreaks in order, then seed).
     (function () {
       const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
-      const CUSTOM_GAME = 'Customize settings';
+      // Tournaments set up before 5 Dec 2026 kept the game as `selectedGame` (one of 8 games) or,
+      // under "Customize settings", as `customGameName`; newer ones as `gameName`.
+      const OLD_CUSTOM_GAME = 'Customize settings';
 
       const noStandings = document.getElementById('noStandings');
       const card = document.getElementById('standingsCard');
@@ -811,8 +813,10 @@
       }
 
       function gameName(t) {
-        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
-        return t.selectedGame || '';
+        let name = typeof t.gameName === 'string' ? t.gameName : '';
+        if (!name && t.selectedGame === OLD_CUSTOM_GAME) name = t.customGameName || '';
+        else if (!name) name = t.selectedGame || '';
+        return String(name).trim() || '';
       }
 
       function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
@@ -891,7 +895,7 @@
             players[p.hallB.id].history.push(record(r.round, p.hallA.id, !aWon, 'B', o.b, o.forfeit, o.draw, o.roundPoints, ptsB));
           });
           if (r.bye && players[r.bye.id]) {
-            // What the BYE hall received that round (saved at commit), else the Step 4 values.
+            // What the BYE hall received that round (saved at commit), else the Step 3 values.
             const b = r.byeResult || {};
             players[r.bye.id].history.push({
               round_num: r.round, opponent_id: null, outcome: 'BYE', score_earned: num(b.roundPoints, num(s.bye_round_points, 0)),
@@ -958,7 +962,7 @@
           ' · Ranked by round points, then ' + (tiebreaks.length ? tiebreaks.map(function (l) { return l.name; }).join(', then ') : 'seed') + '.';
         document.getElementById('standingsCaption').textContent = 'Standings after Round ' + latest.round;
 
-        // Header: tiebreak columns follow the Step 3 order (labels may be user-typed: text only).
+        // Header: tiebreak columns follow the Step 2 order (labels may be user-typed: text only).
         const head = document.getElementById('standingsHead');
         head.innerHTML = '';
         const tr = document.createElement('tr');
@@ -1055,5 +1059,6 @@
       render();
     })();
   </script>
+  <script src="/desktop.js"></script>
 </body>
 </html>

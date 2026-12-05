@@ -1494,7 +1494,9 @@
     //   a / b:  board points so far (wins + half of draws)
     (function () {
       const STORAGE_KEY = 'ihrg-swiss-manager:tournament';
-      const CUSTOM_GAME = 'Customize settings';
+      // Tournaments set up before 5 Dec 2026 kept the game as `selectedGame` (one of 8 games) or,
+      // under "Customize settings", as `customGameName`; newer ones as `gameName`.
+      const OLD_CUSTOM_GAME = 'Customize settings';
 
       const resultsCard = document.getElementById('resultsCard');
       const noRounds = document.getElementById('noRounds');
@@ -1538,8 +1540,10 @@
       // ----- Helpers -----
 
       function gameName(t) {
-        if (t.selectedGame === CUSTOM_GAME) return (t.customGameName || '').trim() || 'Custom game';
-        return t.selectedGame || '';
+        let name = typeof t.gameName === 'string' ? t.gameName : '';
+        if (!name && t.selectedGame === OLD_CUSTOM_GAME) name = t.customGameName || '';
+        else if (!name) name = t.selectedGame || '';
+        return String(name).trim() || '';
       }
 
       function rounds(t) {
@@ -1555,7 +1559,7 @@
         return Number.isInteger(n) && n > 0 ? n : 5;
       }
 
-      // Extra per-board fields, depending on the Step 3 tiebreaks.
+      // Extra per-board fields, depending on the Step 2 tiebreaks.
       function boardFields(t) {
         const tb = Array.isArray(t.tiebreaks) ? t.tiebreaks : [];
         const legs = tb.find(function (l) { return l && l.type === 'set_wins'; });
@@ -1676,7 +1680,7 @@
       }
 
       // Winner of a lane: the hall with more board wins (a drawn board counts half each).
-      // Round points are decided by board wins only, in every game; the Step 3 tiebreaks
+      // Round points are decided by board wins only, in every game; the Step 2 tiebreaks
       // (set wins, raw score, …) only rank halls in the standings. Level = null, a drawn round.
       function decideLane(t, boards) {
         const tot = laneTotals(boards);
@@ -1686,7 +1690,7 @@
         return { winner: null, decidedBy: null, totals: tot };
       }
 
-      // What the BYE hall receives under the Step 4 BYE allocation. A blank Step 4 raw score is
+      // What the BYE hall receives under the Step 3 BYE allocation. A blank Step 3 raw score is
       // null: it is then entered on this page for each BYE or forfeit.
       function byeAllocation(t) {
         const s = t.scoring || {};
@@ -1703,8 +1707,8 @@
       }
 
       // What a BYE hall ('bye') or a forfeit lane's winner (its table number as text) receives in a
-      // round: the Step 4 values, plus what was entered on this page (round.byeOverrides[key]) —
-      // a blank Step 4 raw score, or every value once "Edit BYE allocation" was confirmed.
+      // round: the Step 3 values, plus what was entered on this page (round.byeOverrides[key]) —
+      // a blank Step 3 raw score, or every value once "Edit BYE allocation" was confirmed.
       function allocFor(t, round, key) {
         const base = byeAllocation(t);
         const total = boardsPerMatch(t);
@@ -1745,7 +1749,7 @@
         pairings.forEach(function (p, i) {
           const lane = laneLabel(i + 1);
           if (p.forfeit) {
-            // Opponent withdrew / DQ: the remaining hall gets the BYE allocation (a blank Step 4
+            // Opponent withdrew / DQ: the remaining hall gets the BYE allocation (a blank Step 3
             // raw score is entered here, and the values can be edited for this round).
             const alloc = allocFor(t, round, String(p.table));
             const allocDone = allocComplete(alloc, fields);
@@ -2010,7 +2014,7 @@
 
       // ----- BYE / forfeit allocation panel -----
       // Shows what the BYE hall (or a forfeit lane's winner) receives this round. Values come from
-      // Step 4. A blank Step 4 raw score is typed in here; "Edit BYE allocation" (after a
+      // Step 3. A blank Step 3 raw score is typed in here; "Edit BYE allocation" (after a
       // confirmation) lets every value be changed for this round only.
 
       let openAllocKey = null;   // 'bye' or a forfeit lane's table number (as text) while its panel is open
@@ -2061,8 +2065,8 @@
         document.getElementById('laneCount').textContent = alloc.edited
           ? 'Edited for Round ' + currentRound + ' only'
           : rawFromPage
-            ? 'BYE allocation from Step 4 · ' + fields.raw.label + ' entered here'
-            : 'BYE allocation from Tournament Setup, Step 4';
+            ? 'BYE allocation from Step 3 · ' + fields.raw.label + ' entered here'
+            : 'BYE allocation from Tournament Setup, Step 3';
 
         const why = target.isBye ? '' : target.loser.name + (target.pairing.forfeit.kind === 'dq' ? ' was disqualified' : ' withdrew') +
           ', so ' + target.winner.name + ' receives the BYE allocation. ';
@@ -2072,12 +2076,12 @@
           note.textContent = why + 'Round ' + currentRound + (round.committed ? ' is committed' : ' is finished') +
             ', so these values can’t be changed.' + (alloc.edited ? ' They were edited for this round.' : '');
         } else if (alloc.edited) {
-          note.textContent = why + 'These values apply to Round ' + currentRound + ' only. Step 4 and other rounds are unchanged.';
+          note.textContent = why + 'These values apply to Round ' + currentRound + ' only. Step 3 and other rounds are unchanged.';
         } else if (rawFromPage) {
           note.textContent = why + target.winner.name + ' still plays for its score: enter its ' + fields.raw.label +
-            ' for this round. The other values come from Step 4.';
+            ' for this round. The other values come from Step 3.';
         } else {
-          note.textContent = why + (target.isBye ? 'A BYE is scored by the Step 4 rules. ' : '') +
+          note.textContent = why + (target.isBye ? 'A BYE is scored by the Step 3 rules. ' : '') +
             'Edit these values only if the game’s rules need something different for this round.';
         }
 
@@ -2133,7 +2137,7 @@
           btn.type = 'button';
           btn.className = 'btn btn-secondary btn-sm';
           btn.id = alloc.edited ? 'allocResetBtn' : 'allocEditBtn';
-          btn.textContent = alloc.edited ? 'Restore Step 4 values' : 'Edit BYE allocation';
+          btn.textContent = alloc.edited ? 'Restore Step 3 values' : 'Edit BYE allocation';
           btn.setAttribute('aria-haspopup', 'dialog');
           actions.appendChild(btn);
           box.appendChild(actions);
@@ -2254,17 +2258,17 @@
         if (mode === 'edit') {
           document.getElementById('allocDialogTitle').textContent = 'Edit ' + what + '?';
           document.getElementById('allocDialogDesc').textContent =
-            who + ' normally receives the Step 4 BYE allocation (' + allocSummary(t, byeAllocation(t)) + '). ' +
-            'Editing changes what ' + who + ' receives in Round ' + currentRound + ' only; Step 4 and other rounds stay the same. ' +
+            who + ' normally receives the Step 3 BYE allocation (' + allocSummary(t, byeAllocation(t)) + '). ' +
+            'Editing changes what ' + who + ' receives in Round ' + currentRound + ' only; Step 3 and other rounds stay the same. ' +
             'Only do this when the game’s rules require it, for example when a hall without an opponent still plays for its own score.';
           document.getElementById('confirmAllocBtn').textContent = 'Edit values';
         } else {
-          document.getElementById('allocDialogTitle').textContent = 'Restore the Step 4 values?';
+          document.getElementById('allocDialogTitle').textContent = 'Restore the Step 3 values?';
           document.getElementById('allocDialogDesc').textContent =
-            'The values edited for Round ' + currentRound + ' are discarded and ' + who + ' receives the Step 4 BYE allocation again (' +
+            'The values edited for Round ' + currentRound + ' are discarded and ' + who + ' receives the Step 3 BYE allocation again (' +
             allocSummary(t, byeAllocation(t)) + ').' +
             (byeAllocation(t).rawScore === null && boardFields(t).raw ? ' The ' + boardFields(t).raw.label + ' entered here is kept.' : '');
-          document.getElementById('confirmAllocBtn').textContent = 'Restore Step 4 values';
+          document.getElementById('confirmAllocBtn').textContent = 'Restore Step 3 values';
         }
         if (typeof allocDialog.showModal === 'function') allocDialog.showModal();
         else allocDialog.setAttribute('open', '');
@@ -2281,7 +2285,7 @@
           override = { edited: true, roundPoints: current.roundPoints, boardWins: current.boardWins,
                        setWins: current.setWins, rawScore: current.rawScore };
         } else {
-          // Keep a raw score typed in for a blank Step 4 value; drop everything else.
+          // Keep a raw score typed in for a blank Step 3 value; drop everything else.
           override = base.rawScore === null && current.rawScore !== null ? { rawScore: current.rawScore } : null;
         }
         allocDialog.close();
@@ -2610,7 +2614,7 @@
         const updated = rounds(t).map(function (r) {
           if (r.round !== currentRound) return r;
           const extra = {};
-          // What the BYE hall received this round (Step 4 values or the ones entered here).
+          // What the BYE hall received this round (Step 3 values or the ones entered here).
           if (r.bye) {
             const b = allocFor(t, r, 'bye');
             extra.byeResult = { roundPoints: b.roundPoints || 0, boardWins: b.boardWins || 0, setWins: b.setWins || 0,
@@ -2662,5 +2666,6 @@
       render();
     })();
   </script>
+  <script src="/desktop.js"></script>
 </body>
 </html>

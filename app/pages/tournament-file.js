@@ -21,6 +21,9 @@
   const DB_STORE = 'files';
   const SAVE_FILE_KEY = 'saveFile';
   const FLASH_KEY = 'ihrg-swiss-manager:flash';
+  // The tournament the "No save file is chosen" message was last shown for: it is shown once
+  // per tournament, not after every save.
+  const NO_FILE_NOTICE_KEY = 'ihrg-swiss-manager:no-file-notice';
   const FILE_TYPES = [{ description: 'IHRG tournament file', accept: { 'application/json': ['.json'] } }];
 
   // Checked when used (not once at load), so the answer is always current.
@@ -157,7 +160,8 @@
       const state = readState();
       if (!state) return { file: 'none', server: 'skipped', name: null };
       const data = wrap(state, reason);
-      const result = { file: 'none', server: 'failed', name: null, savedAt: data.savedAt, reason: data.reason };
+      const result = { file: 'none', server: 'failed', name: null, savedAt: data.savedAt, reason: data.reason,
+                       tournament: String(state.startedAt || state.tournamentName || '') };
       const chosen = await getSaveFile();
       if (chosen) {
         result.name = chosen.name;
@@ -197,10 +201,21 @@
       show('Couldn’t save to ' + file + (r.error ? ' (' + r.error + ')' : '') + '. ' +
            (r.server === 'saved' ? 'Saved on the server.' : 'It’s still saved in this browser.'), 'error');
     } else if (r.server === 'saved') {
+      if (noFileNoticeShown(r.tournament)) return;
       show('Saved on the server. No save file is chosen: choose one in Tournament Setup to keep a .json copy.', 'info');
     } else if (r.server === 'failed') {
       show('Couldn’t save a copy on the server. The tournament is still saved in this browser.', 'error');
     }
+  }
+
+  // True if the "No save file is chosen" message was already shown for this tournament;
+  // otherwise records that it is being shown now.
+  function noFileNoticeShown(tournament) {
+    try {
+      if (localStorage.getItem(NO_FILE_NOTICE_KEY) === tournament) return true;
+      localStorage.setItem(NO_FILE_NOTICE_KEY, tournament);
+    } catch (e) { /* storage blocked: show it */ }
+    return false;
   }
 
   // ---------- Choosing a save file (Tournament Setup) ----------
