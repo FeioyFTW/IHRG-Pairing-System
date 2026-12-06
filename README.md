@@ -45,6 +45,11 @@ The same app runs three ways:
 - **BYE allocation:** round points, board wins, set wins and raw score for a BYE, set per game
   (the raw score can also be entered on the Results page each round).
 - **Withdrawn and disqualified halls:** keep their past results and are left out of later pairings.
+- **Manual pairings:** set a round's pairings by hand instead of generating them, or edit the
+  latest round's pairings (for example to redo a round that went wrong), with undo.
+- **Manual standings edits:** the pencil button on Standings lets you type any hall's round
+  points or tiebreak values. Edits are kept as corrections on top of the round results, and the
+  pairing of later rounds uses them.
 - **Rollback** to the end of the previous round, with undo.
 - **Copy table as image** on the Pairing, Results and Standings pages, ready to paste into a chat.
 - **Auto-save** at every step: browser storage, a server copy, and an optional `.json` save file
@@ -143,6 +148,13 @@ scoring are fixed. The BYE values can still be changed later on the Results page
 - **Generate Round 1 Pairing** draws a random seed order for the halls, then pairs Round 1. The
   seed order is fixed from then on (**Seed order** shows it).
 - Later rounds are paired from the standings once the previous round's results are committed.
+- **Set pairings manually** (next to Generate) lets you choose the halls for each lane and the
+  BYE yourself. **Start from the automatic pairing** fills in what Generate would give, so you
+  only change what you need. Repeat matches are flagged and need ticking "Allow repeat matches".
+- **Edit pairings** (under the latest round's title) changes the latest round's pairings. Results
+  already entered are kept for lanes whose Hall A and Hall B don't change. If that round was
+  committed, it is un-committed so the results can be checked and committed again. **Undo** brings
+  the old pairings back. To redo an earlier round, roll back to it first.
 - **Remove DQ/Withdrawn hall:** the hall's past results are kept, it is left out of future
   pairings and is shown as withdrawn or DQ in the standings. This can't be undone.
 - **Roll back** returns the tournament to the end of the previous round. **Undo rollback** brings
@@ -166,6 +178,18 @@ opponent withdrew or was disqualified. **Edit values** changes the allocation fo
 
 Rank, round points and every tiebreak in Setup order, calculated by the server after each round.
 Withdrawn and disqualified halls are marked.
+
+The **pencil** button next to the title turns the table into boxes: type the round points or any
+tiebreak value you want for a hall (for "First board wins", one number per board separated by
+commas) and **Save changes**. Each edit is stored as a correction (the typed value minus the value
+worked out from the results) in the tournament's `standingsAdjustments`, so:
+
+- it still counts after later rounds are committed;
+- the pairing engine uses it too, so the next round is paired from the edited standings;
+- a change to round points also feeds other halls' Buchholz, Sonneborn-Berger and direct
+  encounter, as a real result would. Values you type yourself always show exactly as typed.
+
+Edited values are marked ✎. In edit mode, **Reset** next to a hall removes its corrections.
 
 ---
 
@@ -289,6 +313,9 @@ FastAPI also serves interactive API docs at <http://localhost:8000/docs>.
 }
 ```
 
+- `score_adjustment` and `tiebreak_adjustments` (optional, per player) are the manual corrections
+  from the Standings page: a number added to the round points, and one entry per tiebreak level
+  (a number, a list per board for `first_board_wins`, or `null`).
 - `outcome`: `WIN`, `DRAW`, `LOSS` or `BYE`. `color`: `W` (Hall A), `B` (Hall B) or `BYE`.
 - `opponent_id` is `null` for a BYE. `is_forfeit` (optional) marks a forfeit.
 - `custom_data` can carry precomputed values (`board_wins`, `set_wins`, `total_score`,
@@ -346,8 +373,7 @@ IHRG-Pairing-System/
 │   │   ├── tournament-file.js  Save file, server copy and loading
 │   │   └── desktop.js          Desktop-app check-in
 │   └── tests/
-│       ├── index.html        The original single-page UI (kept for reference, not served)
-│       └── test_pairings.py  Early tiebreak example script (out of date, see below)
+│       └── index.html        The original single-page UI (kept for reference, not served)
 ├── desktop/                  PyInstaller build of the desktop app (see desktop/README.md)
 ├── CHARTER_DEFAULTS.md       Settings for each IHRG game, from the charters
 ├── Dockerfile, docker-compose.yml
@@ -363,7 +389,5 @@ IHRG-Pairing-System/
   `tournament-file.js`, and call the engine through `/pair` and `/standings`.
 - **Backend:** FastAPI with Pydantic models. The engine needs only NetworkX besides the standard
   library.
-- **Tests:** `app/tests/test_pairings.py` is an early example script, not a pytest suite, and it no
-  longer matches `RoundRecord`'s arguments (it fails with a `TypeError`). There are no automated
-  tests for the pairing engine yet.
+- **Tests:** there are no automated tests.
 - **Data files** `app/saved_tournament.json` and `app/tournament_state.json` are ignored by git.

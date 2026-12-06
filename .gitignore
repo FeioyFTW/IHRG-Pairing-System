@@ -13,3 +13,5 @@ desktop/.venv/
 desktop/.venv-mac/
 desktop/build/
 desktop/dist/
+__pycache__/
+*.pyc

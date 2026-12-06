@@ -56,11 +56,21 @@ class Player:
     tpn: int = 0
     history: List[RoundRecord] = field(default_factory=list)
     float_history: List[str] = field(default_factory=list)
+    # Manual corrections from the Standings page, added on top of the values worked out from the
+    # round results. score_adjustment is added to the round points; tiebreak_adjustments[i] is
+    # added to tiebreak level i (a number, or a list per board for "first board wins").
+    score_adjustment: float = 0.0
+    tiebreak_adjustments: List[Any] = field(default_factory=list)
 
     @property
     def total_score(self) -> float:
-        """Sum of configured Round/Match Points earned across all played rounds."""
-        return sum(r.score_earned for r in self.history)
+        """Sum of configured Round/Match Points earned across all played rounds, plus any manual
+        adjustment. Pairing brackets, Buchholz, Sonneborn-Berger and direct encounter all read
+        this, so a manual change to round points counts everywhere."""
+        earned = sum(r.score_earned for r in self.history)
+        if self.score_adjustment:
+            return round(earned + self.score_adjustment, 6)
+        return earned
 
     @property
     def total_board_wins(self) -> float:
@@ -140,7 +150,23 @@ class TiebreakEngine:
                 val = 0.0
 
             results.append(round(val, 2))
-        return results
+        return TiebreakEngine._apply_adjustments(results, player.tiebreak_adjustments)
+
+    @staticmethod
+    def _apply_adjustments(values: List[Any], adjustments: List[Any]) -> List[Any]:
+        """Add the manual adjustment for each tiebreak level (see Player.tiebreak_adjustments).
+        A list value ("first board wins") takes a list adjustment, board by board; it keeps its
+        length so every hall's sort key still lines up."""
+        out = []
+        for i, val in enumerate(values):
+            adj = adjustments[i] if i < len(adjustments) else None
+            if isinstance(val, list):
+                if isinstance(adj, list):
+                    val = [round(v + (adj[j] if j < len(adj) else 0.0), 2) for j, v in enumerate(val)]
+            elif isinstance(adj, (int, float)) and not isinstance(adj, bool) and adj:
+                val = round(val + adj, 2)
+            out.append(val)
+        return out
 
     @classmethod
     def calculate_sort_key(
