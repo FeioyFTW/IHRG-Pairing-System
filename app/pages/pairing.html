@@ -381,6 +381,35 @@
     }
 
     .round-start .btn { margin-top: var(--space-6); }
+    .start-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+    /* ---------- Manual pairing ---------- */
+    .modal.modal-wide { width: min(760px, calc(100% - 32px)); }
+    .manual-lanes { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+    .manual-lane {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) 28px minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--color-row-bg);
+    }
+    .manual-lane .lane-label { font-weight: 700; font-size: 14px; color: var(--color-ink-muted); }
+    .manual-lane .vs { text-align: center; color: var(--color-ink-muted); font-size: 14px; }
+    .manual-lane .lane-warn { grid-column: 2 / -1; margin: 0; color: #8A4B00; font-size: 13px; font-weight: 600; }
+    .manual-lane .select.is-dup { border-color: #B42318; background-color: #FBE9E7; }
+    .manual-status { margin: var(--space-4) 0 0 !important; font-size: 14px !important; }
+    .manual-rematch { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-size: 15px; cursor: pointer; }
+    .manual-rematch input { width: 18px; height: 18px; accent-color: var(--color-primary); margin: 0; }
+    .manual-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+    .modal-actions .btn + .btn { margin-left: var(--space-2); }
+    .manual-dialog .form-error { margin-top: var(--space-4); }
+    @media (max-width: 639px) {
+      .manual-lane { grid-template-columns: 1fr; }
+      .manual-lane .vs { text-align: left; }
+      .manual-lane .lane-warn { grid-column: 1; }
+    }
 
     .btn:disabled {
       opacity: 0.6;
@@ -805,7 +834,6 @@
       <div class="tournament-summary">
         <p class="tournament-name" id="tournamentName"></p>
         <ul class="tournament-meta" id="tournamentMeta"></ul>
-        <!-- Not wired up yet (see TODO.md) -->
         <div class="summary-actions">
           <button class="btn btn-secondary btn-sm" type="button" id="rollbackBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -832,10 +860,13 @@
         <p class="step" id="startStep">Round 1</p>
         <h2 id="roundStartTitle">Ready to pair Round 1</h2>
         <p class="card-desc" id="startDesc">This draws a random seed order for the halls, then pairs them for Round 1. The seed order is fixed once it's drawn.</p>
-        <button class="btn btn-primary" type="button" id="generateBtn">
-          <span class="spinner" aria-hidden="true" hidden></span>
-          <span id="generateLabel">Generate Round 1 Pairing</span>
-        </button>
+        <div class="start-actions">
+          <button class="btn btn-primary" type="button" id="generateBtn">
+            <span class="spinner" aria-hidden="true" hidden></span>
+            <span id="generateLabel">Generate Round 1 Pairing</span>
+          </button>
+          <button class="btn btn-secondary" type="button" id="manualPairBtn">Set pairings manually</button>
+        </div>
         <p class="form-error" id="generateError" role="alert" hidden></p>
       </section>
 
@@ -860,6 +891,8 @@
             <span id="roundMeta"></span>
             <span class="meta-sep" aria-hidden="true">&middot;</span>
             <button class="meta-link" type="button" id="seedOrderBtn" aria-haspopup="dialog">Seed order (random draw)</button>
+            <span class="meta-sep" aria-hidden="true" id="editPairSep" hidden>&middot;</span>
+            <button class="meta-link" type="button" id="editPairBtn" aria-haspopup="dialog" hidden>Edit pairings</button>
           </p>
         </div>
 
@@ -927,6 +960,26 @@
       <form method="dialog" class="modal-actions">
         <button class="btn btn-secondary" value="cancel">Cancel</button>
         <button class="btn btn-danger" type="button" id="confirmRollbackBtn">Roll back</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Set or edit a round's pairings by hand -->
+  <dialog class="modal modal-wide manual-dialog" id="manualDialog" aria-labelledby="manualTitle" aria-describedby="manualDesc">
+    <div class="modal-body">
+      <h2 id="manualTitle">Set pairings manually</h2>
+      <p id="manualDesc"></p>
+      <div class="manual-tools">
+        <button class="btn btn-secondary btn-sm" type="button" id="manualClearBtn">Clear all</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="manualAutoBtn">Start from the automatic pairing</button>
+      </div>
+      <ol class="manual-lanes" id="manualLanes"></ol>
+      <p class="manual-status" id="manualStatus" aria-live="polite"></p>
+      <label class="manual-rematch" id="manualRematchWrap" hidden><input type="checkbox" id="manualRematch"> Allow repeat matches in this round</label>
+      <p class="form-error" id="manualError" role="alert" hidden></p>
+      <form method="dialog" class="modal-actions">
+        <button class="btn btn-secondary" value="cancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="manualSaveBtn">Save pairings</button>
       </form>
     </div>
   </dialog>
@@ -1345,6 +1398,15 @@
             });
           }
         });
+        // Manual corrections made on the Standings page (pencil button): the engine adds them on
+        // top of the values from the results, so the next round is paired from the edited standings.
+        const adj = (t.standingsAdjustments && typeof t.standingsAdjustments === 'object') ? t.standingsAdjustments : {};
+        Object.keys(players).forEach(function (id) {
+          const a = adj[id];
+          if (!a) return;
+          if (typeof a.points === 'number' && isFinite(a.points)) players[id].score_adjustment = a.points;
+          if (Array.isArray(a.tiebreaks)) players[id].tiebreak_adjustments = a.tiebreaks;
+        });
         return Object.keys(players).map(function (k) { return players[k]; });
       }
 
@@ -1471,6 +1533,11 @@
           (when ? (round.round === 1 ? ' · Seeds drawn ' : ' · Paired ') + when : '') +
           (round.committed ? ' · Results committed' : '');
 
+        const canEdit = round.round === latest.round;
+        document.getElementById('editPairBtn').hidden = !canEdit;
+        document.getElementById('editPairSep').hidden = !canEdit;
+        if (round.manual) document.getElementById('roundMeta').textContent += ' · Set by hand';
+
         const tbody = document.getElementById('pairingRows');
         tbody.innerHTML = '';
         pairings.forEach(function (p, i) {
@@ -1550,6 +1617,7 @@
       function setBusy(on) {
         busy = on;
         generateBtn.disabled = on;
+        document.getElementById('manualPairBtn').disabled = on;
         generateBtn.setAttribute('aria-busy', String(on));
         spinner.hidden = !on;
         const next = nextRoundNo(loadTournament());
@@ -1932,6 +2000,265 @@
       removeDialog.addEventListener('click', function (e) { if (e.target === removeDialog) removeDialog.close(); });
 
 
+
+
+      // ----- Set or edit pairings by hand -----
+      // A new round (instead of Generate) or the latest round (to fix it). Saving the latest
+      // round keeps the results already entered for lanes whose halls didn't change; if that
+      // round was committed it becomes un-committed, so its results are checked and committed
+      // again on the Results page. Undo is offered, as for a rollback.
+      const manualDialog = document.getElementById('manualDialog');
+      const manualLanes = document.getElementById('manualLanes');
+      const manualError = document.getElementById('manualError');
+      const manualRematch = document.getElementById('manualRematch');
+      let manual = null;   // { roundNo, editing, teams, drawSeeds, halls, met }
+
+      function hallById(id) { return manual && manual.halls.find(function (h) { return h.id === id; }) || null; }
+
+      // Who has met whom, in every round except the one being set.
+      function meetings(t, exceptRound) {
+        const met = {};
+        rounds(t).forEach(function (r) {
+          if (r.round === exceptRound) return;
+          (r.pairings || []).forEach(function (p) {
+            if (!p.hallA || !p.hallB) return;
+            (met[p.hallA.id] = met[p.hallA.id] || {})[p.hallB.id] = r.round;
+            (met[p.hallB.id] = met[p.hallB.id] || {})[p.hallA.id] = r.round;
+          });
+        });
+        return met;
+      }
+
+      function hallSelect(label, value) {
+        const sel = document.createElement('select');
+        sel.className = 'select';
+        sel.setAttribute('aria-label', label);
+        const blank = document.createElement('option');
+        blank.value = '';
+        blank.textContent = 'Choose a hall…';
+        sel.appendChild(blank);
+        manual.halls.forEach(function (h) {
+          const opt = document.createElement('option');
+          opt.value = h.id;
+          opt.textContent = h.name;
+          sel.appendChild(opt);
+        });
+        sel.value = value || '';
+        sel.addEventListener('change', updateManualStatus);
+        return sel;
+      }
+
+      function buildManualRows(pairings, bye) {
+        manualLanes.innerHTML = '';
+        const lanes = Math.floor(manual.halls.length / 2);
+        for (let i = 0; i < lanes; i++) {
+          const p = pairings[i] || {};
+          const li = document.createElement('li');
+          li.className = 'manual-lane';
+          const lab = document.createElement('span');
+          lab.className = 'lane-label';
+          lab.textContent = 'Lane ' + laneLabel(i + 1);
+          const vs = document.createElement('span');
+          vs.className = 'vs';
+          vs.textContent = 'vs';
+          vs.setAttribute('aria-hidden', 'true');
+          const warn = document.createElement('p');
+          warn.className = 'lane-warn';
+          warn.hidden = true;
+          li.append(lab, hallSelect('Lane ' + laneLabel(i + 1) + ', Hall A', p.a), vs, hallSelect('Lane ' + laneLabel(i + 1) + ', Hall B', p.b), warn);
+          manualLanes.appendChild(li);
+        }
+        if (manual.halls.length % 2 === 1) {
+          const li = document.createElement('li');
+          li.className = 'manual-lane';
+          const lab = document.createElement('span');
+          lab.className = 'lane-label';
+          lab.textContent = 'BYE';
+          const sel = hallSelect('BYE hall', bye);
+          sel.dataset.bye = '1';
+          sel.style.gridColumn = '2 / -1';
+          li.append(lab, sel);
+          manualLanes.appendChild(li);
+        }
+        updateManualStatus();
+      }
+
+      // Reads the dialog: lanes, BYE, and what's wrong with them.
+      function readManual() {
+        const lanes = [];
+        let bye = null;
+        manualLanes.querySelectorAll('.manual-lane').forEach(function (li) {
+          const sels = li.querySelectorAll('select');
+          if (sels.length === 1) bye = sels[0].value || null;
+          else lanes.push({ a: sels[0].value || null, b: sels[1].value || null, li: li, sels: sels });
+        });
+        const count = {};
+        lanes.forEach(function (l) { [l.a, l.b].forEach(function (id) { if (id) count[id] = (count[id] || 0) + 1; }); });
+        if (bye) count[bye] = (count[bye] || 0) + 1;
+        const dups = Object.keys(count).filter(function (id) { return count[id] > 1; });
+        const missing = manual.halls.filter(function (h) { return !count[h.id]; });
+        const rematches = lanes.filter(function (l) { return l.a && l.b && l.a !== l.b && manual.met[l.a] && manual.met[l.a][l.b]; });
+        const empty = lanes.some(function (l) { return !l.a || !l.b; }) || (manual.halls.length % 2 === 1 && !bye);
+        return { lanes: lanes, bye: bye, dups: dups, missing: missing, rematches: rematches, empty: empty };
+      }
+
+      function updateManualStatus() {
+        const m = readManual();
+        manualError.hidden = true;
+        m.lanes.forEach(function (l) {
+          l.sels.forEach(function (sel) { sel.classList.toggle('is-dup', !!sel.value && m.dups.indexOf(sel.value) !== -1); });
+          const warn = l.li.querySelector('.lane-warn');
+          const again = l.a && l.b && manual.met[l.a] && manual.met[l.a][l.b];
+          warn.hidden = !again;
+          if (again) warn.textContent = 'These halls already met in Round ' + again + '.';
+        });
+        manualLanes.querySelectorAll('select[data-bye]').forEach(function (sel) {
+          sel.classList.toggle('is-dup', !!sel.value && m.dups.indexOf(sel.value) !== -1);
+        });
+        const parts = [];
+        if (m.missing.length) parts.push('Not placed yet: ' + m.missing.map(function (h) { return h.name; }).join(', ') + '.');
+        if (m.dups.length) parts.push('Placed more than once: ' + m.dups.map(function (id) { return hallById(id).name; }).join(', ') + '.');
+        if (!parts.length) parts.push('Every hall is placed once.');
+        document.getElementById('manualStatus').textContent = parts.join(' ');
+        document.getElementById('manualRematchWrap').hidden = !m.rematches.length;
+        if (!m.rematches.length) manualRematch.checked = false;
+      }
+
+      function openManual(editing) {
+        const t = loadTournament();
+        if (t.status !== 'started') return;
+        const latest = latestRound(t);
+        const roundNo = editing ? (latest && latest.round) : nextRoundNo(t);
+        if (!roundNo) return;
+        const out = removedSets(t);
+        let teams = Array.isArray(t.teams) ? t.teams : [];
+        const drawSeeds = teams.length === 0;
+        if (drawSeeds) {
+          // Seeds are drawn once, as Generate does: they still decide ties in the standings.
+          const names = (Array.isArray(t.selectedHalls) ? t.selectedHalls : [])
+            .filter(function (h) { return typeof h === 'string' && !out.names.has(h); });
+          teams = shuffle(names).map(function (name, i) { return { id: 'H' + (i + 1), name: name, tpn: i + 1 }; });
+        }
+        let halls = teams.filter(function (tm) { return !out.ids.has(tm.id); })
+          .map(function (tm) { return { id: tm.id, name: tm.name, tpn: tm.tpn }; });
+        let pairings = [], bye = null;
+        if (editing) {
+          // Halls in the round as it stands (a forfeit lane's withdrawn hall is left out).
+          (latest.pairings || []).forEach(function (p) {
+            if (p.forfeit) return;
+            pairings.push({ a: p.hallA.id, b: p.hallB.id });
+          });
+          bye = latest.bye ? latest.bye.id : null;
+        }
+        if (halls.length < 2) {
+          showError('Fewer than 2 halls are still playing, so this round can’t be paired.');
+          return;
+        }
+        halls.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        manual = { roundNo: roundNo, editing: !!editing, teams: teams, drawSeeds: drawSeeds, halls: halls,
+                   met: meetings(t, roundNo), committed: !!(editing && latest.committed) };
+
+        document.getElementById('manualTitle').textContent = (editing ? 'Edit Round ' : 'Set Round ') + roundNo + ' pairings';
+        document.getElementById('manualDesc').textContent = editing
+          ? 'Choose the halls for each lane. Results already entered are kept for lanes whose halls don’t change.' +
+            (manual.committed ? ' Round ' + roundNo + ' results are committed: saving un-commits them, so check them on the Results page and commit again.' : '') +
+            ' You can undo this straight afterwards.'
+          : 'Choose the halls for each lane, or start from the automatic pairing and change what you need. The hall in the Hall A column plays as Hall A.';
+        document.getElementById('manualAutoBtn').hidden = !!editing;
+        manualRematch.checked = false;
+        buildManualRows(pairings, bye);
+        if (typeof manualDialog.showModal === 'function') manualDialog.showModal();
+        else manualDialog.setAttribute('open', '');
+        const first = manualLanes.querySelector('select');
+        if (first) first.focus();
+      }
+
+      document.getElementById('manualPairBtn').addEventListener('click', function () { openManual(false); });
+      document.getElementById('editPairBtn').addEventListener('click', function () { openManual(true); });
+      document.getElementById('manualClearBtn').addEventListener('click', function () { buildManualRows([], null); });
+      manualDialog.addEventListener('click', function (e) { if (e.target === manualDialog) manualDialog.close(); });
+
+      // Fills the dialog with what Generate would give, to change by hand.
+      document.getElementById('manualAutoBtn').addEventListener('click', async function () {
+        const t = loadTournament();
+        const btn = this;
+        btn.disabled = true;
+        manualError.hidden = true;
+        try {
+          const out = removedSets(t);
+          const players = manual.drawSeeds
+            ? manual.halls.map(function (h) { return { id: h.id, name: h.name, rating: 1500, tpn: h.tpn, history: [] }; })
+            : buildPlayers(t).filter(function (pl) { return !out.ids.has(pl.id); });
+          const res = await fetch('/pair', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ players: players, tiebreak_configs: Array.isArray(t.tiebreaks) ? t.tiebreaks : [], is_last_round: false })
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'HTTP ' + res.status);
+          buildManualRows((data.pairings || []).map(function (p) { return { a: p.white.id, b: p.black.id }; }), data.bye ? data.bye.id : null);
+        } catch (e) {
+          manualError.textContent = 'Couldn’t get the automatic pairing' + (e && e.message && e.message.indexOf('HTTP') !== 0 ? ': ' + e.message : '. Check the server is running.');
+          manualError.hidden = false;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('manualSaveBtn').addEventListener('click', function () {
+        const m = readManual();
+        const fail = function (msg) { manualError.textContent = msg; manualError.hidden = false; };
+        if (m.dups.length) { fail('Each hall can only be placed once. Fix the halls marked in red.'); return; }
+        if (m.empty || m.missing.length) { fail('Fill in every lane' + (manual.halls.length % 2 ? ' and the BYE' : '') + ', so every hall still playing is placed.'); return; }
+        if (m.lanes.some(function (l) { return l.a === l.b; })) { fail('A hall can’t play itself.'); return; }
+        if (m.rematches.length && !manualRematch.checked) { fail('Some lanes repeat an earlier match. Tick “Allow repeat matches in this round” to keep them.'); manualRematch.focus(); return; }
+
+        const t = loadTournament();
+        const before = rounds(t);
+        const latest = latestRound(t);
+        // The tournament changed in another tab while the dialog was open.
+        if (manual.editing ? (!latest || latest.round !== manual.roundNo) : nextRoundNo(t) !== manual.roundNo) {
+          manualDialog.close();
+          render();
+          return;
+        }
+        const team = function (id) { const h = hallById(id); return { id: h.id, name: h.name, tpn: h.tpn }; };
+        const pairings = m.lanes.map(function (l, i) { return { table: i + 1, hallA: team(l.a), hallB: team(l.b) }; });
+        const bye = m.bye ? team(m.bye) : null;
+        const now = new Date().toISOString();
+        let after, label;
+
+        if (manual.editing) {
+          // Keep entered results for lanes with the same Hall A and Hall B (renumbered to the new lane).
+          const old = latest;
+          const results = [];
+          pairings.forEach(function (p) {
+            const was = (old.pairings || []).find(function (x) { return !x.forfeit && x.hallA.id === p.hallA.id && x.hallB.id === p.hallB.id; });
+            const res = was && (old.results || []).find(function (x) { return x && x.table === was.table; });
+            if (res) results.push(Object.assign({}, res, { table: p.table }));
+          });
+          const edited = Object.assign({}, manual.committed ? uncommit(old) : old,
+            { pairings: pairings, bye: bye, results: results, manual: true, editedAt: now });
+          if (!bye || !old.bye || old.bye.id !== bye.id) delete edited.byeResult;
+          after = before.map(function (r) { return r.round === old.round ? edited : r; });
+          label = 'Round ' + old.round + ' pairings were edited by hand' + (manual.committed ? ' and its results un-committed.' : '.');
+        } else {
+          after = before.concat([{ round: manual.roundNo, generatedAt: now, pairings: pairings, bye: bye, manual: true }]);
+          label = 'Round ' + manual.roundNo + ' paired by hand';
+        }
+
+        const patch = { rounds: after };
+        if (manual.editing) patch.rollbackUndo = { before: before, after: JSON.stringify(after), label: label, at: now };
+        if (manual.drawSeeds) { patch.teams = manual.teams; patch.seededAt = now; }
+        if (!saveTournament(patch)) { fail('Couldn’t save in this browser. Check that site storage is allowed.'); return; }
+        if (window.TournamentFile) TournamentFile.save(label + (manual.drawSeeds ? ' (seeds drawn)' : ''));
+        manualDialog.close();
+        viewRoundNo = manual.roundNo;
+        manual = null;
+        hideError();
+        render();
+        document.getElementById('roundTitle').focus();
+      });
 
       // Seed order pop-up (focus returns to the link when it closes).
       const seedDialog = document.getElementById('seedDialog');

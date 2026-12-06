@@ -95,6 +95,9 @@ class PlayerInput(BaseModel):
     title: str = ""
     tpn: int
     history: List[RoundRecordInput] = Field(default_factory=list)
+    # Manual corrections from the Standings page (see Player in app/engine/tiebreaks.py).
+    score_adjustment: float = 0.0
+    tiebreak_adjustments: List[Any] = Field(default_factory=list)
 
 
 class PairingsRequest(BaseModel):
@@ -121,7 +124,23 @@ def _build_player(p: PlayerInput) -> Player:
             custom_data=dict(r.custom_data)
         ) for r in p.history
     ]
-    return Player(id=p.id, name=p.name, rating=p.rating, title=p.title, tpn=p.tpn, history=history_records)
+    return Player(id=p.id, name=p.name, rating=p.rating, title=p.title, tpn=p.tpn, history=history_records,
+                  score_adjustment=p.score_adjustment,
+                  tiebreak_adjustments=[_clean_adjustment(a) for a in p.tiebreak_adjustments])
+
+
+def _as_number(v: Any) -> Optional[float]:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    v = float(v)
+    return v if v == v and v not in (float("inf"), float("-inf")) else None
+
+
+def _clean_adjustment(a: Any) -> Any:
+    """One tiebreak adjustment: a number, a list of numbers (per board), or None."""
+    if isinstance(a, list):
+        return [_as_number(v) or 0.0 for v in a]
+    return _as_number(a)
 
 
 def _max_allowed_rounds(num_players: int) -> int:

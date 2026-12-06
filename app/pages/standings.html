@@ -461,6 +461,53 @@
     .copy-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
     .copy-btn svg { width: 18px; height: 18px; }
 
+    .copy-btn[aria-pressed="true"] { background: var(--color-selected-bg); border-color: var(--color-primary); color: var(--color-primary); }
+
+    /* ---------- Manual edits (pencil button) ---------- */
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-ink);
+      border: 1.5px solid var(--color-primary);
+    }
+    .btn-secondary:hover { background: var(--color-selected-bg); border-color: var(--color-primary-hover); }
+    .btn-sm { min-height: 40px; padding: 0 var(--space-4); font-size: 15px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .edit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+      margin-bottom: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-selected-bg);
+      font-size: 15px;
+    }
+    .edit-bar p { margin: 0; flex: 1 1 320px; }
+    .edit-bar .edit-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+    .cell-input {
+      width: 84px;
+      min-height: 36px;
+      padding: 0 var(--space-2);
+      border: 1.5px solid #857D70;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--color-ink);
+      font: 500 15px var(--font-body);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .cell-input.is-list { width: 150px; }
+    .cell-input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+    .cell-input.is-changed { border-color: var(--color-primary); background: #F2F5FA; }
+    .cell-input[aria-invalid="true"] { border-color: #B42318; background: #FBE9E7; }
+
+    .adj-mark { margin-left: 3px; color: var(--color-accent-text); font-size: 12px; font-weight: 700; }
+    .adj-note { margin: var(--space-3) 0 0; color: var(--color-ink-muted); font-size: 14px; }
+    .row-reset { font-size: 13px; font-weight: 600; color: var(--color-primary); }
+
     .copy-status { font-size: 0.875rem; color: var(--color-ink-muted); }
     .copy-status:empty { display: none; }
     .copy-status.is-ok { color: #1E6B3A; font-weight: 600; }
@@ -532,8 +579,18 @@
           <h2 id="standingsTitle">Standings</h2>
           <button class="copy-btn" type="button" id="copyStandingsBtn" aria-label="Copy table as image" title="Copy table as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
           <span class="copy-status" id="copyStandingsBtnStatus" role="status" aria-live="polite"></span>
+          <button class="copy-btn" type="button" id="editStandingsBtn" aria-pressed="false" aria-label="Edit standings by hand" title="Edit standings by hand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         </div>
         <p class="card-desc" id="standingsMeta"></p>
+
+        <div class="edit-bar" id="editBar" hidden>
+          <p id="editHelp">Type the values you want for any hall, then save. Each edit is kept as a correction on top of the round results, so it still counts after later rounds, and the pairing of the next round uses it.</p>
+          <div class="edit-actions">
+            <button class="btn btn-primary btn-sm" type="button" id="saveEditsBtn">Save changes</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="cancelEditsBtn">Cancel</button>
+          </div>
+        </div>
+        <p class="form-error" id="editError" role="alert" hidden></p>
 
         <div class="form-error" id="standingsError" role="alert" hidden>
           Couldn't load the standings. Check the server is running, then
@@ -547,10 +604,12 @@
             <tbody id="standingsRows"></tbody>
           </table>
         </div>
+        <p class="adj-note" id="adjNote" hidden><span aria-hidden="true">✎</span> Edited by hand on the Standings page. Click the pencil to change or reset these values.</p>
       </section>
     </div>
   </main>
 
+  <script src="/tournament-file.js"></script>
   <script>
     // ---------- Copy table as image ----------
     // Draws the table as it appears on screen onto a canvas (no outside libraries) and copies
@@ -567,7 +626,7 @@
       // Withdrawn / DQ style tags become " (DQ)".
       function cellText(cell) {
         const clone = cell.cloneNode(true);
-        clone.querySelectorAll('.sr-only, .lane-status, .seed, .th-note').forEach(function (el) { el.remove(); });
+        clone.querySelectorAll('.sr-only, .lane-status, .seed, .th-note, .adj-mark').forEach(function (el) { el.remove(); });
         clone.querySelectorAll('.status-tag, .bye-tag, .bye-opponent').forEach(function (el) {
           const t = el.textContent.trim();
           el.replaceWith(el.classList.contains('status-tag') ? ' (' + t + ')' : t);
@@ -576,7 +635,7 @@
       }
 
       // Weight, colour and capitalisation of the first visible text in the cell, as shown on the page.
-      const SKIP = '.sr-only, .lane-status, .seed, .th-note';
+      const SKIP = '.sr-only, .lane-status, .seed, .th-note, .adj-mark';
       function cellStyle(cell) {
         const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
         let el = cell, node;
@@ -909,6 +968,25 @@
         return Object.keys(players).map(function (k) { return players[k]; });
       }
 
+      // Manual corrections made with the pencil button, kept per hall in t.standingsAdjustments:
+      //   { [hallId]: { points: number, tiebreaks: [number | number[] | null, …] } }
+      // They are added on top of the values worked out from the round results (by the engine,
+      // for both /standings and /pair), so they still count after later rounds.
+      function adjustmentsOf(t) {
+        const a = t.standingsAdjustments;
+        return (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
+      }
+
+      function withAdjustments(list, adj) {
+        list.forEach(function (p) {
+          const a = adj[p.id];
+          if (!a) return;
+          if (typeof a.points === 'number' && isFinite(a.points)) p.score_adjustment = a.points;
+          if (Array.isArray(a.tiebreaks)) p.tiebreak_adjustments = a.tiebreaks;
+        });
+        return list;
+      }
+
       function renderSummary(t) {
         document.getElementById('tournamentName').textContent = t.tournamentName || 'Tournament';
         const meta = document.getElementById('tournamentMeta');
@@ -951,16 +1029,89 @@
         return w + 'W ' + (d ? d + 'D ' : '') + l + 'L' + (bye ? ' ' + bye + ' BYE' : '');
       }
 
+      // ---------- Manual edits ----------
+      let editing = false;
+      let saving = false;
+      let lastView = null;    // { t, rows, players, latest } of the table on screen
+
+      function isAdjusted(a, key) {
+        if (!a) return false;
+        if (key === 'points') return typeof a.points === 'number' && Math.abs(a.points) > 1e-9;
+        const v = Array.isArray(a.tiebreaks) ? a.tiebreaks[key] : null;
+        if (Array.isArray(v)) return v.some(function (x) { return Math.abs(x) > 1e-9; });
+        return typeof v === 'number' && Math.abs(v) > 1e-9;
+      }
+
+      function signed(v) { return (v > 0 ? '+' : '') + fmtNum(v); }
+
+      function adjText(a, key) {
+        const v = key === 'points' ? a.points : a.tiebreaks[key];
+        return 'Edited by hand: ' + (Array.isArray(v) ? v.map(signed).join(', ') : signed(v)) + ' from the round results';
+      }
+
+      function markCell(td, a, key) {
+        if (!isAdjusted(a, key)) return td;
+        const mark = cell('span', '✎', 'adj-mark');
+        mark.title = adjText(a, key);
+        mark.setAttribute('aria-hidden', 'true');
+        td.appendChild(mark);
+        td.appendChild(cell('span', ' (' + adjText(a, key) + ')', 'sr-only'));
+        return td;
+      }
+
+      function valueText(v) { return Array.isArray(v) ? v.map(fmtNum).join(', ') : fmtNum(v); }
+
+      // Reads a typed value: one number, or for "first board wins" one number per board
+      // (separated by commas, spaces or ·). Returns null when it can't be read.
+      function parseValue(text, asList, length) {
+        const parts = String(text).trim().split(/[\s,·;]+/).filter(Boolean);
+        const nums = parts.map(Number);
+        if (!parts.length || nums.some(function (x) { return !isFinite(x); })) return null;
+        if (!asList) return nums.length === 1 ? nums[0] : null;
+        if (nums.length > length) return null;
+        while (nums.length < length) nums.push(0);
+        return nums;
+      }
+
+      function inputCell(r, key, value, label) {
+        const td = document.createElement('td');
+        td.className = 'col-num' + (key === 'points' ? ' col-points' : '');
+        const input = document.createElement('input');
+        const asList = Array.isArray(value);
+        input.type = 'text';
+        input.inputMode = asList ? 'text' : 'decimal';
+        input.className = 'cell-input' + (asList ? ' is-list' : '');
+        input.value = valueText(value);
+        input.dataset.id = r.id;
+        input.dataset.key = String(key);
+        input.dataset.initial = input.value;
+        if (asList) input.dataset.length = String(value.length);
+        input.setAttribute('aria-label', label + ' for ' + r.name + (asList ? ' (board 1, board 2, …)' : ''));
+        input.addEventListener('input', function () {
+          input.classList.toggle('is-changed', input.value.trim() !== input.dataset.initial);
+          input.removeAttribute('aria-invalid');
+        });
+        td.appendChild(input);
+        return td;
+      }
+
       function renderTable(t, rows, players, latest) {
+        lastView = { t: t, rows: rows, players: players, latest: latest };
         const tiebreaks = Array.isArray(t.tiebreaks) ? t.tiebreaks : [];
+        const adj = adjustmentsOf(t);
         const byId = {};
         players.forEach(function (p) { byId[p.id] = p; });
+        const editedHalls = Object.keys(adj).filter(function (id) {
+          return byId[id] && (isAdjusted(adj[id], 'points') || tiebreaks.some(function (_, i) { return isAdjusted(adj[id], i); }));
+        }).length;
 
         document.getElementById('standingsTitle').textContent = 'Standings after Round ' + latest.round;
         document.getElementById('standingsMeta').textContent =
           'Round ' + latest.round + ' results committed' + (latest.committedAt ? ' on ' + formatWhen(latest.committedAt) : '') +
-          ' · Ranked by round points, then ' + (tiebreaks.length ? tiebreaks.map(function (l) { return l.name; }).join(', then ') : 'seed') + '.';
+          ' · Ranked by round points, then ' + (tiebreaks.length ? tiebreaks.map(function (l) { return l.name; }).join(', then ') : 'seed') + '.' +
+          (editedHalls ? ' Includes values edited by hand for ' + editedHalls + (editedHalls === 1 ? ' hall.' : ' halls.') : '');
         document.getElementById('standingsCaption').textContent = 'Standings after Round ' + latest.round;
+        document.getElementById('adjNote').hidden = !editedHalls || editing;
 
         // Header: tiebreak columns follow the Step 2 order (labels may be user-typed: text only).
         const head = document.getElementById('standingsHead');
@@ -977,7 +1128,7 @@
           }
           tr.appendChild(th);
         });
-        tr.appendChild(cell('th', 'Record', 'col-record'));
+        tr.appendChild(cell('th', editing ? 'Reset' : 'Record', 'col-record'));
         tr.querySelectorAll('th').forEach(function (th) { th.scope = 'col'; });
         head.appendChild(tr);
 
@@ -991,6 +1142,7 @@
         rows.forEach(function (r) {
           const row = document.createElement('tr');
           const removed = removedById[r.id];
+          const a = adj[r.id];
           if (removed) row.className = 'is-removed';
           const rank = document.createElement('td');
           rank.className = 'col-rank';
@@ -1006,12 +1158,221 @@
           hall.className = 'col-hall';
           hall.appendChild(cell('span', r.name, 'hall-name'));
           if (removed) hall.appendChild(cell('span', removed.kind === 'dq' ? 'DQ' : 'Withdrawn', 'status-tag'));
-          row.append(rank, hall, cell('td', fmtNum(r.score), 'col-num col-points'));
-          (Array.isArray(r.tiebreaks) ? r.tiebreaks : []).forEach(function (v) { row.appendChild(tiebreakCell(v)); });
-          row.appendChild(cell('td', recordText((byId[r.id] || {}).history || []), 'col-record'));
+          const tbs = Array.isArray(r.tiebreaks) ? r.tiebreaks : [];
+          if (editing) {
+            row.append(rank, hall, inputCell(r, 'points', r.score, 'Points'));
+            tbs.forEach(function (v, i) { row.appendChild(inputCell(r, i, v, (tiebreaks[i] && tiebreaks[i].name) || 'Tiebreak ' + (i + 1))); });
+            const resetTd = document.createElement('td');
+            resetTd.className = 'col-record';
+            const anyAdj = isAdjusted(a, 'points') || tbs.some(function (_, i) { return isAdjusted(a, i); });
+            if (anyAdj) {
+              const btn = cell('button', 'Reset', 'link-btn row-reset');
+              btn.type = 'button';
+              btn.dataset.id = r.id;
+              btn.setAttribute('aria-label', 'Reset ' + r.name + ' to the values from the round results');
+              btn.addEventListener('click', function () { resetHall(r.id); });
+              resetTd.appendChild(btn);
+            } else {
+              resetTd.appendChild(cell('span', '–', ''));
+            }
+            row.appendChild(resetTd);
+          } else {
+            row.append(rank, hall, markCell(cell('td', fmtNum(r.score), 'col-num col-points'), a, 'points'));
+            tbs.forEach(function (v, i) { row.appendChild(markCell(tiebreakCell(v), a, i)); });
+            row.appendChild(cell('td', recordText((byId[r.id] || {}).history || []), 'col-record'));
+          }
           body.appendChild(row);
         });
       }
+
+      async function fetchStandings(t, adj) {
+        const players = withAdjustments(buildPlayers(t), adj);
+        const res = await fetch('/standings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ players: players, tiebreak_configs: Array.isArray(t.tiebreaks) ? t.tiebreaks : [] })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return { rows: await res.json(), players: players };
+      }
+
+      function saveAdjustments(adj, reason) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const t = raw ? JSON.parse(raw) : {};
+          t.standingsAdjustments = adj;
+          t.standingsEditedAt = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(t));
+        } catch (e) {
+          return false;
+        }
+        // Keep the server copy and the .json save file in step.
+        if (window.TournamentFile) TournamentFile.save(reason);
+        return true;
+      }
+
+      function cloneAdj(adj) { return JSON.parse(JSON.stringify(adj || {})); }
+
+      function dropEmpty(adj) {
+        Object.keys(adj).forEach(function (id) {
+          const a = adj[id];
+          if (typeof a.points === 'number' && Math.abs(a.points) < 0.005) delete a.points;
+          if (Array.isArray(a.tiebreaks)) {
+            a.tiebreaks = a.tiebreaks.map(function (v) {
+              if (Array.isArray(v)) return v.some(function (x) { return Math.abs(x) >= 0.005; }) ? v : null;
+              return typeof v === 'number' && Math.abs(v) >= 0.005 ? v : null;
+            });
+            while (a.tiebreaks.length && a.tiebreaks[a.tiebreaks.length - 1] === null) a.tiebreaks.pop();
+            if (!a.tiebreaks.length) delete a.tiebreaks;
+          }
+          if (a.points === undefined && a.tiebreaks === undefined) delete adj[id];
+        });
+        return adj;
+      }
+
+      function showEditError(msg) {
+        const el = document.getElementById('editError');
+        el.textContent = msg;
+        el.hidden = !msg;
+      }
+
+      function setEditing(on) {
+        editing = on;
+        const btn = document.getElementById('editStandingsBtn');
+        btn.setAttribute('aria-pressed', String(on));
+        document.getElementById('editBar').hidden = !on;
+        document.getElementById('copyStandingsBtn').hidden = on;
+        showEditError('');
+        if (lastView) renderTable(lastView.t, lastView.rows, lastView.players, lastView.latest);
+        if (on) {
+          const first = document.querySelector('#standingsRows .cell-input');
+          if (first) first.focus();
+        }
+      }
+
+      // Typed values that differ from what was shown: [{ id, key, value, input }].
+      function changedValues() {
+        const out = [];
+        let bad = null;
+        document.querySelectorAll('#standingsRows .cell-input').forEach(function (input) {
+          if (input.value.trim() === input.dataset.initial) return;
+          const asList = input.classList.contains('is-list');
+          const value = parseValue(input.value, asList, Number(input.dataset.length || 0));
+          if (value === null) {
+            input.setAttribute('aria-invalid', 'true');
+            if (!bad) bad = input;
+            return;
+          }
+          out.push({ id: input.dataset.id, key: input.dataset.key === 'points' ? 'points' : Number(input.dataset.key), value: value, input: input });
+        });
+        return { changes: out, bad: bad };
+      }
+
+      function currentValue(rows, id, key) {
+        const r = rows.find(function (x) { return x.id === id; });
+        if (!r) return null;
+        return key === 'points' ? r.score : (Array.isArray(r.tiebreaks) ? r.tiebreaks[key] : null);
+      }
+
+      // Saves the typed values. Each is stored as a correction (typed value minus the value from
+      // the results). Changing one hall's points also moves other halls' Buchholz and similar
+      // tiebreaks, so the corrections are worked out again until every typed value shows as typed.
+      async function saveEdits() {
+        if (saving) return;
+        const found = changedValues();
+        if (found.bad) {
+          showEditError('Some values can’t be read. Type a number' +
+            (found.bad.classList.contains('is-list') ? ', or for board-by-board values one number per board separated by commas' : '') + '.');
+          found.bad.focus();
+          return;
+        }
+        if (!found.changes.length) { setEditing(false); return; }
+        const t = loadTournament();
+        const adj = cloneAdj(adjustmentsOf(t));
+        const btn = document.getElementById('saveEditsBtn');
+        saving = true;
+        btn.disabled = true;
+        showEditError('');
+        try {
+          for (let pass = 0; pass < 6; pass++) {
+            const rows = (await fetchStandings(t, adj)).rows;
+            let off = false;
+            found.changes.forEach(function (c) {
+              const cur = currentValue(rows, c.id, c.key);
+              if (cur === null || cur === undefined) return;
+              const a = adj[c.id] = adj[c.id] || {};
+              if (c.key === 'points') {
+                const d = c.value - cur;
+                if (Math.abs(d) >= 0.005) { off = true; a.points = (a.points || 0) + d; }
+                return;
+              }
+              a.tiebreaks = Array.isArray(a.tiebreaks) ? a.tiebreaks : [];
+              while (a.tiebreaks.length <= c.key) a.tiebreaks.push(null);
+              if (Array.isArray(c.value) && Array.isArray(cur)) {
+                const prev = Array.isArray(a.tiebreaks[c.key]) ? a.tiebreaks[c.key] : [];
+                a.tiebreaks[c.key] = cur.map(function (v, j) {
+                  const d = (c.value[j] || 0) - v;
+                  if (Math.abs(d) >= 0.005) off = true;
+                  return (prev[j] || 0) + d;
+                });
+              } else if (typeof c.value === 'number' && typeof cur === 'number') {
+                const d = c.value - cur;
+                if (Math.abs(d) >= 0.005) { off = true; a.tiebreaks[c.key] = (typeof a.tiebreaks[c.key] === 'number' ? a.tiebreaks[c.key] : 0) + d; }
+              }
+            });
+            if (!off) break;
+          }
+          if (!saveAdjustments(dropEmpty(adj), 'Standings edited by hand')) {
+            showEditError('The changes couldn’t be saved in this browser. Check that site storage is allowed, then try again.');
+            return;
+          }
+          editing = false;
+          document.getElementById('editStandingsBtn').setAttribute('aria-pressed', 'false');
+          document.getElementById('editBar').hidden = true;
+          document.getElementById('copyStandingsBtn').hidden = false;
+          await render();
+          document.getElementById('editStandingsBtn').focus();
+        } catch (e) {
+          showEditError('Couldn’t save the changes: the server didn’t answer. Check the server is running, then try again.');
+        } finally {
+          saving = false;
+          btn.disabled = false;
+        }
+      }
+
+      // Puts one hall back to the values from the round results (saved straight away). Values
+      // typed in other rows but not saved yet are kept.
+      async function resetHall(id) {
+        const pending = {};
+        document.querySelectorAll('#standingsRows .cell-input').forEach(function (input) {
+          if (input.dataset.id !== id && input.value.trim() !== input.dataset.initial) pending[input.dataset.id + '|' + input.dataset.key] = input.value;
+        });
+        const adj = cloneAdj(adjustmentsOf(loadTournament()));
+        delete adj[id];
+        if (!saveAdjustments(adj, 'Standings edit reset')) {
+          showEditError('The change couldn’t be saved in this browser. Check that site storage is allowed, then try again.');
+          return;
+        }
+        await render();
+        document.querySelectorAll('#standingsRows .cell-input').forEach(function (input) {
+          const v = pending[input.dataset.id + '|' + input.dataset.key];
+          if (v !== undefined) { input.value = v; input.classList.add('is-changed'); }
+        });
+        const first = document.querySelector('#standingsRows .cell-input[data-id="' + CSS.escape(id) + '"]');
+        if (first) first.focus();
+      }
+
+      document.getElementById('editStandingsBtn').addEventListener('click', function () { setEditing(!editing); });
+      document.getElementById('cancelEditsBtn').addEventListener('click', function () {
+        setEditing(false);
+        document.getElementById('editStandingsBtn').focus();
+      });
+      document.getElementById('saveEditsBtn').addEventListener('click', saveEdits);
+      document.getElementById('standingsRows').addEventListener('keydown', function (e) {
+        if (!editing) return;
+        if (e.key === 'Enter' && e.target.classList.contains('cell-input')) { e.preventDefault(); saveEdits(); }
+        if (e.key === 'Escape') { e.preventDefault(); setEditing(false); document.getElementById('editStandingsBtn').focus(); }
+      });
 
       async function render() {
         const t = loadTournament();
@@ -1027,20 +1388,13 @@
         if (!done.length) return;
 
         const latest = done[done.length - 1];
-        const players = buildPlayers(t);
         const mine = ++requestNo;
         errorEl.hidden = true;
         card.setAttribute('aria-busy', 'true');
         try {
-          const res = await fetch('/standings', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ players: players, tiebreak_configs: Array.isArray(t.tiebreaks) ? t.tiebreaks : [] })
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const rows = await res.json();
+          const got = await fetchStandings(t, adjustmentsOf(t));
           if (mine !== requestNo) return;   // a newer refresh has started
-          renderTable(t, rows, players, latest);
+          renderTable(t, got.rows, got.players, latest);
         } catch (e) {
           if (mine !== requestNo) return;
           errorEl.hidden = false;
@@ -1051,8 +1405,10 @@
 
       document.getElementById('retryBtn').addEventListener('click', render);
 
-      // Refresh when results are committed (or the tournament changes) in another tab.
+      // Refresh when results are committed (or the tournament changes) in another tab. Not while
+      // editing here, so typed values aren't lost.
       window.addEventListener('storage', function (e) {
+        if (editing) return;
         if (e.key === STORAGE_KEY || e.key === null) render();
       });
 
