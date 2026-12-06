@@ -46,7 +46,8 @@ The same app runs three ways:
   (the raw score can also be entered on the Results page each round).
 - **Withdrawn and disqualified halls:** keep their past results and are left out of later pairings.
 - **Manual pairings:** set a round's pairings by hand instead of generating them, or edit the
-  latest round's pairings (for example to redo a round that went wrong), with undo.
+  latest round's pairings with the pencil button (force any pair, swap sides, or re-pair with
+  Swiss after editing the standings), with undo.
 - **Manual standings edits:** the pencil button on Standings lets you type any hall's round
   points or tiebreak values. Edits are kept as corrections on top of the round results, and the
   pairing of later rounds uses them.
@@ -151,10 +152,15 @@ scoring are fixed. The BYE values can still be changed later on the Results page
 - **Set pairings manually** (next to Generate) lets you choose the halls for each lane and the
   BYE yourself. **Start from the automatic pairing** fills in what Generate would give, so you
   only change what you need. Repeat matches are flagged and need ticking "Allow repeat matches".
-- **Edit pairings** (under the latest round's title) changes the latest round's pairings. Results
-  already entered are kept for lanes whose Hall A and Hall B don't change. If that round was
-  committed, it is un-committed so the results can be checked and committed again. **Undo** brings
-  the old pairings back. To redo an earlier round, roll back to it first.
+- The **pencil** button next to the latest round's title turns its pairing table into menus.
+  Pick a hall in any slot to force a pair: the hall it replaces moves to the picked hall's old
+  slot, so every hall stays placed once. **⇄** swaps Hall A and Hall B in a lane. **Re-pair with
+  Swiss** pairs the round again from the standings (including Standings edits) for you to review.
+  **Save pairings** keeps the results already entered for lanes whose Hall A and Hall B don't
+  change; a committed round is un-committed so its results can be checked and committed again.
+  **Undo** brings the old pairings back. To redo an earlier round, roll back to it first.
+- If the standings are edited after a round is paired, the Pairing page says so and suggests
+  re-pairing that round.
 - **Remove DQ/Withdrawn hall:** the hall's past results are kept, it is left out of future
   pairings and is shown as withdrawn or DQ in the standings. This can't be undone.
 - **Roll back** returns the tournament to the end of the previous round. **Undo rollback** brings
