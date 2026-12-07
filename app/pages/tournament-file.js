@@ -24,6 +24,9 @@
   // The tournament the "No save file is chosen" message was last shown for: it is shown once
   // per tournament, not after every save.
   const NO_FILE_NOTICE_KEY = 'ihrg-swiss-manager:no-file-notice';
+  // The tournament exactly as it was last written to the save file (or downloaded), so the Save
+  // button can say whether there are changes the file doesn't have yet.
+  const FILE_STATE_KEY = 'ihrg-swiss-manager:file-state';
   const FILE_TYPES = [{ description: 'IHRG tournament file', accept: { 'application/json': ['.json'] } }];
 
   // Checked when used (not once at load), so the answer is always current.
@@ -169,6 +172,7 @@
           if (await canWrite(chosen.handle)) {
             await writeFile(chosen.handle, JSON.stringify(data, null, 2));
             result.file = 'saved';
+            rememberFileState(state);
           } else {
             result.file = 'denied';
           }
@@ -241,6 +245,7 @@
   // Browsers without "Save as" access: download the current tournament once.
   function downloadCopy(reason, name) {
     const state = readState() || {};
+    rememberFileState(state);
     const blob = new Blob([JSON.stringify(wrap(state, reason), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -307,6 +312,7 @@
   // into it); otherwise no save file is chosen.
   async function adopt(opened) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(opened.state));
+    rememberFileState(opened.state);
     if (opened.handle) await setSaveFile(opened.handle);
     else await forgetSaveFile();
     try { await postServerCopy(opened.data); } catch (e) { /* the file is still the source */ }
@@ -395,6 +401,129 @@
     if (f && f.message) show(f.message, f.kind);
   }
 
+  // ---------- Save button (Results, Pairing and Standings) ----------
+  // Writes the tournament as it is now, including results typed for lanes that aren't finished
+  // and a round that isn't committed, to the save file. With no save file chosen yet, it asks
+  // for one once (Chrome and Edge) and keeps using it; other browsers download a copy.
+  // Pages with an edit mode register beforeSave(), which saves (or refuses) open edits first.
+
+  function rememberFileState(state) {
+    try { localStorage.setItem(FILE_STATE_KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+  }
+
+  function fileIsCurrent() {
+    try {
+      const saved = localStorage.getItem(FILE_STATE_KEY);
+      const now = localStorage.getItem(STORAGE_KEY);
+      return !!saved && !!now && JSON.stringify(JSON.parse(saved)) === JSON.stringify(JSON.parse(now));
+    } catch (e) { return false; }
+  }
+
+  let beforeSave = null;
+  let saving = false;
+
+  async function saveNow() {
+    if (saving) return null;
+    saving = true;
+    updateSaveButtons();
+    try {
+      if (beforeSave) {
+        let ok = false;
+        try { ok = await beforeSave(); } catch (e) { ok = false; }
+        if (ok === false) return null;   // the page explains what to fix
+      }
+      if (!readState()) { show('There is no tournament to save yet.', 'info'); return null; }
+      const chosen = await getSaveFile();
+      if (chosen) return await save('Saved with the Save button');
+      if (canChooseFile()) {
+        const r = await chooseSaveFile();
+        if (!r) show('Not saved to a file: no file was chosen. The tournament is still saved in this browser.', 'info');
+        return r;
+      }
+      downloadCopy('Saved with the Save button');
+      const r = await save('Saved with the Save button', { quiet: true });
+      show('Downloaded a copy of the tournament. This browser can’t update one file in place: use Chrome or Edge for that.', 'info');
+      return r;
+    } catch (e) {
+      show('Couldn’t save: ' + (e && e.message ? e.message : String(e)), 'error');
+      return null;
+    } finally {
+      saving = false;
+      updateSaveButtons();
+    }
+  }
+
+  const saveButtons = [];
+
+  function updateSaveButtons() {
+    if (!saveButtons.length) return;
+    const current = fileIsCurrent();
+    const name = saveFile && saveFile.name;
+    saveButtons.forEach(function (b) {
+      b.button.disabled = saving;
+      b.label.textContent = saving ? 'Saving…' : 'Save';
+      b.status.textContent = saving ? '' : !readState() ? ''
+        : current ? (name ? 'Saved to ' + name : 'Saved')
+        : 'Unsaved changes';
+      b.status.className = 'tf-save-status' + (current || saving ? '' : ' is-dirty');
+      b.button.title = (name ? 'Save to ' + name : 'Choose a save file and save') + ' (Ctrl+S)';
+    });
+  }
+
+  function ensureSaveStyle() {
+    if (document.getElementById('tf-save-style')) return;
+    const style = document.createElement('style');
+    style.id = 'tf-save-style';
+    style.textContent =
+      '.tf-save{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;}' +
+      '.tf-save-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;' +
+      'border-radius:var(--radius-md,10px);border:1.5px solid var(--color-primary,#2F4A6D);background:var(--color-primary,#2F4A6D);' +
+      'color:#fff;font:600 15px/1 var(--font-body,"Work Sans","Segoe UI",system-ui,sans-serif);cursor:pointer;}' +
+      '.tf-save-btn:hover{background:var(--color-primary-hover,#22374F);border-color:var(--color-primary-hover,#22374F);}' +
+      '.tf-save-btn:disabled{opacity:.6;cursor:progress;}' +
+      '.tf-save-btn:focus-visible{outline:2px solid var(--color-focus,#2F4A6D);outline-offset:2px;}' +
+      '.tf-save-btn svg{width:18px;height:18px;flex:none;}' +
+      '.tf-save-status{font-size:13px;color:var(--color-ink-muted,#4F5A6B);}' +
+      '.tf-save-status.is-dirty{color:#8A4B00;font-weight:600;}';
+    document.head.appendChild(style);
+  }
+
+  // Adds the Save button to `container` (first child when `first` is true).
+  function mountSaveButton(container, first) {
+    if (!container) return;
+    ensureSaveStyle();
+    const wrapEl = document.createElement('div');
+    wrapEl.className = 'tf-save';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tf-save-btn';
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>';
+    const label = document.createElement('span');
+    button.appendChild(label);
+    const status = document.createElement('span');
+    status.className = 'tf-save-status';
+    status.setAttribute('aria-live', 'polite');
+    button.addEventListener('click', saveNow);
+    wrapEl.append(button, status);
+    if (first) container.insertBefore(wrapEl, container.firstChild); else container.appendChild(wrapEl);
+    saveButtons.push({ button: button, label: label, status: status });
+    if (saveButtons.length === 1) {
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+          e.preventDefault();
+          saveNow();
+        }
+      });
+      // The pages write to browser storage directly, so check for changes now and then.
+      setInterval(updateSaveButtons, 1500);
+      window.addEventListener('storage', updateSaveButtons);
+      onChange(updateSaveButtons);
+      getSaveFile().then(updateSaveButtons);
+    }
+    updateSaveButtons();
+  }
+
   // ---------- Change listeners (e.g. Setup's "Saving to …" line) ----------
 
   const listeners = [];
@@ -425,6 +554,9 @@
     show: show,
     flash: flash,
     onChange: onChange,
-    lastResult: function () { return lastResult; }
+    lastResult: function () { return lastResult; },
+    saveNow: saveNow,
+    mountSaveButton: mountSaveButton,
+    set beforeSave(fn) { beforeSave = typeof fn === 'function' ? fn : null; }
   };
 })();

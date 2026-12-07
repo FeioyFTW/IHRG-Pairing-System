@@ -1412,6 +1412,20 @@
         if (e.key === STORAGE_KEY || e.key === null) render();
       });
 
+      // Save button: writes the tournament as it is now (results typed so far included) to the save file.
+      if (window.TournamentFile && TournamentFile.mountSaveButton) {
+        const saveBox = document.createElement('div');
+        saveBox.style.marginLeft = 'auto';
+        document.querySelector('.tournament-summary').appendChild(saveBox);
+        TournamentFile.mountSaveButton(saveBox);
+        // Values typed in edit mode are saved first (and checked: a value that can't be read stops the save).
+        TournamentFile.beforeSave = async function () {
+          if (!editing) return true;
+          await saveEdits();
+          return !editing;
+        };
+      }
+
       render();
     })();
   </script>

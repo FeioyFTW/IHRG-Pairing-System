@@ -2548,6 +2548,17 @@
         if (e.key === STORAGE_KEY || e.key === null) render();
       });
 
+      // Save button: writes the tournament as it is now to the save file. Pairings being edited
+      // with the pencil are saved first.
+      if (window.TournamentFile && TournamentFile.mountSaveButton) {
+        TournamentFile.mountSaveButton(document.querySelector('.summary-actions'), true);
+        TournamentFile.beforeSave = function () {
+          if (!pairEdit) return true;
+          document.getElementById('pairSaveBtn').click();
+          return !pairEdit;
+        };
+      }
+
       render();
     })();
   </script>
