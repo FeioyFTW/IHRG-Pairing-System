@@ -484,7 +484,7 @@
         const name = opened.state.tournamentName || 'The tournament';
         TF.flash('Loaded “' + name + '” from ' + sourceLabel + '. ' +
           (opened.handle ? 'Changes are saved back to “' + opened.name + '”.'
-                         : 'Choose a save file in Tournament Setup to keep saving it to a .json file.'));
+                         : 'Press Save (or Ctrl+S) on the Pairing, Results or Standings page to keep saving it to a .json file.'));
         window.location.href = opened.state.status === 'started' ? '/pairing' : '/setup';
       }
 

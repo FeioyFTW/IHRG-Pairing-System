@@ -2663,6 +2663,14 @@
         if ((e.key === STORAGE_KEY || e.key === null) && openTable === null) render();
       });
 
+      // Save button: writes the tournament as it is now (results typed so far included) to the save file.
+      if (window.TournamentFile && TournamentFile.mountSaveButton) {
+        const saveBox = document.createElement('div');
+        saveBox.style.marginLeft = 'auto';
+        document.querySelector('.tournament-summary').appendChild(saveBox);
+        TournamentFile.mountSaveButton(saveBox);
+      }
+
       render();
     })();
   </script>

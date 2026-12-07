@@ -223,6 +223,13 @@ The tournament is one object, kept in three places:
 | Server copy (`POST /state/tournament`, file `saved_tournament.json`) | when the tournament starts, a round is paired, results are committed, a hall is removed, or a round is rolled back | **Resume it** on Home, from any browser |
 | Save file (`.json`, chosen in Setup) | at the same moments as the server copy | a copy the organiser keeps; **Load previous tournament** |
 
+- **Save button** (Pairing, Results and Standings, also Ctrl+S / Cmd+S): saves the tournament as
+  it is now to the save file, straight away. That includes results typed for lanes that aren't
+  finished and a round that isn't committed yet, so nothing has to be committed first. Next to it,
+  "Unsaved changes" means the file is behind what's on screen. With no save file chosen yet, the
+  first press asks where to save (Chrome and Edge) and later presses update that same file; other
+  browsers download a copy. Edits open with a pencil button are saved first. Loading the file
+  (Home: Load previous tournament) brings everything back, part-entered results included.
 - The save file uses the browser's File System Access API, which only Chrome and Edge have. In
   other browsers everything else works; the app shows once per tournament that no save file is
   chosen.
