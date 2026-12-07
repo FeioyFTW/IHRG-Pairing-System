@@ -21,6 +21,11 @@ Windows (Python 3.10 to 3.12 from python.org):
 powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1
 ```
 
+The script looks for Python 3.12, 3.11 or 3.10 through the `py` launcher, then `python` on PATH,
+and skips the Microsoft Store `python` shortcut. If it can't find one, it says what it checked.
+To use a particular Python: add `-Python "C:\path\to\python.exe"`. A build environment left
+half-made by an earlier failed run is removed and made again.
+
 macOS (Python 3.10 to 3.12, `python3` on PATH):
 
 ```sh
